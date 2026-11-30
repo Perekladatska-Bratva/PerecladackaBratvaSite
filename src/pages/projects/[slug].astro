@@ -35,7 +35,7 @@ const contributors = project.contributors
 ---
 
 <BaseLayout
-  title={`${project.title} | Перекладацька Братва`}
+  title={`${project.title} українською | Перекладацька Братва`}
   description={project.shortDescription}
   ogImage={coverUrl}
 >
@@ -51,13 +51,37 @@ const contributors = project.contributors
 
       <div class="project-hero-grid">
         <div class="project-hero-info">
-          <div class="project-badges">
-            <span class={`badge badge-${project.status}`}>{STATUS_LABELS[project.status]}</span>
-            <span class="badge badge-muted">Steam AppID: {project.steamAppId}</span>
-          </div>
+          <span class="pill-kicker">Локалізація · {STATUS_LABELS[project.status]}</span>
 
-          <h1 class="detail-title">{project.title}</h1>
+          <h1 class="detail-title">
+            <span class="detail-title-main">{project.title}</span>
+            <span class="detail-title-accent">Українською</span>
+          </h1>
           <p class="detail-description">{project.description}</p>
+
+          <dl class="hero-meta-grid">
+            <div class="hero-meta-cell">
+              <dt>{project.dateLabel}</dt>
+              <dd>{project.dateValue}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>Жанр</dt>
+              <dd>{project.genre}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>Платформи</dt>
+              <dd>{project.platforms.join(', ')}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>Статус</dt>
+              <dd>
+                <span class={`badge badge-${project.status}`}>
+                  <span class="status-dot" aria-hidden="true" />
+                  {STATUS_LABELS[project.status]}
+                </span>
+              </dd>
+            </div>
+          </dl>
 
           <div class="detail-actions">
             {
@@ -71,6 +95,13 @@ const contributors = project.contributors
                   {link.label}
                 </a>
               ))
+            }
+            {
+              project.installGuides.length > 0 && (
+                <a href="#install" class="btn btn-secondary">
+                  Як встановити
+                </a>
+              )
             }
           </div>
         </div>
@@ -91,34 +122,19 @@ const contributors = project.contributors
   </section>
 
   <section class="section">
-    <div class="container detail-panels">
-      <div class="card panel">
-        <h2 class="panel-title">Інформація про проєкт</h2>
-        <dl class="meta-list">
-          <div class="meta-item">
-            <dt>{project.dateLabel}</dt>
-            <dd>{project.dateValue}</dd>
+    <div class="container">
+      <div class="card progress-panel">
+        <div class="progress-panel-head">
+          <div>
+            <span class="pill-kicker">Поступ локалізації</span>
+            <h2 class="section-title">Прогрес перекладу</h2>
           </div>
-          <div class="meta-item">
-            <dt>Жанр</dt>
-            <dd>{project.genre}</dd>
-          </div>
-          <div class="meta-item">
-            <dt>Платформи</dt>
-            <dd>{project.platforms.join(', ')}</dd>
-          </div>
-          <div class="meta-item">
-            <dt>Оновлення прогресу</dt>
-            <dd>
-              {progress.updatedAt} ({progress.source === 'crowdin' ? 'Crowdin API' : 'ручні дані'})
-            </dd>
-          </div>
-        </dl>
-      </div>
+          <p class="progress-updated">
+            Оновлено: <strong>{progress.updatedAt}</strong> ({progress.source === 'crowdin' ? 'Crowdin API' : 'ручні дані'})
+          </p>
+        </div>
 
-      <div class="card panel">
-        <h2 class="panel-title">Поступ локалізації</h2>
-        <div class="progress-stack">
+        <div class="progress-grid">
           <div class="progress-block">
             <div class="progress-row">
               <span>Переклад тексту</span>
@@ -136,7 +152,7 @@ const contributors = project.contributors
             typeof progress.approval === 'number' && (
               <div class="progress-block">
                 <div class="progress-row">
-                  <span>Затвердження / редактура</span>
+                  <span>Затвердження та редактура</span>
                   <span class="progress-value">{progress.approval}%</span>
                 </div>
                 <div class="progress-track">
@@ -159,8 +175,8 @@ const contributors = project.contributors
         <div class="container">
           <div class="section-header">
             <div>
-              <p class="section-kicker">Встановлення</p>
-              <h2 class="section-title">Як завантажити та встановити</h2>
+              <span class="pill-kicker">Встановлення</span>
+              <h2 class="section-title">Завантажити українізатор</h2>
               <p class="section-subtitle">
                 Оберіть вашу платформу та ігровий майданчик, щоб переглянути покрокову інструкцію.
               </p>
@@ -192,6 +208,7 @@ const contributors = project.contributors
                 <div class="guide-panel-head">
                   <div>
                     <span class={`badge ${guide.status === 'available' ? 'badge-completed' : 'badge-muted'}`}>
+                      {guide.status === 'available' && <span class="status-dot" aria-hidden="true" />}
                       {guide.status === 'available' ? 'Доступно' : 'У планах'}
                     </span>
                     <h3 class="guide-panel-title">
@@ -230,10 +247,10 @@ const contributors = project.contributors
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">Учасники</p>
-          <h2 class="section-title">Хто працює над {project.title}</h2>
+          <span class="pill-kicker">Учасники</span>
+          <h2 class="section-title">Команда проєкту</h2>
           <p class="section-subtitle">
-            Ролі кожного учасника саме в межах проєкту {project.title}.
+            Ролі кожного учасника саме в межах локалізації {project.title}.
           </p>
         </div>
       </div>
@@ -255,7 +272,7 @@ const contributors = project.contributors
                     member.name
                   )}
                 </h3>
-                <p class="contributor-roles">{orderedRoles.join(', ')}</p>
+                <p class="contributor-roles">{orderedRoles.join(' · ')}</p>
               </div>
             </article>
           ))
@@ -301,6 +318,7 @@ const contributors = project.contributors
 <style>
   .project-hero-section {
     background-color: var(--bg-brand);
+    background-image: radial-gradient(circle at 80% 20%, rgba(253, 128, 46, 0.12), transparent 55%);
   }
 
   .back-link {
@@ -327,30 +345,58 @@ const contributors = project.contributors
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-gap: 40px;
     gap: 40px;
-    align-items: start;
-  }
-
-  .project-badges {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  .project-badges .badge {
-    margin-right: 8px;
-    margin-bottom: 6px;
+    align-items: center;
   }
 
   .detail-title {
-    font-size: 2.25rem;
+    font-size: 2.375rem;
     font-weight: 700;
-    margin-bottom: 16px;
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 18px;
+  }
+
+  .detail-title-main {
+    display: block;
+    color: var(--text-primary);
+  }
+
+  .detail-title-accent {
+    display: block;
+    color: var(--accent);
   }
 
   .detail-description {
     color: var(--text-secondary);
     font-size: 1rem;
     margin-bottom: 24px;
+  }
+
+  .hero-meta-grid {
+    margin: 0 0 24px;
+    padding: 18px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 16px;
+    gap: 16px;
+  }
+
+  .hero-meta-cell dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .hero-meta-cell dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
   }
 
   .detail-actions {
@@ -375,62 +421,34 @@ const contributors = project.contributors
     object-fit: cover;
   }
 
-  .detail-panels {
+  /* Progress panel */
+  .progress-panel {
+    padding: 28px;
+  }
+
+  .progress-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .progress-updated {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .progress-updated strong {
+    color: var(--text-secondary);
+  }
+
+  .progress-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-gap: 24px;
     gap: 24px;
-  }
-
-  .panel {
-    padding: 24px;
-  }
-
-  .panel-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-  }
-
-  .meta-list {
-    margin: 0;
-  }
-
-  .meta-item {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding-bottom: 14px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .meta-item:last-child {
-    padding-bottom: 0;
-    margin-bottom: 0;
-    border-bottom: none;
-  }
-
-  .meta-item dt {
-    color: var(--text-muted);
-    font-size: 0.875rem;
-    margin-right: 12px;
-  }
-
-  .meta-item dd {
-    margin: 0;
-    color: var(--text-primary);
-    font-weight: 500;
-    font-size: 0.9375rem;
-    text-align: right;
-  }
-
-  .progress-stack .progress-block {
-    margin-bottom: 20px;
-  }
-
-  .progress-stack .progress-block:last-child {
-    margin-bottom: 0;
   }
 
   /* Installation guide tabs */
@@ -506,7 +524,7 @@ const contributors = project.contributors
   .guide-panel-title {
     font-size: 1.125rem;
     font-weight: 600;
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   .guide-action-btn {
@@ -586,7 +604,7 @@ const contributors = project.contributors
 
   @media (max-width: 960px) {
     .project-hero-grid,
-    .detail-panels {
+    .progress-grid {
       grid-template-columns: 1fr;
       grid-gap: 24px;
       gap: 24px;
@@ -602,21 +620,13 @@ const contributors = project.contributors
       font-size: 1.5rem;
     }
 
-    .panel,
+    .hero-meta-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .progress-panel,
     .guide-panel {
-      padding: 16px;
-    }
-
-    .meta-item {
-      flex-direction: column;
-    }
-
-    .meta-item dt {
-      margin-bottom: 4px;
-    }
-
-    .meta-item dd {
-      text-align: left;
+      padding: 18px;
     }
   }
 </style>

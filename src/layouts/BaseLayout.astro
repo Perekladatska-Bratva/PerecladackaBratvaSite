@@ -46,18 +46,51 @@ const pathname = Astro.url.pathname;
     <header class="site-header">
       <div class="container header-inner">
         <a href={`${base}/`} class="brand-link" aria-label="Перекладацька Братва - на головну">
-          <span class="brand-logo-wrap">
-            <img src={`${base}/images/logo.png`} alt="Логотип Перекладацької Братви" width="46" height="46" />
+          <img
+            src={`${base}/images/logo.png`}
+            alt="Логотип Перекладацької Братви"
+            width="60"
+            height="60"
+            class="brand-logo-img"
+          />
+          <span class="brand-text">
+            <span class="brand-name">Перекладацька Братва</span>
+            <span class="brand-tagline">Українська локалізація відеоігор</span>
           </span>
-          <span class="brand-name">Перекладацька Братва</span>
         </a>
 
-        <nav class="site-nav" aria-label="Основна навігація">
-          <a href={`${base}/#projects`} class="nav-link" aria-current={pathname === `${base}/` ? 'page' : undefined}>
-            Проєкти
-          </a>
-          <a href={`${base}/#team`} class="nav-link">Команда</a>
-        </nav>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Основна навігація">
+            <a href={`${base}/`} class="nav-link" aria-current={pathname === `${base}/` ? 'page' : undefined}>
+              Головна
+            </a>
+            <a href={`${base}/#projects`} class="nav-link">Проєкти</a>
+            <a href={`${base}/#team`} class="nav-link">Команда</a>
+          </nav>
+
+          <div class="header-actions">
+            <a
+              href="https://github.com/Perekladatska-Bratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="header-pill-btn"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href="https://t.me/PerekladatskaBratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="header-icon-btn"
+              aria-label="Telegram-канал спілки"
+              title="Telegram"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.9 4.6c.3-1.2-.8-2.1-1.9-1.6L2.7 9.8c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.2 2.3.5l2.5-2.6 4.6 3.4c.9.7 2.2.2 2.4-.9l1.2-14.9zM9.4 13.7l8.2-5.2-6.4 6.5-.3 3.1-1.2-3.8-3.4-1.1 11.7-4.5-8.6 5z" />
+              </svg>
+            </a>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -66,19 +99,18 @@ const pathname = Astro.url.pathname;
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <p class="footer-copy">
-          © {new Date().getFullYear()} Спілка «Перекладацька Братва». Фанатські українські локалізації відеоігор.
-        </p>
+      <div class="container">
+        <p class="footer-brand">Перекладацька Братва · Українська локалізація відеоігор</p>
         <div class="footer-links" aria-label="Посилання спілки">
           {
             FOOTER_LINKS.map((link) => (
               <a href={link.url} target="_blank" rel="noopener noreferrer">
-                {link.label}
+                {link.label} ↗
               </a>
             ))
           }
         </div>
+        <p class="footer-copy">© {new Date().getFullYear()} Спілка «Перекладацька Братва».</p>
       </div>
     </footer>
   </body>

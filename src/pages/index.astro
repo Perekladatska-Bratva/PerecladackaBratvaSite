@@ -6,53 +6,55 @@ import {
   STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
-  getTeamGroupsByRoleCount,
+  getProjectsForMember,
+  getMemberAggregatedRoles,
 } from '../data/projects';
-import { formatRole, formatRolesCount } from '../data/team';
+import { PUBLIC_TEAM, formatRole } from '../data/team';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
 const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
 const upcomingCount = MYSTERY_PROJECTS.length;
 const totalCount = PROJECTS.length + upcomingCount;
-const teamGroups = getTeamGroupsByRoleCount();
 ---
 
 <BaseLayout title="Перекладацька Братва | Українські локалізації відеоігор">
   <section class="section hero-section">
-    <div class="container hero-grid">
-      <div class="hero-content">
-        <p class="section-kicker">Українська перекладацька спілка</p>
-        <h1 class="hero-title">Перекладацька Братва</h1>
-        <p class="hero-description">
-          Створюємо фанатські українські локалізації відеоігор: перекладаємо текст, адаптуємо
-          кириличні шрифти, перемальовуємо текстури та розробляємо власні технічні інструменти.
-        </p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">Переглянути проєкти</a>
-          <a
-            href="https://t.me/PerekladatskaBratva"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-secondary"
-          >
-            Telegram-канал
-          </a>
-        </div>
+    <div class="container hero-inner">
+      <span class="pill-kicker">Перекладацька спілка</span>
+      <h1 class="hero-title">
+        <span class="hero-line-primary">Локалізації</span>
+        <span class="hero-line-accent">Відеоігор</span>
+      </h1>
+      <p class="hero-description">
+        Спілка «Перекладацька Братва» створює фанатські українські локалізації: перекладаємо текст,
+        адаптуємо кириличні шрифти, перемальовуємо текстури та розробляємо власні технічні інструменти.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">Переглянути проєкти</a>
+        <a
+          href="https://donatello.to/PerecladatskaBratva"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary"
+        >
+          Підтримати команду
+        </a>
       </div>
 
-      <div class="hero-stats" aria-label="Підсумок проєктів">
-        <div class="stat-card">
-          <span class="stat-value">{completedCount}</span>
-          <span class="stat-label">Завершено</span>
+      <div class="hero-stats" aria-label="Статистика спілки">
+        <div class="stat-item">
+          <span class="stat-value">{completedCount + activeCount}</span>
+          <span class="stat-label">активних та завершених проєктів</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-value">{activeCount}</span>
-          <span class="stat-label">У розробці</span>
+        <div class="stat-item">
+          <span class="stat-value">{PUBLIC_TEAM.length}</span>
+          <span class="stat-label">учасників у команді</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-value">{upcomingCount}+</span>
-          <span class="stat-label">У планах</span>
+        <div class="stat-item">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">українською</span>
         </div>
       </div>
     </div>
@@ -62,8 +64,8 @@ const teamGroups = getTeamGroupsByRoleCount();
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">Портфоліо та плани</p>
-          <h2 class="section-title">Наші проєкти</h2>
+          <span class="pill-kicker">Проєкти</span>
+          <h2 class="section-title">Поточні та майбутні релізи</h2>
           <p class="section-subtitle">
             Оберіть гру, щоб переглянути поступ локалізації, інструкцію встановлення та команду проєкту.
           </p>
@@ -104,22 +106,24 @@ const teamGroups = getTeamGroupsByRoleCount();
                     loading="lazy"
                     class="project-cover"
                   />
+                  <span class={`badge badge-${project.status} cover-status-badge`}>
+                    <span class="status-dot" aria-hidden="true" />
+                    {STATUS_LABELS[project.status]}
+                  </span>
                 </div>
 
                 <div class="project-body">
-                  <div class="project-meta-top">
-                    <span class={`badge badge-${project.status}`}>{STATUS_LABELS[project.status]}</span>
+                  <div class="project-head-row">
+                    <h3 class="project-title">{project.title}</h3>
                     <span class="project-date">{project.dateValue}</span>
                   </div>
-
-                  <h3 class="project-title">{project.title}</h3>
                   <p class="project-genre">{project.genre}</p>
                   <p class="project-summary">{project.shortDescription}</p>
 
                   <div class="project-footer">
                     <div class="progress-block">
                       <div class="progress-row">
-                        <span>Переклад</span>
+                        <span>Прогрес перекладу</span>
                         <span class="progress-value">{progress.translation}%</span>
                       </div>
                       <div class="progress-track">
@@ -130,13 +134,7 @@ const teamGroups = getTeamGroupsByRoleCount();
                       </div>
                     </div>
 
-                    <span class="project-open-link">
-                      <span>Детальніше</span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </span>
+                    <span class="project-open-link">Детальніше ↗</span>
                   </div>
                 </div>
               </a>
@@ -146,18 +144,30 @@ const teamGroups = getTeamGroupsByRoleCount();
 
         {
           MYSTERY_PROJECTS.map((item) => (
-            <div class="card mystery-card project-card" data-status="upcoming" aria-label={item.label}>
+            <a
+              href="https://t.me/PerekladatskaBratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card card-interactive mystery-card project-card"
+              data-status="upcoming"
+              aria-label={item.label}
+            >
               <div class="ratio-header mystery-square" aria-hidden="true">
                 <div class="ratio-inner mystery-square-inner">
                   <span class="mystery-mark">?</span>
                 </div>
               </div>
-              <div class="mystery-body">
-                <span class="badge badge-muted">У планах</span>
-                <h3 class="mystery-title">{item.label}</h3>
-                <p class="mystery-note">{item.note}</p>
+              <div class="project-body">
+                <div class="project-head-row">
+                  <h3 class="project-title">{item.label}</h3>
+                  <span class="badge badge-muted">Скоро</span>
+                </div>
+                <p class="project-summary">{item.note}</p>
+                <div class="project-footer">
+                  <span class="project-open-link">Слідкувати ↗</span>
+                </div>
               </div>
-            </div>
+            </a>
           ))
         }
       </div>
@@ -168,67 +178,73 @@ const teamGroups = getTeamGroupsByRoleCount();
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">Люди</p>
+          <span class="pill-kicker">Про команду</span>
           <h2 class="section-title">Склад команди</h2>
           <p class="section-subtitle">
-            Учасники «Перекладацької Братви», згруповані за кількістю ролей у спілці. Точні ролі для
+            Учасники «Перекладацької Братви» та проєкти, над якими вони працюють. Точні ролі для
             кожної гри вказано на сторінці відповідного проєкту.
           </p>
         </div>
       </div>
 
-      <div class="team-groups">
+      <div class="team-grid">
         {
-          teamGroups.map((group) => (
-            <div class="team-group">
-              <div class="team-group-head">
-                <h3 class="team-group-title">{group.title}</h3>
-                <p class="team-group-subtitle">{group.subtitle}</p>
-              </div>
-
-              <div class="team-grid">
-                {
-                  group.members.map(({ member, roles, projects }) => (
-                    <article class="card member-card">
-                      <div class="member-head">
-                        <div class="member-avatar" aria-hidden="true">
-                          {member.name.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div class="member-info">
-                          <div class="member-title-row">
-                            <h4 class="member-name">
-                              {member.link ? (
-                                <a href={member.link} target="_blank" rel="noopener noreferrer" class="member-name-link">
-                                  {member.name}
-                                </a>
-                              ) : (
-                                member.name
-                              )}
-                            </h4>
-                            <span class="badge badge-muted">{formatRolesCount(roles.length)}</span>
-                          </div>
-                          <p class="member-roles">
-                            {roles.map((role) => formatRole(role, member.gender)).join(', ')}
-                          </p>
-                        </div>
-                      </div>
-
-                      {projects.length > 0 && (
-                        <div class="member-projects">
-                          {projects.map((project) => (
-                            <a href={`${base}/projects/${project.slug}/`} class="project-chip">
-                              {project.title}
-                            </a>
-                          ))}
-                        </div>
+          PUBLIC_TEAM.map((member) => {
+            const memberProjects = getProjectsForMember(member.id);
+            const memberRoles = getMemberAggregatedRoles(member.id).map((role) =>
+              formatRole(role, member.gender),
+            );
+            return (
+              <article class="card member-card">
+                <div class="member-head">
+                  <div class="member-avatar" aria-hidden="true">
+                    {member.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div class="member-info">
+                    <h3 class="member-name">
+                      {member.link ? (
+                        <a href={member.link} target="_blank" rel="noopener noreferrer" class="member-name-link">
+                          {member.name}
+                        </a>
+                      ) : (
+                        member.name
                       )}
-                    </article>
-                  ))
-                }
-              </div>
-            </div>
-          ))
+                    </h3>
+                    <p class="member-roles">{memberRoles.join(' · ')}</p>
+                  </div>
+                </div>
+
+                {memberProjects.length > 0 && (
+                  <div class="member-projects">
+                    {memberProjects.map((project) => (
+                      <a href={`${base}/projects/${project.slug}/`} class="project-chip">
+                        {project.title}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })
         }
+      </div>
+
+      <div class="card join-banner">
+        <div class="join-banner-text">
+          <span class="pill-kicker">Долучитися</span>
+          <h3 class="join-title">Хочеш перекладати ігри разом із нами?</h3>
+          <p class="join-desc">
+            Шукаємо перекладачів, редакторів, художників текстур та тестувальників. Напиши нам у Telegram.
+          </p>
+        </div>
+        <a
+          href="https://t.me/PerekladatskaBratva"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary join-btn"
+        >
+          Написати в Telegram
+        </a>
       </div>
     </div>
   </section>
@@ -267,69 +283,81 @@ const teamGroups = getTeamGroupsByRoleCount();
 <style>
   .hero-section {
     background-color: var(--bg-brand);
+    background-image: radial-gradient(circle at 50% 0%, rgba(253, 128, 46, 0.14), transparent 62%);
+    padding: 88px 0 72px;
   }
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    grid-gap: 48px;
-    gap: 48px;
-    align-items: center;
+  .hero-inner {
+    text-align: center;
+    max-width: 780px;
   }
 
   .hero-title {
-    font-size: 2.5rem;
+    font-size: 3.5rem;
     font-weight: 700;
-    margin-bottom: 16px;
+    text-transform: uppercase;
+    line-height: 1.08;
+    margin-bottom: 24px;
+  }
+
+  .hero-line-primary {
+    display: block;
+    color: var(--text-primary);
+  }
+
+  .hero-line-accent {
+    display: block;
+    color: var(--accent);
   }
 
   .hero-description {
     font-size: 1.0625rem;
     color: var(--text-secondary);
-    max-width: 580px;
-    margin-bottom: 24px;
+    max-width: 620px;
+    margin: 0 auto 32px;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    margin-bottom: -12px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
   }
 
   .hero-actions .btn {
-    margin-right: 12px;
-    margin-bottom: 12px;
+    margin: 6px 8px;
   }
 
   .hero-stats {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 32px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-gap: 12px;
-    gap: 12px;
+    grid-gap: 16px;
+    gap: 16px;
   }
 
-  .stat-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 20px 14px;
+  .stat-item {
     display: flex;
     flex-direction: column;
+    align-items: center;
   }
 
   .stat-value {
     font-family: var(--font-heading);
-    font-size: 1.625rem;
+    font-size: 1.75rem;
     font-weight: 700;
-    color: var(--accent);
+    color: var(--text-primary);
     margin-bottom: 4px;
   }
 
   .stat-label {
     font-size: 0.8125rem;
-    color: var(--text-secondary);
+    color: var(--text-muted);
   }
 
+  /* Filter tabs */
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
@@ -368,6 +396,7 @@ const teamGroups = getTeamGroupsByRoleCount();
     font-weight: 600;
   }
 
+  /* Project cards */
   .project-card {
     display: flex;
     flex-direction: column;
@@ -383,42 +412,50 @@ const teamGroups = getTeamGroupsByRoleCount();
     object-fit: cover;
   }
 
+  .cover-status-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+  }
+
   .project-body {
-    padding: 20px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
     flex: 1 0 auto;
   }
 
-  .project-meta-top {
+  .project-head-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
+  }
+
+  .project-title {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    margin-right: 10px;
   }
 
   .project-date {
     font-size: 0.8125rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
-  }
-
-  .project-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 4px;
+    flex-shrink: 0;
   }
 
   .project-genre {
     font-size: 0.8125rem;
     color: var(--text-muted);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .project-summary {
     font-size: 0.9375rem;
     color: var(--text-secondary);
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 
   .project-footer {
@@ -428,21 +465,19 @@ const teamGroups = getTeamGroupsByRoleCount();
   }
 
   .project-open-link {
-    display: inline-flex;
-    align-items: center;
+    display: inline-block;
     margin-top: 14px;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--accent);
   }
 
-  .project-open-link svg {
-    margin-left: 6px;
+  .mystery-card .project-open-link {
+    margin-top: 0;
   }
 
-  /* Mystery future project cards */
   .mystery-square {
-    background-color: #201c22;
+    background-color: #1c1820;
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -453,12 +488,12 @@ const teamGroups = getTeamGroupsByRoleCount();
   }
 
   .mystery-mark {
-    width: 64px;
-    height: 64px;
-    border-radius: var(--radius-md);
-    border: 1px solid #3c3640;
-    background-color: #2a252d;
-    color: #9e96a3;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-pill-border);
+    background-color: var(--accent-pill-bg);
+    color: var(--accent);
     font-family: var(--font-heading);
     font-size: 2rem;
     font-weight: 700;
@@ -467,50 +502,7 @@ const teamGroups = getTeamGroupsByRoleCount();
     justify-content: center;
   }
 
-  .mystery-body {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .mystery-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-top: 10px;
-    margin-bottom: 6px;
-  }
-
-  .mystery-note {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-
-  /* Team groups */
-  .team-group {
-    margin-bottom: 40px;
-  }
-
-  .team-group:last-child {
-    margin-bottom: 0;
-  }
-
-  .team-group-head {
-    margin-bottom: 16px;
-  }
-
-  .team-group-title {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
-
-  .team-group-subtitle {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-
+  /* Flat team cards (kept as requested) */
   .member-card {
     padding: 20px;
     display: flex;
@@ -545,18 +537,10 @@ const teamGroups = getTeamGroupsByRoleCount();
     min-width: 0;
   }
 
-  .member-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-  }
-
   .member-name {
     font-size: 1rem;
     font-weight: 600;
-    margin-right: 8px;
+    margin-bottom: 4px;
   }
 
   .member-name-link:hover {
@@ -596,29 +580,52 @@ const teamGroups = getTeamGroupsByRoleCount();
     color: var(--text-primary);
   }
 
-  @media (max-width: 960px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      grid-gap: 32px;
-      gap: 32px;
-    }
+  /* Recruitment banner (locus-team.com style) */
+  .join-banner {
+    margin-top: 32px;
+    padding: 28px 32px;
+    background-color: var(--bg-brand);
+    border-color: var(--border-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
 
+  .join-banner-text {
+    max-width: 620px;
+    margin-right: 24px;
+    margin-bottom: 12px;
+  }
+
+  .join-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .join-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 960px) {
     .hero-title {
-      font-size: 2rem;
+      font-size: 2.5rem;
     }
   }
 
   @media (max-width: 640px) {
+    .hero-section {
+      padding: 56px 0 48px;
+    }
+
     .hero-title {
-      font-size: 1.625rem;
+      font-size: 1.875rem;
     }
 
     .hero-description {
       font-size: 0.9375rem;
-    }
-
-    .stat-card {
-      padding: 14px 10px;
     }
 
     .stat-value {
@@ -627,6 +634,18 @@ const teamGroups = getTeamGroupsByRoleCount();
 
     .stat-label {
       font-size: 0.75rem;
+    }
+
+    .project-body {
+      padding: 18px;
+    }
+
+    .join-banner {
+      padding: 20px;
+    }
+
+    .join-banner-text {
+      margin-right: 0;
     }
   }
 </style>
