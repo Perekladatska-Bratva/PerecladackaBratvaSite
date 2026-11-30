@@ -1,0 +1,20 @@
+{
+  "name": "perekladatska-bratva-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "fetch:crowdin": "node scripts/fetch-crowdin-progress.mjs",
+    "build": "node scripts/fetch-crowdin-progress.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.2"
+  }
+}

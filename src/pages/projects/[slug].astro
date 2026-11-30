@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  PROJECTS,
+  STATUS_LABELS,
+  getSteamHeaderUrl,
+  getProjectProgress,
+  type Project,
+} from '../../data/projects';
+import { TEAM_BY_ID } from '../../data/team';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const coverUrl = getSteamHeaderUrl(project.steamAppId);
+const progress = getProjectProgress(project);
+const contributors = project.contributorIds
+  .map((id) => TEAM_BY_ID[id])
+  .filter((member) => Boolean(member));
+---
+
+<BaseLayout
+  title={`${project.title} | Перекладацька Братва`}
+  description={project.shortDescription}
+  ogImage={coverUrl}
+>
+  <section class="section project-hero-section">
+    <div class="container">
+      <a href={`${base}/#projects`} class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Усі проєкти
+      </a>
+
+      <div class="project-hero-grid">
+        <div class="project-hero-info">
+          <div class="project-badges">
+            <span class={`badge badge-${project.status}`}>{STATUS_LABELS[project.status]}</span>
+            <span class="badge badge-muted">Steam AppID: {project.steamAppId}</span>
+          </div>
+
+          <h1 class="detail-title">{project.title}</h1>
+          <p class="detail-description">{project.description}</p>
+
+          <div class="detail-actions">
+            {
+              project.links.map((link) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`btn ${link.primary ? 'btn-primary' : 'btn-secondary'}`}
+                >
+                  {link.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="detail-cover-card">
+          <img
+            src={coverUrl}
+            alt={`Обкладинка гри ${project.title}`}
+            width="460"
+            height="215"
+            class="detail-cover-img"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container detail-panels">
+      <div class="card panel">
+        <h2 class="panel-title">Інформація про проєкт</h2>
+        <dl class="meta-list">
+          <div class="meta-item">
+            <dt>{project.dateLabel}</dt>
+            <dd>{project.dateValue}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Жанр</dt>
+            <dd>{project.genre}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Платформи</dt>
+            <dd>{project.platforms.join(', ')}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Оновлення прогресу</dt>
+            <dd>
+              {progress.updatedAt} ({progress.source === 'crowdin' ? 'Crowdin API' : 'ручні дані'})
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="card panel">
+        <h2 class="panel-title">Поступ локалізації</h2>
+        <div class="progress-stack">
+          <div class="progress-block">
+            <div class="progress-row">
+              <span>Переклад тексту</span>
+              <span class="progress-value">{progress.translation}%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class={`progress-fill ${project.status === 'completed' ? 'completed' : ''}`}
+                style={`width: ${progress.translation}%`}
+              />
+            </div>
+          </div>
+
+          {
+            typeof progress.approval === 'number' && (
+              <div class="progress-block">
+                <div class="progress-row">
+                  <span>Затвердження / редактура</span>
+                  <span class="progress-value">{progress.approval}%</span>
+                </div>
+                <div class="progress-track">
+                  <div
+                    class={`progress-fill ${progress.approval === 100 ? 'completed' : ''}`}
+                    style={`width: ${progress.approval}%`}
+                  />
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Учасники</p>
+          <h2 class="section-title">Хто працює над {project.title}</h2>
+          <p class="section-subtitle">
+            Усі учасники спілки, які долучилися або працюють над цією локалізацією.
+          </p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        {
+          contributors.map((member) => (
+            <article class="card contributor-card">
+              <div class="contributor-avatar" aria-hidden="true">
+                {member.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h3 class="contributor-name">
+                  {member.link ? (
+                    <a href={member.link} target="_blank" rel="noopener noreferrer" class="contributor-link">
+                      {member.name}
+                    </a>
+                  ) : (
+                    member.name
+                  )}
+                </h3>
+                <p class="contributor-roles">{member.roles.join(', ')}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-hero-section {
+    background-color: var(--bg-brand);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-3);
+    transition: color var(--transition);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .project-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .project-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .detail-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    margin-bottom: var(--space-2);
+  }
+
+  .detail-description {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .detail-cover-card {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+  }
+
+  .detail-cover-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 460 / 215;
+    object-fit: cover;
+  }
+
+  .detail-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .panel {
+    padding: var(--space-3);
+  }
+
+  .panel-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+  }
+
+  .meta-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .meta-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .meta-item dt {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .meta-item dd {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-align: right;
+  }
+
+  .progress-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .contributor-card {
+    padding: var(--space-3);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .contributor-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-brand);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .contributor-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .contributor-link:hover {
+    color: var(--accent);
+  }
+
+  .contributor-roles {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 960px) {
+    .project-hero-grid,
+    .detail-panels {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.*
+src/data/crowdin-progress.generated.json
