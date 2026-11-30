@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { FOOTER_LINKS } from '../data/links';
 
 interface Props {
   title: string;
@@ -46,7 +47,7 @@ const pathname = Astro.url.pathname;
       <div class="container header-inner">
         <a href={`${base}/`} class="brand-link" aria-label="Перекладацька Братва - на головну">
           <span class="brand-logo-wrap">
-            <img src={`${base}/images/logo.png`} alt="Логотип Перекладацької Братви" width="32" height="32" />
+            <img src={`${base}/images/logo.png`} alt="Логотип Перекладацької Братви" width="46" height="46" />
           </span>
           <span class="brand-name">Перекладацька Братва</span>
         </a>
@@ -56,7 +57,6 @@ const pathname = Astro.url.pathname;
             Проєкти
           </a>
           <a href={`${base}/#team`} class="nav-link">Команда</a>
-          <a href={`${base}/#links`} class="nav-link">Посилання</a>
         </nav>
       </div>
     </header>
@@ -67,11 +67,17 @@ const pathname = Astro.url.pathname;
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <p>© {new Date().getFullYear()} Спілка «Перекладацька Братва». Фанатські українські локалізації відеоігор.</p>
-        <div class="footer-links">
-          <a href="https://t.me/PerekladatskaBratva" target="_blank" rel="noopener noreferrer">Telegram</a>
-          <a href="https://github.com/Perekladatska-Bratva" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://donatello.to/PerecladatskaBratva" target="_blank" rel="noopener noreferrer">Donatello</a>
+        <p class="footer-copy">
+          © {new Date().getFullYear()} Спілка «Перекладацька Братва». Фанатські українські локалізації відеоігор.
+        </p>
+        <div class="footer-links" aria-label="Посилання спілки">
+          {
+            FOOTER_LINKS.map((link) => (
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            ))
+          }
         </div>
       </div>
     </footer>

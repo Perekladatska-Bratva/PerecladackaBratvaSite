@@ -1,51 +1,51 @@
-export interface CommunityLink {
+export interface FooterLink {
   id: string;
-  title: string;
-  description: string;
-  url: string | null;
-  actionLabel: string;
-  category: 'community' | 'support' | 'code';
+  label: string;
+  url: string;
 }
 
-export const COMMUNITY_LINKS: CommunityLink[] = [
+export const FOOTER_LINKS: FooterLink[] = [
   {
     id: 'telegram',
-    title: 'Telegram-канал',
-    description: 'Анонси релізів, новини перекладів та звʼязок зі спілкою',
+    label: 'Telegram',
     url: 'https://t.me/PerekladatskaBratva',
-    actionLabel: '@PerekladatskaBratva',
-    category: 'community',
   },
   {
     id: 'github',
-    title: 'GitHub Organization',
-    description: 'Відкриті репозиторії перекладів, інструменти та баг-трекер',
+    label: 'GitHub',
     url: 'https://github.com/Perekladatska-Bratva',
-    actionLabel: 'Perekladatska-Bratva',
-    category: 'code',
   },
   {
     id: 'donatello',
-    title: 'Підтримати на Donatello',
-    description: 'Добровільна підтримка спілки та майбутніх локалізацій',
+    label: 'Donatello',
     url: 'https://donatello.to/PerecladatskaBratva',
-    actionLabel: 'donatello.to',
-    category: 'support',
   },
   {
+    id: 'steam-workshop',
+    label: 'Steam Workshop',
+    url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3750947342',
+  },
+  {
+    id: 'lbk-launcher',
+    label: 'LBK Launcher',
+    url: 'https://lbklauncher.com/open/cassette_beasts/perekladatska-bratva',
+  },
+  {
+    id: 'crowdin',
+    label: 'Crowdin',
+    url: 'https://uk.crowdin.com/project/cassete-beasts-ua',
+  },
+  /*
+  === ДОДАТКОВІ ПОСИЛАННЯ (розкоментуйте, коли будуть готові) ===
+  {
     id: 'youtube',
-    title: 'YouTube',
-    description: 'Трейлери та демонстрації українських локалізацій',
-    url: null,
-    actionLabel: 'Посилання додамо згодом',
-    category: 'community',
+    label: 'YouTube',
+    url: 'https://youtube.com/@...',
   },
   {
     id: 'discord',
-    title: 'Інший майданчик',
-    description: 'Додатковий канал спільноти (плейсхолдер для майбутнього посилання)',
-    url: null,
-    actionLabel: 'Посилання додамо згодом',
-    category: 'community',
+    label: 'Discord',
+    url: 'https://discord.gg/...',
   },
+  */
 ];

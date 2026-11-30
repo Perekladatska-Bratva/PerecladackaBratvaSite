@@ -7,7 +7,7 @@ import {
   getProjectProgress,
   type Project,
 } from '../../data/projects';
-import { TEAM_BY_ID } from '../../data/team';
+import { TEAM_BY_ID, formatRole, sortRoles } from '../../data/team';
 
 export function getStaticPaths() {
   return PROJECTS.map((project) => ({
@@ -24,9 +24,14 @@ const { project } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const coverUrl = getSteamHeaderUrl(project.steamAppId);
 const progress = getProjectProgress(project);
-const contributors = project.contributorIds
-  .map((id) => TEAM_BY_ID[id])
-  .filter((member) => Boolean(member));
+const contributors = project.contributors
+  .map((entry) => {
+    const member = TEAM_BY_ID[entry.memberId];
+    if (!member) return null;
+    const orderedRoles = sortRoles(entry.roles).map((role) => formatRole(role, member.gender));
+    return { member, orderedRoles };
+  })
+  .filter((item): item is NonNullable<typeof item> => item !== null);
 ---
 
 <BaseLayout
@@ -41,7 +46,7 @@ const contributors = project.contributorIds
           <path d="M19 12H5" />
           <path d="m12 19-7-7 7-7" />
         </svg>
-        Усі проєкти
+        <span>Усі проєкти</span>
       </a>
 
       <div class="project-hero-grid">
@@ -71,13 +76,15 @@ const contributors = project.contributorIds
         </div>
 
         <div class="detail-cover-card">
-          <img
-            src={coverUrl}
-            alt={`Обкладинка гри ${project.title}`}
-            width="460"
-            height="215"
-            class="detail-cover-img"
-          />
+          <div class="ratio-header">
+            <img
+              src={coverUrl}
+              alt={`Обкладинка гри ${project.title}`}
+              width="460"
+              height="215"
+              class="detail-cover-img"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -146,6 +153,79 @@ const contributors = project.contributorIds
     </div>
   </section>
 
+  {
+    project.installGuides.length > 0 && (
+      <section id="install" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Встановлення</p>
+              <h2 class="section-title">Як завантажити та встановити</h2>
+              <p class="section-subtitle">
+                Оберіть вашу платформу та ігровий майданчик, щоб переглянути покрокову інструкцію.
+              </p>
+            </div>
+          </div>
+
+          <div class="guide-tabs" role="tablist" aria-label="Майданчики встановлення">
+            {project.installGuides.map((guide, index) => (
+              <button
+                type="button"
+                class={`guide-tab ${index === 0 ? 'is-active' : ''}`}
+                data-guide-target={guide.id}
+                role="tab"
+                aria-selected={index === 0 ? 'true' : 'false'}
+              >
+                <span class="guide-tab-platform">{guide.platform}</span>
+                <span class="guide-tab-store">{guide.store}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="guide-panels">
+            {project.installGuides.map((guide, index) => (
+              <div
+                class={`card guide-panel ${index === 0 ? 'is-active' : ''}`}
+                data-guide-panel={guide.id}
+                role="tabpanel"
+              >
+                <div class="guide-panel-head">
+                  <div>
+                    <span class={`badge ${guide.status === 'available' ? 'badge-completed' : 'badge-muted'}`}>
+                      {guide.status === 'available' ? 'Доступно' : 'У планах'}
+                    </span>
+                    <h3 class="guide-panel-title">
+                      {guide.platform}: {guide.store}
+                    </h3>
+                  </div>
+
+                  {guide.actionUrl && guide.actionLabel && (
+                    <a
+                      href={guide.actionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-primary guide-action-btn"
+                    >
+                      {guide.actionLabel}
+                    </a>
+                  )}
+                </div>
+
+                <ol class="guide-steps">
+                  {guide.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+
+                {guide.note && <p class="guide-note">{guide.note}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   <section class="section">
     <div class="container">
       <div class="section-header">
@@ -153,19 +233,19 @@ const contributors = project.contributorIds
           <p class="section-kicker">Учасники</p>
           <h2 class="section-title">Хто працює над {project.title}</h2>
           <p class="section-subtitle">
-            Усі учасники спілки, які долучилися або працюють над цією локалізацією.
+            Ролі кожного учасника саме в межах проєкту {project.title}.
           </p>
         </div>
       </div>
 
       <div class="team-grid">
         {
-          contributors.map((member) => (
+          contributors.map(({ member, orderedRoles }) => (
             <article class="card contributor-card">
               <div class="contributor-avatar" aria-hidden="true">
                 {member.name.slice(0, 2).toUpperCase()}
               </div>
-              <div>
+              <div class="contributor-info">
                 <h3 class="contributor-name">
                   {member.link ? (
                     <a href={member.link} target="_blank" rel="noopener noreferrer" class="contributor-link">
@@ -175,7 +255,7 @@ const contributors = project.contributorIds
                     member.name
                   )}
                 </h3>
-                <p class="contributor-roles">{member.roles.join(', ')}</p>
+                <p class="contributor-roles">{orderedRoles.join(', ')}</p>
               </div>
             </article>
           ))
@@ -185,6 +265,39 @@ const contributors = project.contributorIds
   </section>
 </BaseLayout>
 
+<script is:inline>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.guide-tab'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.guide-panel'));
+
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        var activeTab = this;
+        var targetId = activeTab.getAttribute('data-guide-target');
+
+        for (var j = 0; j < tabs.length; j++) {
+          var isTabActive = tabs[j] === activeTab;
+          if (isTabActive) {
+            tabs[j].classList.add('is-active');
+          } else {
+            tabs[j].classList.remove('is-active');
+          }
+          tabs[j].setAttribute('aria-selected', isTabActive ? 'true' : 'false');
+        }
+
+        for (var k = 0; k < panels.length; k++) {
+          var isPanelActive = panels[k].getAttribute('data-guide-panel') === targetId;
+          if (isPanelActive) {
+            panels[k].classList.add('is-active');
+          } else {
+            panels[k].classList.remove('is-active');
+          }
+        }
+      });
+    }
+  })();
+</script>
+
 <style>
   .project-hero-section {
     background-color: var(--bg-brand);
@@ -193,12 +306,16 @@ const contributors = project.contributorIds
   .back-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-secondary);
-    margin-bottom: var(--space-3);
+    margin-bottom: 24px;
+    padding: 6px 0;
     transition: color var(--transition);
+  }
+
+  .back-link svg {
+    margin-right: 8px;
   }
 
   .back-link:hover {
@@ -208,33 +325,43 @@ const contributors = project.contributorIds
   .project-hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: var(--space-6);
+    grid-gap: 40px;
+    gap: 40px;
     align-items: start;
   }
 
   .project-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-bottom: var(--space-2);
+    margin-bottom: 12px;
+  }
+
+  .project-badges .badge {
+    margin-right: 8px;
+    margin-bottom: 6px;
   }
 
   .detail-title {
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-size: 2.25rem;
     font-weight: 700;
-    margin-bottom: var(--space-2);
+    margin-bottom: 16px;
   }
 
   .detail-description {
     color: var(--text-secondary);
     font-size: 1rem;
-    margin-bottom: var(--space-4);
+    margin-bottom: 24px;
   }
 
   .detail-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    margin-bottom: -10px;
+  }
+
+  .detail-actions .btn {
+    margin-right: 10px;
+    margin-bottom: 10px;
   }
 
   .detail-cover-card {
@@ -245,52 +372,49 @@ const contributors = project.contributorIds
   }
 
   .detail-cover-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 460 / 215;
     object-fit: cover;
   }
 
   .detail-panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-gap: 24px;
+    gap: 24px;
   }
 
   .panel {
-    padding: var(--space-3);
+    padding: 24px;
   }
 
   .panel-title {
     font-size: 1.125rem;
     font-weight: 600;
-    margin-bottom: var(--space-3);
+    margin-bottom: 20px;
   }
 
   .meta-list {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
   }
 
   .meta-item {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-1);
-    padding-bottom: var(--space-2);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
     border-bottom: 1px solid var(--border-subtle);
   }
 
   .meta-item:last-child {
     padding-bottom: 0;
+    margin-bottom: 0;
     border-bottom: none;
   }
 
   .meta-item dt {
     color: var(--text-muted);
     font-size: 0.875rem;
+    margin-right: 12px;
   }
 
   .meta-item dd {
@@ -301,22 +425,131 @@ const contributors = project.contributorIds
     text-align: right;
   }
 
-  .progress-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+  .progress-stack .progress-block {
+    margin-bottom: 20px;
   }
 
+  .progress-stack .progress-block:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Installation guide tabs */
+  .guide-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .guide-tab {
+    min-height: 44px;
+    padding: 8px 14px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .guide-tab:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .guide-tab.is-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #160c05;
+  }
+
+  .guide-tab-platform {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    margin-right: 8px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .guide-tab.is-active .guide-tab-platform {
+    background-color: rgba(22, 12, 5, 0.16);
+  }
+
+  .guide-tab-store {
+    font-weight: 600;
+  }
+
+  .guide-panel {
+    display: none;
+    padding: 24px;
+  }
+
+  .guide-panel.is-active {
+    display: block;
+  }
+
+  .guide-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .guide-panel-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .guide-action-btn {
+    margin-top: 12px;
+  }
+
+  .guide-steps {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--text-secondary);
+  }
+
+  .guide-steps li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+    word-wrap: break-word;
+  }
+
+  .guide-steps li:last-child {
+    margin-bottom: 0;
+  }
+
+  .guide-note {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-brand);
+    border: 1px solid var(--border-strong);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Contributors */
   .contributor-card {
-    padding: var(--space-3);
+    padding: 20px;
     display: flex;
     align-items: flex-start;
-    gap: var(--space-2);
   }
 
   .contributor-avatar {
     width: 44px;
     height: 44px;
+    margin-right: 14px;
     border-radius: var(--radius-sm);
     background-color: var(--bg-brand);
     border: 1px solid var(--border-strong);
@@ -328,6 +561,11 @@ const contributors = project.contributorIds
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+  }
+
+  .contributor-info {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .contributor-name {
@@ -350,6 +588,35 @@ const contributors = project.contributorIds
     .project-hero-grid,
     .detail-panels {
       grid-template-columns: 1fr;
+      grid-gap: 24px;
+      gap: 24px;
+    }
+
+    .detail-title {
+      font-size: 1.875rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .detail-title {
+      font-size: 1.5rem;
+    }
+
+    .panel,
+    .guide-panel {
+      padding: 16px;
+    }
+
+    .meta-item {
+      flex-direction: column;
+    }
+
+    .meta-item dt {
+      margin-bottom: 4px;
+    }
+
+    .meta-item dd {
+      text-align: left;
     }
   }
 </style>

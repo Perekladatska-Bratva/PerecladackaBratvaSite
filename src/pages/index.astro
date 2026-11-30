@@ -6,14 +6,16 @@ import {
   STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
-  getProjectsForMember,
+  getTeamGroupsByRoleCount,
 } from '../data/projects';
-import { PUBLIC_TEAM } from '../data/team';
-import { COMMUNITY_LINKS } from '../data/links';
+import { formatRole, formatRolesCount } from '../data/team';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
 const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
+const upcomingCount = MYSTERY_PROJECTS.length;
+const totalCount = PROJECTS.length + upcomingCount;
+const teamGroups = getTeamGroupsByRoleCount();
 ---
 
 <BaseLayout title="Перекладацька Братва | Українські локалізації відеоігор">
@@ -49,7 +51,7 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
           <span class="stat-label">У розробці</span>
         </div>
         <div class="stat-card">
-          <span class="stat-value">{MYSTERY_PROJECTS.length}+</span>
+          <span class="stat-value">{upcomingCount}+</span>
           <span class="stat-label">У планах</span>
         </div>
       </div>
@@ -60,22 +62,25 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">Портфоліо</p>
+          <p class="section-kicker">Портфоліо та плани</p>
           <h2 class="section-title">Наші проєкти</h2>
           <p class="section-subtitle">
-            Натисніть на будь-яку гру, щоб побачити деталі локалізації, актуальний поступ і команду проєкту.
+            Оберіть гру, щоб переглянути поступ локалізації, інструкцію встановлення та команду проєкту.
           </p>
         </div>
 
         <div class="filter-bar" role="tablist" aria-label="Фільтр проєктів за статусом">
           <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">
-            Усі ({PROJECTS.length})
+            Усі ({totalCount})
           </button>
           <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
             Завершені ({completedCount})
           </button>
           <button type="button" class="filter-btn" data-filter="in-progress" role="tab" aria-selected="false">
             У розробці ({activeCount})
+          </button>
+          <button type="button" class="filter-btn" data-filter="upcoming" role="tab" aria-selected="false">
+            У планах ({upcomingCount})
           </button>
         </div>
       </div>
@@ -90,7 +95,7 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
                 class="card card-interactive project-card"
                 data-status={project.status}
               >
-                <div class="project-cover-wrap">
+                <div class="ratio-header project-cover-wrap">
                   <img
                     src={getSteamHeaderUrl(project.steamAppId)}
                     alt={`Обкладинка гри ${project.title}`}
@@ -126,7 +131,7 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
                     </div>
 
                     <span class="project-open-link">
-                      Детальніше
+                      <span>Детальніше</span>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M5 12h14" />
                         <path d="m12 5 7 7-7 7" />
@@ -138,31 +143,17 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
             );
           })
         }
-      </div>
-    </div>
-  </section>
 
-  <section id="upcoming" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <p class="section-kicker">Майбутні проєкти</p>
-          <h2 class="section-title">У планах спілки</h2>
-          <p class="section-subtitle">
-            Ми вже плануємо наступні локалізації, але тримаємо назви в секреті до офіційного анонсу.
-          </p>
-        </div>
-      </div>
-
-      <div class="projects-grid">
         {
           MYSTERY_PROJECTS.map((item) => (
-            <div class="card mystery-card" aria-label={item.label}>
-              <div class="mystery-square" aria-hidden="true">
-                <span class="mystery-mark">?</span>
+            <div class="card mystery-card project-card" data-status="upcoming" aria-label={item.label}>
+              <div class="ratio-header mystery-square" aria-hidden="true">
+                <div class="ratio-inner mystery-square-inner">
+                  <span class="mystery-mark">?</span>
+                </div>
               </div>
               <div class="mystery-body">
-                <span class="badge badge-muted">Незабаром</span>
+                <span class="badge badge-muted">У планах</span>
                 <h3 class="mystery-title">{item.label}</h3>
                 <p class="mystery-note">{item.note}</p>
               </div>
@@ -180,120 +171,97 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
           <p class="section-kicker">Люди</p>
           <h2 class="section-title">Склад команди</h2>
           <p class="section-subtitle">
-            Учасники «Перекладацької Братви» та проєкти, над якими вони працюють.
+            Учасники «Перекладацької Братви», згруповані за кількістю ролей у спілці. Точні ролі для
+            кожної гри вказано на сторінці відповідного проєкту.
           </p>
         </div>
       </div>
 
-      <div class="team-grid">
+      <div class="team-groups">
         {
-          PUBLIC_TEAM.map((member) => {
-            const memberProjects = getProjectsForMember(member.id);
-            return (
-              <article class="card member-card">
-                <div class="member-head">
-                  <div class="member-avatar" aria-hidden="true">
-                    {member.name.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <h3 class="member-name">
-                      {member.link ? (
-                        <a href={member.link} target="_blank" rel="noopener noreferrer" class="member-name-link">
-                          {member.name}
-                        </a>
-                      ) : (
-                        member.name
-                      )}
-                    </h3>
-                    <p class="member-roles">{member.roles.join(', ')}</p>
-                  </div>
-                </div>
-
-                {memberProjects.length > 0 && (
-                  <div class="member-projects">
-                    {memberProjects.map((project) => (
-                      <a href={`${base}/projects/${project.slug}/`} class="project-chip">
-                        {project.title}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })
-        }
-      </div>
-    </div>
-  </section>
-
-  <section id="links" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <p class="section-kicker">Контакти та ресурси</p>
-          <h2 class="section-title">Посилання спілки</h2>
-          <p class="section-subtitle">
-            Офіційні майданчики, де можна стежити за релізами, долучитися або підтримати нашу роботу.
-          </p>
-        </div>
-      </div>
-
-      <div class="links-grid">
-        {
-          COMMUNITY_LINKS.map((item) =>
-            item.url ? (
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card card-interactive link-card"
-              >
-                <div class="link-card-head">
-                  <h3 class="link-card-title">{item.title}</h3>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                </div>
-                <p class="link-card-desc">{item.description}</p>
-                <span class="link-card-action">{item.actionLabel}</span>
-              </a>
-            ) : (
-              <div class="card link-card link-card-placeholder" aria-disabled="true">
-                <div class="link-card-head">
-                  <h3 class="link-card-title">{item.title}</h3>
-                  <span class="badge badge-muted">Скоро</span>
-                </div>
-                <p class="link-card-desc">{item.description}</p>
-                <span class="link-card-action muted">{item.actionLabel}</span>
+          teamGroups.map((group) => (
+            <div class="team-group">
+              <div class="team-group-head">
+                <h3 class="team-group-title">{group.title}</h3>
+                <p class="team-group-subtitle">{group.subtitle}</p>
               </div>
-            ),
-          )
+
+              <div class="team-grid">
+                {
+                  group.members.map(({ member, roles, projects }) => (
+                    <article class="card member-card">
+                      <div class="member-head">
+                        <div class="member-avatar" aria-hidden="true">
+                          {member.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div class="member-info">
+                          <div class="member-title-row">
+                            <h4 class="member-name">
+                              {member.link ? (
+                                <a href={member.link} target="_blank" rel="noopener noreferrer" class="member-name-link">
+                                  {member.name}
+                                </a>
+                              ) : (
+                                member.name
+                              )}
+                            </h4>
+                            <span class="badge badge-muted">{formatRolesCount(roles.length)}</span>
+                          </div>
+                          <p class="member-roles">
+                            {roles.map((role) => formatRole(role, member.gender)).join(', ')}
+                          </p>
+                        </div>
+                      </div>
+
+                      {projects.length > 0 && (
+                        <div class="member-projects">
+                          {projects.map((project) => (
+                            <a href={`${base}/projects/${project.slug}/`} class="project-chip">
+                              {project.title}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))
+                }
+              </div>
+            </div>
+          ))
         }
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const cards = document.querySelectorAll<HTMLElement>('#projects-grid .project-card');
+<script is:inline>
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#projects-grid .project-card'));
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter ?? 'all';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        var activeBtn = this;
+        var filter = activeBtn.getAttribute('data-filter') || 'all';
+
+        for (var j = 0; j < buttons.length; j++) {
+          var isActive = buttons[j] === activeBtn;
+          if (isActive) {
+            buttons[j].classList.add('is-active');
+          } else {
+            buttons[j].classList.remove('is-active');
+          }
+          buttons[j].setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+
+        for (var k = 0; k < cards.length; k++) {
+          var status = cards[k].getAttribute('data-status');
+          var visible = filter === 'all' || status === filter;
+          cards[k].style.display = visible ? '' : 'none';
+        }
       });
-      cards.forEach((card) => {
-        const visible = filter === 'all' || card.dataset.status === filter;
-        card.style.display = visible ? '' : 'none';
-      });
-    });
-  });
+    }
+  })();
 </script>
 
 <style>
@@ -304,50 +272,57 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
   .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: var(--space-6);
+    grid-gap: 48px;
+    gap: 48px;
     align-items: center;
   }
 
   .hero-title {
-    font-size: clamp(2rem, 4vw, 2.875rem);
+    font-size: 2.5rem;
     font-weight: 700;
-    margin-bottom: var(--space-2);
+    margin-bottom: 16px;
   }
 
   .hero-description {
     font-size: 1.0625rem;
     color: var(--text-secondary);
     max-width: 580px;
-    margin-bottom: var(--space-4);
+    margin-bottom: 24px;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    margin-bottom: -12px;
+  }
+
+  .hero-actions .btn {
+    margin-right: 12px;
+    margin-bottom: 12px;
   }
 
   .hero-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
+    grid-gap: 12px;
+    gap: 12px;
   }
 
   .stat-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-2);
+    padding: 20px 14px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
   }
 
   .stat-value {
     font-family: var(--font-heading);
-    font-size: 1.75rem;
+    font-size: 1.625rem;
     font-weight: 700;
     color: var(--accent);
+    margin-bottom: 4px;
   }
 
   .stat-label {
@@ -356,13 +331,16 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
   }
 
   .filter-bar {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
+    margin-bottom: -8px;
   }
 
   .filter-btn {
+    min-height: 40px;
     padding: 8px 14px;
+    margin-right: 8px;
+    margin-bottom: 8px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-surface);
@@ -372,6 +350,10 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     font-weight: 500;
     cursor: pointer;
     transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .filter-btn:last-child {
+    margin-right: 0;
   }
 
   .filter-btn:hover {
@@ -393,32 +375,26 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
   }
 
   .project-cover-wrap {
-    aspect-ratio: 460 / 215;
     background-color: var(--bg-brand);
     border-bottom: 1px solid var(--border-subtle);
-    overflow: hidden;
   }
 
   .project-cover {
-    width: 100%;
-    height: 100%;
     object-fit: cover;
   }
 
   .project-body {
-    padding: var(--space-3);
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    flex: 1;
-    gap: var(--space-1);
+    flex: 1 0 auto;
   }
 
   .project-meta-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-1);
-    margin-bottom: 4px;
+    margin-bottom: 10px;
   }
 
   .project-date {
@@ -430,49 +406,47 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
   .project-title {
     font-size: 1.125rem;
     font-weight: 600;
+    margin-bottom: 4px;
   }
 
   .project-genre {
     font-size: 0.8125rem;
     color: var(--text-muted);
+    margin-bottom: 10px;
   }
 
   .project-summary {
     font-size: 0.9375rem;
     color: var(--text-secondary);
-    margin-top: 4px;
-    margin-bottom: var(--space-2);
+    margin-bottom: 16px;
   }
 
   .project-footer {
     margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-2);
+    padding-top: 16px;
     border-top: 1px solid var(--border-subtle);
   }
 
   .project-open-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    margin-top: 14px;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--accent);
   }
 
-  /* Mystery future project cards */
-  .mystery-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  .project-open-link svg {
+    margin-left: 6px;
   }
 
+  /* Mystery future project cards */
   .mystery-square {
-    aspect-ratio: 460 / 215;
     background-color: #201c22;
     border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .mystery-square-inner {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -494,17 +468,18 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
   }
 
   .mystery-body {
-    padding: var(--space-3);
+    padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-1);
   }
 
   .mystery-title {
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-secondary);
+    margin-top: 10px;
+    margin-bottom: 6px;
   }
 
   .mystery-note {
@@ -512,23 +487,46 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     color: var(--text-muted);
   }
 
-  /* Team cards */
+  /* Team groups */
+  .team-group {
+    margin-bottom: 40px;
+  }
+
+  .team-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .team-group-head {
+    margin-bottom: 16px;
+  }
+
+  .team-group-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .team-group-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
   .member-card {
-    padding: var(--space-3);
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
   }
 
   .member-head {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-2);
+    margin-bottom: 16px;
   }
 
   .member-avatar {
     width: 44px;
     height: 44px;
+    margin-right: 14px;
     border-radius: var(--radius-sm);
     background-color: var(--bg-brand);
     border: 1px solid var(--border-strong);
@@ -542,10 +540,23 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     flex-shrink: 0;
   }
 
+  .member-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .member-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
   .member-name {
     font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-right: 8px;
   }
 
   .member-name-link:hover {
@@ -560,11 +571,11 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
 
   .member-projects {
     margin-top: auto;
-    padding-top: var(--space-2);
+    padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    margin-bottom: -6px;
   }
 
   .project-chip {
@@ -575,6 +586,8 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     padding: 4px 10px;
+    margin-right: 6px;
+    margin-bottom: 6px;
     transition: border-color var(--transition), color var(--transition);
   }
 
@@ -583,52 +596,37 @@ const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
     color: var(--text-primary);
   }
 
-  /* Links cards */
-  .link-card {
-    padding: var(--space-3);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .link-card-placeholder {
-    opacity: 0.72;
-  }
-
-  .link-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-1);
-    color: var(--text-primary);
-  }
-
-  .link-card-title {
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  .link-card-desc {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    margin-bottom: var(--space-1);
-  }
-
-  .link-card-action {
-    margin-top: auto;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .link-card-action.muted {
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
   @media (max-width: 960px) {
     .hero-grid {
       grid-template-columns: 1fr;
+      grid-gap: 32px;
+      gap: 32px;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-title {
+      font-size: 1.625rem;
+    }
+
+    .hero-description {
+      font-size: 0.9375rem;
+    }
+
+    .stat-card {
+      padding: 14px 10px;
+    }
+
+    .stat-value {
+      font-size: 1.375rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
     }
   }
 </style>

@@ -1,7 +1,53 @@
+export type Gender = 'm' | 'f';
+
+export type RoleKey =
+  | 'lead'
+  | 'dev'
+  | 'art'
+  | 'translator'
+  | 'editor'
+  | 'tester'
+  | 'former-translator';
+
+export const ROLE_ORDER: RoleKey[] = [
+  'lead',
+  'dev',
+  'art',
+  'translator',
+  'editor',
+  'tester',
+  'former-translator',
+];
+
+const ROLE_LABELS: Record<RoleKey, Record<Gender, string>> = {
+  lead: { m: 'Керівник', f: 'Керівниця' },
+  dev: { m: 'Програміст', f: 'Програмістка' },
+  art: { m: 'Художник', f: 'Художниця' },
+  translator: { m: 'Перекладач', f: 'Перекладачка' },
+  editor: { m: 'Редактор', f: 'Редакторка' },
+  tester: { m: 'Тестувальник', f: 'Тестувальниця' },
+  'former-translator': { m: 'Колишній перекладач', f: 'Колишня перекладачка' },
+};
+
+export function formatRole(role: RoleKey, gender: Gender): string {
+  return ROLE_LABELS[role][gender];
+}
+
+export function sortRoles(roles: RoleKey[]): RoleKey[] {
+  const unique = Array.from(new Set(roles));
+  return unique.sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
+}
+
+export function formatRolesCount(count: number): string {
+  if (count === 1) return '1 роль';
+  if (count >= 2 && count <= 4) return `${count} ролі`;
+  return `${count} ролей`;
+}
+
 export interface TeamMember {
   id: string;
   name: string;
-  roles: string[];
+  gender: Gender;
   showInTeam: boolean;
   link?: string;
 }
@@ -10,62 +56,62 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'temonchik',
     name: 'Temonchik',
-    roles: ['Голова проєкту', 'Допомога в ПЗ', 'Перекладач', 'Художник', 'Тестувальник'],
+    gender: 'm',
     showInTeam: true,
     link: 'https://github.com/Temonchik01',
   },
   {
     id: 'inter360',
     name: 'Inter360',
-    roles: ['Допомога в ПЗ', 'Перекладач', 'Тестувальник'],
+    gender: 'm',
     showInTeam: true,
   },
   {
     id: 'marta',
     name: 'Марта',
-    roles: ['Перекладачка', 'Художниця', 'Тестувальниця'],
+    gender: 'f',
     showInTeam: true,
   },
   {
     id: 'kartinx',
     name: 'KartinX',
-    roles: ['ПЗ розробка', 'Художник'],
+    gender: 'm',
     showInTeam: true,
   },
   {
     id: 'krapka',
     name: 'Крапка',
-    roles: ['Редакторка'],
+    gender: 'f',
     showInTeam: true,
   },
   {
     id: 'baget',
     name: 'багет',
-    roles: ['Редакторка'],
+    gender: 'f',
     showInTeam: true,
   },
   {
     id: 'fireol',
     name: 'Fireol',
-    roles: ['Перекладач'],
+    gender: 'm',
     showInTeam: true,
   },
   {
     id: 'dimocracy',
     name: 'Dimocracy',
-    roles: ['Перекладач'],
+    gender: 'm',
     showInTeam: true,
   },
   {
     id: 'herrdolnik',
     name: 'HerrDolnik',
-    roles: ['Перекладач'],
+    gender: 'm',
     showInTeam: true,
   },
   {
     id: 'hanabi',
     name: 'hanabi',
-    roles: ['Колишній перекладач'],
+    gender: 'm',
     showInTeam: false,
   },
 ];

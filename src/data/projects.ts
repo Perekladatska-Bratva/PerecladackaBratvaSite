@@ -1,4 +1,5 @@
 import crowdinSnapshot from './crowdin-progress.json';
+import { PUBLIC_TEAM, sortRoles, type RoleKey, type TeamMember } from './team';
 
 export type ProjectStatus = 'completed' | 'in-progress';
 
@@ -13,6 +14,22 @@ export interface ProjectProgress {
   approval?: number;
   updatedAt: string;
   source: 'manual' | 'crowdin';
+}
+
+export interface ProjectContributor {
+  memberId: string;
+  roles: RoleKey[];
+}
+
+export interface InstallGuide {
+  id: string;
+  platform: string;
+  store: string;
+  status: 'available' | 'planned';
+  actionUrl?: string;
+  actionLabel?: string;
+  steps: string[];
+  note?: string;
 }
 
 export interface Project {
@@ -32,14 +49,26 @@ export interface Project {
     approval?: number;
     updatedAt: string;
   };
-  contributorIds: string[];
+  contributors: ProjectContributor[];
   links: ProjectLink[];
+  installGuides: InstallGuide[];
 }
 
 export interface MysteryProject {
   id: string;
   label: string;
   note: string;
+}
+
+export interface TeamRoleGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  members: Array<{
+    member: TeamMember;
+    roles: RoleKey[];
+    projects: Project[];
+  }>;
 }
 
 interface CrowdinEntry {
@@ -84,7 +113,7 @@ export const PROJECTS: Project[] = [
     dateLabel: 'Дата релізу локалізації',
     dateValue: '2026',
     genre: 'RPG, Пригоди, Колекціонування істот',
-    platforms: ['Steam', 'Epic Games', 'Windows', 'Linux'],
+    platforms: ['ПК (Steam, Epic Games, Windows, Linux)'],
     shortDescription:
       'Повна українська локалізація у форматі Godot-мода: увесь текст гри, шрифти, текстури інтерфейсу та досягнення Steam.',
     description:
@@ -94,7 +123,11 @@ export const PROJECTS: Project[] = [
       approval: 100,
       updatedAt: '2026-11-30',
     },
-    contributorIds: ['temonchik', 'marta', 'inter360'],
+    contributors: [
+      { memberId: 'temonchik', roles: ['lead', 'dev', 'translator', 'editor', 'art'] },
+      { memberId: 'marta', roles: ['translator', 'editor'] },
+      { memberId: 'inter360', roles: ['tester'] },
+    ],
     links: [
       {
         label: 'Steam Workshop',
@@ -118,6 +151,88 @@ export const PROJECTS: Project[] = [
         url: 'https://uk.crowdin.com/project/cassete-beasts-ua',
       },
     ],
+    installGuides: [
+      {
+        id: 'pc-steam-workshop',
+        platform: 'ПК',
+        store: 'Steam Workshop',
+        status: 'available',
+        actionUrl: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3750947342',
+        actionLabel: 'Відкрити в Steam Workshop',
+        steps: [
+          'Перейдіть на сторінку українізатора в Steam Workshop і натисніть «Підписатися».',
+          'Дочекайтеся автоматичного завантаження мода клієнтом Steam.',
+          'Запустіть гру в режимі «Грати в Cassette Beasts With Mods» та оберіть українську мову в налаштуваннях.',
+        ],
+        note: 'Якщо одночасно встановлено версію зі Steam Workshop і вручну з GitHub, пріоритет має версія з GitHub.',
+      },
+      {
+        id: 'pc-lbk-launcher',
+        platform: 'ПК',
+        store: 'LBK Launcher',
+        status: 'available',
+        actionUrl: 'https://lbklauncher.com/open/cassette_beasts/perekladatska-bratva',
+        actionLabel: 'Відкрити в LBK Launcher',
+        steps: [
+          'Відкрийте сторінку перекладу в LBK Launcher.',
+          'Натисніть встановлення та оберіть теку з встановленою грою Cassette Beasts.',
+          'Запустіть гру з підтримкою модів і перемкніть мову інтерфейсу на українську.',
+        ],
+      },
+      {
+        id: 'pc-steam-manual',
+        platform: 'ПК',
+        store: 'Steam (вручну)',
+        status: 'available',
+        actionUrl: 'https://github.com/Perekladatska-Bratva/TranslationCassetteBeasts/releases/latest',
+        actionLabel: 'Завантажити з GitHub Releases',
+        steps: [
+          'Завантажте останню версію архіву мода з розділу GitHub Releases.',
+          'У Steam натисніть ПКМ на Cassette Beasts -> «Управління» -> «Переглянути локальні файли».',
+          'У кореневій теці гри створіть теку «mods» (якщо її ще немає).',
+          'Розпакуйте файл «ukranian_mod_vXX.XX.XX.pck» у теку «mods».',
+          'Запустіть гру в режимі «Грати в Cassette Beasts With Mods» (ПКМ на гру -> «Властивості» -> «Вибрана опція запуску»).',
+        ],
+      },
+      {
+        id: 'pc-epic',
+        platform: 'ПК',
+        store: 'Epic Games',
+        status: 'available',
+        actionUrl: 'https://github.com/Perekladatska-Bratva/TranslationCassetteBeasts/releases/latest',
+        actionLabel: 'Завантажити з GitHub Releases',
+        steps: [
+          'Завантажте останню версію архіву мода з розділу GitHub Releases.',
+          'Відкрийте теку з встановленою грою Cassette Beasts та створіть у ній теку «mods».',
+          'Розпакуйте файл «ukranian_mod_vXX.XX.XX.pck» у теку «mods».',
+          'В Epic Games Launcher натисніть на три крапки біля гри -> «Керувати».',
+          'Увімкніть додаткові параметри запуску та впишіть «-load-mods».',
+        ],
+      },
+      {
+        id: 'pc-steam-achievements',
+        platform: 'ПК',
+        store: 'Досягнення Steam',
+        status: 'available',
+        actionUrl: 'https://github.com/Perekladatska-Bratva/TranslationCassetteBeasts/releases/latest',
+        actionLabel: 'Завантажити файл досягнень',
+        steps: [
+          'Завантажте файл «UserGameStatsSchema_1321440.bin» із розділу GitHub Releases.',
+          'Для Windows скопіюйте файл у «C:\\Program Files (x86)\\Steam\\appcache\\stats».',
+          'Для Linux / Steam Deck скопіюйте файл у «~/.steam/steam/appcache/stats».',
+          'Повністю перезапустіть клієнт Steam, щоб оновити кеш досягнень.',
+        ],
+      },
+      {
+        id: 'pc-ms-store',
+        platform: 'ПК',
+        store: 'Microsoft Store',
+        status: 'planned',
+        steps: [
+          'Інструкція встановлення для версії з Microsoft Store ще в процесі перевірки та буде додана згодом.',
+        ],
+      },
+    ],
   },
   {
     slug: 'persona-3-reload',
@@ -127,7 +242,7 @@ export const PROJECTS: Project[] = [
     dateLabel: 'Старт роботи',
     dateValue: '2026',
     genre: 'JRPG, Соціальний симулятор',
-    platforms: ['Windows', 'Linux'],
+    platforms: ['ПК (Steam, Windows, Linux)'],
     shortDescription:
       'Українська локалізація масштабної JRPG: переклад BMD-діалогів і таблиць даних, перемальовані текстури, шрифти та власні інструменти пакування.',
     description:
@@ -137,17 +252,17 @@ export const PROJECTS: Project[] = [
       approval: 16,
       updatedAt: '2026-11-08',
     },
-    contributorIds: [
-      'temonchik',
-      'inter360',
-      'marta',
-      'kartinx',
-      'krapka',
-      'baget',
-      'fireol',
-      'dimocracy',
-      'herrdolnik',
-      'hanabi',
+    contributors: [
+      { memberId: 'temonchik', roles: ['lead', 'dev', 'translator', 'art', 'tester'] },
+      { memberId: 'inter360', roles: ['dev', 'translator', 'tester'] },
+      { memberId: 'marta', roles: ['translator', 'art', 'tester'] },
+      { memberId: 'kartinx', roles: ['dev', 'art'] },
+      { memberId: 'krapka', roles: ['editor'] },
+      { memberId: 'baget', roles: ['editor'] },
+      { memberId: 'fireol', roles: ['translator'] },
+      { memberId: 'dimocracy', roles: ['translator'] },
+      { memberId: 'herrdolnik', roles: ['translator'] },
+      { memberId: 'hanabi', roles: ['former-translator'] },
     ],
     links: [
       {
@@ -160,6 +275,17 @@ export const PROJECTS: Project[] = [
         url: 'https://t.me/PerekladatskaBratva',
       },
     ],
+    installGuides: [
+      {
+        id: 'p3r-pc-steam',
+        platform: 'ПК',
+        store: 'Steam (Windows / Linux)',
+        status: 'planned',
+        steps: [
+          'Локалізація перебуває в активній розробці. Готовий комплект мода (.pak, .utoc, .ucas) та покрокова інструкція встановлення зʼявляться після релізу.',
+        ],
+      },
+    ],
   },
   {
     slug: 'catherine-classic',
@@ -169,17 +295,23 @@ export const PROJECTS: Project[] = [
     dateLabel: 'Старт роботи',
     dateValue: '2026',
     genre: 'Головоломка, Пригоди, Психологічний трилер',
-    platforms: ['Windows'],
+    platforms: ['ПК (Steam, Windows)'],
     shortDescription:
       'Українська локалізація культової гри від Atlus: переклад сюжету, редактура, технічна адаптація та локалізація графіки.',
     description:
-      'Робота над українським перекладом Catherine Classic триває у складі команди перекладачів, редакторів, художників і розробників інструментарію. Слідкуйте за оновленнями прогресу в нашому Telegram-каналі.',
+      'Робота над українським перекладом Catherine Classic триває у складі команди перекладачів, редакторів, художників і програмістів. Слідкуйте за оновленнями прогресу в нашому Telegram-каналі.',
     manualProgress: {
       translation: 15,
       approval: 0,
       updatedAt: '2026-11-30',
     },
-    contributorIds: ['temonchik', 'marta', 'kartinx', 'krapka', 'baget', 'fireol'],
+    contributors: [
+      { memberId: 'temonchik', roles: ['dev', 'translator', 'art'] },
+      { memberId: 'kartinx', roles: ['dev', 'editor'] },
+      { memberId: 'marta', roles: ['translator', 'editor'] },
+      { memberId: 'krapka', roles: ['translator', 'editor'] },
+      { memberId: 'fireol', roles: ['translator'] },
+    ],
     links: [
       {
         label: 'Новини в Telegram',
@@ -187,7 +319,66 @@ export const PROJECTS: Project[] = [
         primary: true,
       },
     ],
+    installGuides: [
+      {
+        id: 'catherine-pc-steam',
+        platform: 'ПК',
+        store: 'Steam (Windows)',
+        status: 'planned',
+        steps: [
+          'Локалізація перебуває в розробці. Файли українізатора та детальний гайд встановлення будуть опубліковані на цій сторінці після релізу.',
+        ],
+      },
+    ],
   },
+
+  /*
+  === ШАБЛОН ДЛЯ ШВИДКОГО ДОДАВАННЯ НОВОГО ПРОЄКТУ ===
+  Скопіюйте цей блок, розкоментуйте та заповніть поля. Сайт автоматично
+  створить картку на головній, окрему сторінку /projects/<slug>/ та оновить
+  список проєктів і ролей у відповідних учасників команди.
+
+  {
+    slug: 'new-game-slug',
+    title: 'Назва гри',
+    status: 'in-progress', // 'completed' або 'in-progress'
+    steamAppId: 000000, // Steam AppID для автоматичної обкладинки
+    dateLabel: 'Старт роботи', // або 'Дата релізу локалізації'
+    dateValue: '2026',
+    genre: 'Жанр гри',
+    platforms: ['ПК (Steam, Windows)'],
+    shortDescription: 'Короткий опис для картки на головній (1-2 речення).',
+    description: 'Розгорнутий опис локалізації для сторінки проєкту.',
+    // crowdinProjectId: 123456, // (опційно) для автооновлення прогресу з Crowdin
+    manualProgress: {
+      translation: 0,
+      approval: 0,
+      updatedAt: '2026-12-01',
+    },
+    contributors: [
+      // Доступні ролі: 'lead' | 'dev' | 'art' | 'translator' | 'editor' | 'tester'
+      { memberId: 'temonchik', roles: ['lead', 'translator'] },
+    ],
+    links: [
+      { label: 'Репозиторій GitHub', url: 'https://github.com/Perekladatska-Bratva/...', primary: true },
+    ],
+    installGuides: [
+      {
+        id: 'new-game-pc-steam',
+        platform: 'ПК',
+        store: 'Steam',
+        status: 'planned', // 'available' або 'planned'
+        // actionUrl: 'https://...',
+        // actionLabel: 'Завантажити',
+        steps: [
+          'Крок 1...',
+          'Крок 2...',
+        ],
+        // note: 'Додаткова примітка (опційно)',
+      },
+    ],
+  },
+  */
 ];
 
 export const MYSTERY_PROJECTS: MysteryProject[] = [
@@ -209,5 +400,50 @@ export const MYSTERY_PROJECTS: MysteryProject[] = [
 ];
 
 export function getProjectsForMember(memberId: string): Project[] {
-  return PROJECTS.filter((project) => project.contributorIds.includes(memberId));
+  return PROJECTS.filter((project) =>
+    project.contributors.some((contributor) => contributor.memberId === memberId),
+  );
+}
+
+export function getMemberAggregatedRoles(memberId: string): RoleKey[] {
+  const allRoles: RoleKey[] = [];
+  for (const project of PROJECTS) {
+    for (const contributor of project.contributors) {
+      if (contributor.memberId === memberId) {
+        allRoles.push(...contributor.roles);
+      }
+    }
+  }
+  return sortRoles(allRoles);
+}
+
+export function getTeamGroupsByRoleCount(): TeamRoleGroup[] {
+  const enriched = PUBLIC_TEAM.map((member) => ({
+    member,
+    roles: getMemberAggregatedRoles(member.id),
+    projects: getProjectsForMember(member.id),
+  })).sort((a, b) => b.roles.length - a.roles.length || b.projects.length - a.projects.length);
+
+  const groups: TeamRoleGroup[] = [
+    {
+      id: 'multi',
+      title: 'Універсали (3+ ролі)',
+      subtitle: 'Учасники, які поєднують одразу кілька напрямів розробки, перекладу, графіки та тестування',
+      members: enriched.filter((entry) => entry.roles.length >= 3),
+    },
+    {
+      id: 'dual',
+      title: 'Два напрями (2 ролі)',
+      subtitle: 'Поєднують переклад та редактуру або суміжні задачі',
+      members: enriched.filter((entry) => entry.roles.length === 2),
+    },
+    {
+      id: 'focused',
+      title: 'Профільні спеціалісти (1 роль)',
+      subtitle: 'Сфокусовані на перекладі або редактурі текстів',
+      members: enriched.filter((entry) => entry.roles.length <= 1),
+    },
+  ];
+
+  return groups.filter((group) => group.members.length > 0);
 }
