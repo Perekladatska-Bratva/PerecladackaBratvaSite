@@ -2,6 +2,7 @@ import crowdinSnapshot from './crowdin-progress.json';
 import { PUBLIC_TEAM, sortRoles, type RoleKey, type TeamMember } from './team';
 
 export type ProjectStatus = 'completed' | 'in-progress';
+export type TranslationType = 'fan' | 'official';
 
 export interface ProjectLink {
   label: string;
@@ -49,6 +50,12 @@ export interface Project {
   slug: string;
   title: string;
   status: ProjectStatus;
+  translationType: TranslationType;
+  developer: string;
+  publisher: string;
+  releaseYear: number;
+  startDate: string;
+  releaseDate?: string;
   steamAppId: number;
   dateLabel: string;
   dateValue: string;
@@ -135,9 +142,15 @@ export const PROJECTS: Project[] = [
     slug: 'cassette-beasts',
     title: 'Cassette Beasts',
     status: 'completed',
+    translationType: 'fan',
+    developer: 'Bytten Studio',
+    publisher: 'Raw Fury',
+    releaseYear: 2023,
+    startDate: '01.12.2025',
+    releaseDate: '07.08.2026',
     steamAppId: 1321440,
     dateLabel: 'Дата релізу локалізації',
-    dateValue: '2026',
+    dateValue: '07.08.2026',
     genre: 'RPG, Пригоди, Колекціонування істот',
     platforms: ['Windows, Linux (Steam, Epic Games)'],
     shortDescription:
@@ -289,9 +302,14 @@ export const PROJECTS: Project[] = [
     slug: 'persona-3-reload',
     title: 'Persona 3 Reload',
     status: 'in-progress',
+    translationType: 'fan',
+    developer: 'P-Studio, ATLUS',
+    publisher: 'SEGA',
+    releaseYear: 2024,
+    startDate: '12.09.2024',
     steamAppId: 2161700,
     dateLabel: 'Старт роботи',
-    dateValue: '2026',
+    dateValue: '12.09.2024',
     genre: 'JRPG, Соціальний симулятор',
     platforms: ['Windows, Linux (Steam)'],
     shortDescription:
@@ -370,9 +388,14 @@ export const PROJECTS: Project[] = [
     slug: 'catherine-classic',
     title: 'Catherine Classic',
     status: 'in-progress',
+    translationType: 'fan',
+    developer: 'ATLUS',
+    publisher: 'SEGA',
+    releaseYear: 2019,
+    startDate: '05.02.2026',
     steamAppId: 893180,
     dateLabel: 'Старт роботи',
-    dateValue: '2026',
+    dateValue: '05.02.2026',
     genre: 'Головоломка, Пригоди, Психологічний трилер',
     platforms: ['Windows, Linux (Steam)'],
     shortDescription:

@@ -36,6 +36,10 @@ const isCompleted = project.status === 'completed';
 const screenshots = project.screenshots ?? [];
 const projectNews = lang === 'uk' ? getNewsForProject(project.slug) : [];
 const telegramUrl = FOOTER_LINKS.find((link) => link.id === 'telegram')?.url ?? 'https://t.me/PerekladatskaBratva';
+const translationTypeLabel =
+  project.translationType === 'official' ? t.detail.translationTypeOfficial : t.detail.translationTypeFan;
+const translationBadgeLabel =
+  project.translationType === 'official' ? t.detail.translationBadgeOfficial : t.detail.translationBadgeFan;
 
 const mediaSlides: MediaSlide[] = [];
 if (project.video) {
@@ -94,6 +98,7 @@ const contributors = project.contributors
         <div class="project-hero-info hero-enter">
           <div class="detail-badge-row">
             <StatusBadge status={project.status} lang={lang} />
+            <span class="badge badge-muted detail-type-badge">{translationBadgeLabel}</span>
           </div>
 
           <h1 class="detail-title">{project.title} {t.detail.titleSuffix}</h1>
@@ -101,9 +106,31 @@ const contributors = project.contributors
 
           <dl class="hero-meta-grid">
             <div class="hero-meta-cell">
-              <dt>{project.dateLabel}</dt>
-              <dd>{project.dateValue}</dd>
+              <dt>{t.detail.developer}</dt>
+              <dd>{project.developer}</dd>
             </div>
+            <div class="hero-meta-cell">
+              <dt>{t.detail.publisher}</dt>
+              <dd>{project.publisher}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>{t.detail.releaseYear}</dt>
+              <dd>{project.releaseYear}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>{t.detail.translationType}</dt>
+              <dd>{translationTypeLabel}</dd>
+            </div>
+            <div class="hero-meta-cell">
+              <dt>{t.detail.startDate}</dt>
+              <dd>{project.startDate}</dd>
+            </div>
+            {project.releaseDate && (
+              <div class="hero-meta-cell">
+                <dt>{t.detail.releaseDate}</dt>
+                <dd>{project.releaseDate}</dd>
+              </div>
+            )}
             <div class="hero-meta-cell">
               <dt>{t.detail.genre}</dt>
               <dd>{project.genre}</dd>
@@ -111,10 +138,6 @@ const contributors = project.contributors
             <div class="hero-meta-cell">
               <dt>{t.detail.platforms}</dt>
               <dd>{project.platforms.join(', ')}</dd>
-            </div>
-            <div class="hero-meta-cell">
-              <dt>{t.detail.progressMeta}</dt>
-              <dd>{progress.translation}%</dd>
             </div>
           </dl>
 
@@ -921,7 +944,14 @@ const contributors = project.contributors
   }
 
   .detail-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     margin-bottom: 14px;
+  }
+
+  .detail-type-badge {
+    margin-left: 8px;
   }
 
   .detail-title {
