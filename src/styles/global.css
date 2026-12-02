@@ -14,6 +14,8 @@
   --accent-ink: #b84d09;
   --accent-tint: #fff2e8;
   --accent-border: #f4c19a;
+  --accent-on: #171419;
+  --accent-underline: rgba(184, 77, 9, 0.28);
 
   --text-primary: #171419;
   --text-secondary: #514b54;
@@ -59,6 +61,8 @@ html[data-theme='dark'] {
   --accent-ink: #ff9852;
   --accent-tint: #2a1d15;
   --accent-border: #6b3c1d;
+  --accent-on: #121114;
+  --accent-underline: rgba(255, 152, 82, 0.35);
 
   --text-primary: #f5f2ee;
   --text-secondary: #c1bac7;
@@ -295,14 +299,6 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
   display: none;
 }
 
-html[data-theme='dark'] .btn-primary {
-  color: #121114;
-}
-
-html[data-theme='dark'] .text-link {
-  border-bottom-color: rgba(255, 152, 82, 0.35);
-}
-
 html[data-theme='dark'] .card-link:hover {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
 }
@@ -381,7 +377,7 @@ html[data-theme='dark'] .card-link:hover {
 .btn-primary {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: var(--text-primary);
+  color: var(--accent-on);
 }
 
 .btn-primary:hover {
@@ -431,7 +427,7 @@ html[data-theme='dark'] .card-link:hover {
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent-ink);
-  border-bottom: 1px solid rgba(184, 77, 9, 0.28);
+  border-bottom: 1px solid var(--accent-underline);
   padding-bottom: 2px;
   transition: color var(--transition), border-color var(--transition);
 }
@@ -487,33 +483,16 @@ html[data-theme='dark'] .card-link:hover {
   line-height: 1.2;
 }
 
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-right: 7px;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
 .badge-completed {
   background-color: var(--status-completed-bg);
   color: var(--status-completed);
   border: 1px solid var(--status-completed-border);
 }
 
-.badge-completed .status-dot {
-  background-color: var(--status-completed);
-}
-
 .badge-in-progress {
   background-color: var(--status-progress-bg);
   color: var(--status-progress);
   border: 1px solid var(--status-progress-border);
-}
-
-.badge-in-progress .status-dot {
-  background-color: var(--accent);
 }
 
 .badge-muted {
@@ -558,7 +537,7 @@ html[data-theme='dark'] .card-link:hover {
 }
 
 .progress-fill.completed {
-  background-color: var(--status-completed);
+  background-color: var(--accent);
 }
 
 /* Unified Card Family */

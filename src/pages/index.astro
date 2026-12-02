@@ -11,8 +11,10 @@ import { NEWS_ITEMS } from '../data/news';
 import { MOD_FAQ } from '../data/faq';
 import { RECRUITMENT_FORM_URL } from '../data/support';
 import { FINANCIAL_SUPPORTERS, CONTRIBUTION_SUPPORTERS } from '../data/supporters';
+import { buildProjectCardsThemeCss } from '../utils/accentTheme';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projectCardsThemeCss = buildProjectCardsThemeCss(PROJECTS);
 const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
 const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
 const upcomingCount = MYSTERY_PROJECTS.length;
@@ -22,6 +24,7 @@ const featuredProject = PROJECTS.find((p) => p.status === 'completed') ?? PROJEC
 const featuredProgress = getProjectProgress(featuredProject);
 const otherProjects = PROJECTS.filter((p) => p.slug !== featuredProject.slug);
 
+/* Тимчасово закоментовано разом із секцією «Як виглядають переклади в грі»
 const projectsWithShots = PROJECTS.filter((p) => p.screenshots && p.screenshots.length > 0);
 const allShowcaseFrames = projectsWithShots.flatMap((project) =>
   (project.screenshots ?? []).map((shot) => ({
@@ -31,13 +34,17 @@ const allShowcaseFrames = projectsWithShots.flatMap((project) =>
     alt: shot.alt,
   })),
 );
+*/
 
 // Repeat items enough times for seamless infinite marquee loop
 const financialTrack = [...FINANCIAL_SUPPORTERS, ...FINANCIAL_SUPPORTERS];
 const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTERS];
 ---
 
-<BaseLayout title="Перекладацька Братва | Українські локалізації відеоігор">
+<BaseLayout
+  title="Перекладацька Братва | Українські локалізації відеоігор"
+  scopedThemeCss={projectCardsThemeCss}
+>
   <!-- Clean Editorial Hero: Projects-focused copy left, Large Trimmed Brand Logo right -->
   <section class="hero-section">
     <div class="container hero-grid">
@@ -97,7 +104,11 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
       </div>
 
       <!-- Featured Completed Release -->
-      <a href={`${base}/projects/${featuredProject.slug}/`} class="card card-link featured-card">
+      <a
+        href={`${base}/projects/${featuredProject.slug}/`}
+        class="card card-link featured-card"
+        data-project-card={featuredProject.accentColor ? featuredProject.slug : undefined}
+      >
         <div class="featured-media">
           <div class="ratio-header featured-cover-wrap">
             <img
@@ -113,7 +124,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
         <div class="featured-body">
           <div class="featured-meta-row">
             <span class="badge badge-completed">
-              <span class="status-dot" aria-hidden="true"></span>
               {STATUS_LABELS[featuredProject.status]}
             </span>
             <span class="featured-year">{featuredProject.dateValue}</span>
@@ -151,7 +161,11 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
             const progress = getProjectProgress(project);
 
             return (
-              <a href={`${base}/projects/${project.slug}/`} class="card card-link home-project-card">
+              <a
+                href={`${base}/projects/${project.slug}/`}
+                class="card card-link home-project-card"
+                data-project-card={project.accentColor ? project.slug : undefined}
+              >
                 <div class="ratio-header home-card-media">
                   <img
                     src={getSteamHeaderUrl(project.steamAppId)}
@@ -166,7 +180,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
                 <div class="home-card-body">
                   <div class="featured-meta-row">
                     <span class="badge badge-in-progress">
-                      <span class="status-dot" aria-hidden="true"></span>
                       {STATUS_LABELS[project.status]}
                     </span>
                     <span class="featured-year">{project.dateValue}</span>
@@ -184,7 +197,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
                       </div>
                       <div class="progress-track">
                         <div
-                          class="progress-fill"
+                          class={`progress-fill ${progress.translation >= 100 ? 'completed' : ''}`}
                           style={`width: ${progress.translation}%`}
                         />
                       </div>
@@ -203,7 +216,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     </div>
   </section>
 
-  <!-- Interactive Live Screenshots Showcase (Filterable + Fullscreen Lightbox) -->
+  {/* Тимчасово закоментовано: Interactive Live Screenshots Showcase (Filterable + Fullscreen Lightbox)
   <section class="section" id="screenshots">
     <div class="container">
       <div class="section-header">
@@ -268,7 +281,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
       </div>
     </div>
 
-    <!-- Home Gallery Lightbox -->
     <div
       class="lightbox"
       id="home-lightbox"
@@ -324,9 +336,10 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
       </div>
     </div>
   </section>
+  */}
 
   <!-- News & Updates (Curated from Telegram dump with preview photos) -->
-  <section class="section section-alt" id="news">
+  <section class="section" id="news">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
@@ -414,7 +427,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
   </section>
 
   <!-- Mod Installation FAQ (Open in full, scannable) -->
-  <section class="section" id="faq">
+  <section class="section section-alt" id="faq">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
@@ -447,7 +460,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
   </section>
 
   <!-- Support Callout & Supporters Marquee -->
-  <section class="section section-alt">
+  <section class="section">
     <div class="container">
       <div class="card support-banner">
         <div class="support-banner-copy">

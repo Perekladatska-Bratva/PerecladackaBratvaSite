@@ -7,8 +7,10 @@ import {
   getSteamHeaderUrl,
   getProjectProgress,
 } from '../../data/projects';
+import { buildProjectCardsThemeCss } from '../../utils/accentTheme';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projectCardsThemeCss = buildProjectCardsThemeCss(PROJECTS);
 const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
 const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
 const upcomingCount = MYSTERY_PROJECTS.length;
@@ -18,6 +20,7 @@ const totalCount = PROJECTS.length + upcomingCount;
 <BaseLayout
   title="Проєкти | Перекладацька Братва"
   description="Портфоліо завершених, активних та майбутніх українських локалізацій спілки «Перекладацька Братва»."
+  scopedThemeCss={projectCardsThemeCss}
 >
   <section class="section">
     <div class="container">
@@ -56,6 +59,7 @@ const totalCount = PROJECTS.length + upcomingCount;
                 href={`${base}/projects/${project.slug}/`}
                 class="card card-link project-card"
                 data-status={project.status}
+                data-project-card={project.accentColor ? project.slug : undefined}
               >
                 <div class="ratio-header project-cover-wrap">
                   <img
@@ -71,7 +75,6 @@ const totalCount = PROJECTS.length + upcomingCount;
                 <div class="project-body">
                   <div class="project-meta-row">
                     <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
-                      <span class="status-dot" aria-hidden="true"></span>
                       {STATUS_LABELS[project.status]}
                     </span>
                     <span class="project-date">{project.dateValue}</span>
@@ -89,7 +92,7 @@ const totalCount = PROJECTS.length + upcomingCount;
                       </div>
                       <div class="progress-track">
                         <div
-                          class={`progress-fill ${isCompleted ? 'completed' : ''}`}
+                          class={`progress-fill ${isCompleted || progress.translation >= 100 ? 'completed' : ''}`}
                           style={`width: ${progress.translation}%`}
                         />
                       </div>

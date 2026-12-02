@@ -48,6 +48,7 @@ export interface ProjectVideo {
 export interface Project {
   slug: string;
   title: string;
+  accentColor?: string;
   status: ProjectStatus;
   steamAppId: number;
   dateLabel: string;
@@ -127,6 +128,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'cassette-beasts',
     title: 'Cassette Beasts',
+    accentColor: '#8a6ad4',
     status: 'completed',
     steamAppId: 1321440,
     dateLabel: 'Дата релізу локалізації',
@@ -281,6 +283,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'persona-3-reload',
     title: 'Persona 3 Reload',
+    accentColor: '#41aee1',
     status: 'in-progress',
     steamAppId: 2161700,
     dateLabel: 'Старт роботи',
@@ -362,6 +365,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'catherine-classic',
     title: 'Catherine Classic',
+    accentColor: '#c93d88',
     status: 'in-progress',
     steamAppId: 893180,
     dateLabel: 'Старт роботи',
@@ -415,6 +419,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'new-game-slug',
     title: 'Назва гри',
+    // accentColor: '#fd802e', // (опційно) власний основний колір сторінки проєкту
     status: 'in-progress', // 'completed' або 'in-progress'
     steamAppId: 000000, // Steam AppID для автоматичної обкладинки
     dateLabel: 'Старт роботи', // або 'Дата релізу локалізації'

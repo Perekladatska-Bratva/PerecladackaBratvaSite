@@ -7,6 +7,7 @@ import {
   getSteamHeaderUrl,
   getMemberAggregatedRoles,
 } from '../../data/projects';
+import { buildProjectCardsThemeCss } from '../../utils/accentTheme';
 
 export function getStaticPaths() {
   return PUBLIC_TEAM.map((member) => ({
@@ -43,11 +44,13 @@ const aboutParagraphs =
 
 const links = member.links ?? [];
 const skills = member.skills ?? [];
+const projectCardsThemeCss = buildProjectCardsThemeCss(memberProjects.map((item) => item.project));
 ---
 
 <BaseLayout
   title={`${member.name} | Команда Перекладацької Братви`}
   description={`${member.name} - ${member.primaryRole} у спілці «Перекладацька Братва». Проєкти, ролі та посилання.`}
+  scopedThemeCss={projectCardsThemeCss}
 >
   <section class="section">
     <div class="container">
@@ -143,7 +146,11 @@ const skills = member.skills ?? [];
               memberProjects.map(({ project, projectRoles }) => {
                 const isCompleted = project.status === 'completed';
                 return (
-                  <a href={`${base}/projects/${project.slug}/`} class="card card-link member-project-card">
+                  <a
+                    href={`${base}/projects/${project.slug}/`}
+                    class="card card-link member-project-card"
+                    data-project-card={project.accentColor ? project.slug : undefined}
+                  >
                     <div class="ratio-header member-project-media">
                       <img
                         src={getSteamHeaderUrl(project.steamAppId)}
@@ -157,7 +164,6 @@ const skills = member.skills ?? [];
                     <div class="member-project-body">
                       <div class="member-project-meta">
                         <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
-                          <span class="status-dot" aria-hidden="true"></span>
                           {STATUS_LABELS[project.status]}
                         </span>
                         <span class="member-project-year">{project.dateValue}</span>
