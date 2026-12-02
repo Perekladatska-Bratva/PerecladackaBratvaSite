@@ -24,6 +24,7 @@ const { project } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const coverUrl = getSteamHeaderUrl(project.steamAppId);
 const progress = getProjectProgress(project);
+const isCompleted = project.status === 'completed';
 const contributors = project.contributors
   .map((entry) => {
     const member = TEAM_BY_ID[entry.memberId];
@@ -41,7 +42,7 @@ const contributors = project.contributors
 >
   <section class="section project-hero-section">
     <div class="container">
-      <a href={`${base}/#projects`} class="back-link">
+      <a href={`${base}/projects/`} class="back-link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M19 12H5" />
           <path d="m12 19-7-7 7-7" />
@@ -72,44 +73,19 @@ const contributors = project.contributors
             </div>
             <div class="hero-meta-cell">
               <dt>Статус</dt>
-              <dd>
-                <span class={`badge badge-${project.status}`}>
-                  <span class="status-dot" aria-hidden="true" />
-                  {STATUS_LABELS[project.status]}
-                </span>
-              </dd>
+              <dd>{STATUS_LABELS[project.status]}</dd>
             </div>
           </dl>
 
-          <div class="detail-actions">
-            {
-              project.status === 'completed' ? (
-                project.installGuides.length > 0 && (
-                  <a href="#install" class="btn btn-primary">
-                    Як встановити
-                  </a>
-                )
-              ) : (
-                <>
-                  {project.links.map((link) => (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class={`btn ${link.primary ? 'btn-primary' : 'btn-secondary'}`}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                  {project.installGuides.length > 0 && (
-                    <a href="#install" class="btn btn-secondary">
-                      Як встановити
-                    </a>
-                  )}
-                </>
-              )
-            }
-          </div>
+          {
+            isCompleted && project.installGuides.length > 0 && (
+              <div class="detail-actions">
+                <a href="#install" class="btn btn-primary">
+                  Як встановити
+                </a>
+              </div>
+            )
+          }
         </div>
 
         <div class="detail-cover-card">
@@ -147,7 +123,7 @@ const contributors = project.contributors
             </div>
             <div class="progress-track">
               <div
-                class={`progress-fill ${project.status === 'completed' ? 'completed' : ''}`}
+                class={`progress-fill ${isCompleted ? 'completed' : ''}`}
                 style={`width: ${progress.translation}%`}
               />
             </div>
@@ -175,7 +151,7 @@ const contributors = project.contributors
   </section>
 
   {
-    project.installGuides.length > 0 && (
+    isCompleted && project.installGuides.length > 0 && (
       <section id="install" class="section">
         <div class="container">
           <div class="section-header">
@@ -210,15 +186,9 @@ const contributors = project.contributors
                 role="tabpanel"
               >
                 <div class="guide-panel-head">
-                  <div>
-                    <span class={`badge ${guide.status === 'available' ? 'badge-completed' : 'badge-muted'}`}>
-                      {guide.status === 'available' && <span class="status-dot" aria-hidden="true" />}
-                      {guide.status === 'available' ? 'Доступно' : 'У планах'}
-                    </span>
-                    <h3 class="guide-panel-title">
-                      {guide.platform}: {guide.store}
-                    </h3>
-                  </div>
+                  <h3 class="guide-panel-title">
+                    {guide.platform}: {guide.store}
+                  </h3>
 
                   {guide.actionUrl && guide.actionLabel && (
                     <a
@@ -527,11 +497,11 @@ const contributors = project.contributors
   .guide-panel-title {
     font-size: 1.125rem;
     font-weight: 600;
-    margin-top: 10px;
+    margin-right: 16px;
   }
 
   .guide-action-btn {
-    margin-top: 12px;
+    margin-top: 8px;
   }
 
   .guide-steps {

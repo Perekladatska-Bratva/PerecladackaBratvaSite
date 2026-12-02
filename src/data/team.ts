@@ -38,16 +38,11 @@ export function sortRoles(roles: RoleKey[]): RoleKey[] {
   return unique.sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
 }
 
-export function formatRolesCount(count: number): string {
-  if (count === 1) return '1 роль';
-  if (count >= 2 && count <= 4) return `${count} ролі`;
-  return `${count} ролей`;
-}
-
 export interface TeamMember {
   id: string;
   name: string;
   gender: Gender;
+  primaryRole: string;
   showInTeam: boolean;
   link?: string;
 }
@@ -57,6 +52,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     id: 'temonchik',
     name: 'Temonchik',
     gender: 'm',
+    primaryRole: 'Керівник',
     showInTeam: true,
     link: 'https://github.com/Temonchik01',
   },
@@ -64,54 +60,63 @@ export const TEAM_MEMBERS: TeamMember[] = [
     id: 'inter360',
     name: 'Inter360',
     gender: 'm',
+    primaryRole: 'Віце-керівник',
     showInTeam: true,
   },
   {
     id: 'marta',
     name: 'Марта',
     gender: 'f',
+    primaryRole: 'Художниця',
     showInTeam: true,
   },
   {
     id: 'kartinx',
     name: 'KartinX',
     gender: 'm',
+    primaryRole: 'Програміст',
     showInTeam: true,
   },
   {
     id: 'krapka',
     name: 'Крапка',
     gender: 'f',
+    primaryRole: 'Редакторка',
     showInTeam: true,
   },
   {
     id: 'baget',
     name: 'багет',
     gender: 'f',
+    primaryRole: 'Редакторка',
     showInTeam: true,
   },
   {
     id: 'fireol',
     name: 'Fireol',
     gender: 'm',
+    primaryRole: 'Перекладач',
     showInTeam: true,
   },
   {
     id: 'dimocracy',
     name: 'Dimocracy',
     gender: 'm',
+    primaryRole: 'Перекладач',
     showInTeam: true,
   },
   {
     id: 'herrdolnik',
     name: 'HerrDolnik',
     gender: 'm',
+    primaryRole: 'Перекладач',
     showInTeam: true,
   },
   {
     id: 'hanabi',
     name: 'hanabi',
     gender: 'm',
+    primaryRole: 'Колишній перекладач',
     showInTeam: false,
   },
 ];
