@@ -36,15 +36,16 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
             enctype="multipart/form-data"
             novalidate
           >
-            <input type="hidden" name="_subject" value="Новий звіт про помилку | Перекладацька Братва" />
+            <input type="hidden" name="_subject" value="New bug report - Perekladatska Bratva" />
             <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
             <input type="hidden" name="_next" value={returnUrl} />
             <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" />
 
             <div class="form-row-2">
               <div class="form-field">
                 <label for="report-game" class="form-label">Гра *</label>
-                <select id="report-game" name="Гра" class="form-control" required>
+                <select id="report-game" name="game" class="form-control" required>
                   <option value="">Оберіть гру...</option>
                   {
                     PROJECTS.map((project) => (
@@ -63,7 +64,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
                 <input
                   type="text"
                   id="report-version"
-                  name="Версія перекладу"
+                  name="version"
                   class="form-control"
                   placeholder="Напр.: Steam Workshop, LBK або v1.0.2"
                   required
@@ -74,7 +75,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
 
             <div class="form-field">
               <label for="report-type" class="form-label">Тип помилки *</label>
-              <select id="report-type" name="Тип помилки" class="form-control" required>
+              <select id="report-type" name="issue_type" class="form-control" required>
                 <option value="">Оберіть категорію...</option>
                 {
                   ISSUE_TYPES.map((item) => (
@@ -90,7 +91,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
               <input
                 type="text"
                 id="report-custom-type"
-                name="Свій тип помилки"
+                name="custom_type"
                 class="form-control"
                 placeholder="Наприклад: озвучка, досягнення Steam, форматування..."
               />
@@ -101,7 +102,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
               <label for="report-desc" class="form-label">Опис помилки або пропозиція *</label>
               <textarea
                 id="report-desc"
-                name="Опис"
+                name="description"
                 rows="5"
                 class="form-control form-textarea"
                 placeholder="Опишіть, де саме трапилася помилка (локація, діалог, кнопка меню) та як її краще виправити."
@@ -131,7 +132,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
                 <input
                   type="text"
                   id="report-contact"
-                  name="Контакт"
+                  name="contact"
                   class="form-control"
                   placeholder="Email або @telegram, якщо потрібна відповідь"
                 />
@@ -304,8 +305,15 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
           statusEl.textContent = 'Перевірте заповнення полів (' + errorCount + ').';
         }
         if (firstInvalid) firstInvalid.focus();
-      } else if (statusEl) {
-        statusEl.textContent = 'Надсилаємо звіт...';
+      } else {
+        var submitBtn = document.getElementById('report-submit-btn');
+        if (submitBtn) {
+          submitBtn.setAttribute('disabled', 'disabled');
+          submitBtn.textContent = 'Надсилаємо...';
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Надсилаємо звіт на пошту команди...';
+        }
       }
     });
   })();
