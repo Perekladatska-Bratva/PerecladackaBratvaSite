@@ -30,7 +30,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'tg-152-cassette-beasts-release',
     date: '2026-08-07',
-    tag: 'Реліз',
+    tag: 'Cassette Beasts',
     title: 'Повноцінний реліз дебютного проєкту спілки: Cassette Beasts українською',
     summary:
       'Після 7 місяців роботи переклад та редактура досягли 100%. Фінальна версія вже доступна для завантаження разом з окремим файлом локалізації досягнень Steam.',
@@ -43,7 +43,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'tg-150-cassette-beasts-ea',
     date: '2026-06-25',
-    tag: 'Ранній доступ',
+    tag: 'Cassette Beasts',
     title: 'Локалізація Cassette Beasts вийшла у ранній доступ',
     summary:
       'Перша публічна збірка (100% перекладу, 52% затвердження) зʼявилася одночасно у Steam Workshop, GitHub Releases та LBK Launcher.',
@@ -65,7 +65,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'tg-142-catherine-announce',
     date: '2026-05-29',
-    tag: 'Анонс',
+    tag: 'Catherine Classic',
     title: 'Офіційний анонс української локалізації Catherine Classic',
     summary:
       'Спільно з KartinX та Крапкою розпочато переклад ПК-версії гри від Atlus. Розібрано 255 текстових файлів BMD, формати текстур SP2 та створено власний мод-лоадер.',
@@ -76,7 +76,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'tg-132-april-report',
     date: '2026-04-25',
-    tag: 'Звіт',
+    tag: 'Cassette Beasts',
     title: 'Завершено переклад тексту Cassette Beasts разом із DLC «Пірс невідомого»',
     summary:
       'Увесь текст Cassette Beasts перекладено та передано на вичитку, а в Persona 3 Reload завершено пролог і перші соціальні звʼязки.',

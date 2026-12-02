@@ -18,7 +18,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
           <h1 class="section-title">Повідомити про помилку</h1>
           <p class="section-subtitle">
             Знайшли одрук, неперекладений рядок, помилку на текстурі чи маєте кращий варіант перекладу?
-            Надішліть звіт напряму команді без реєстрації на GitHub.
+            Надішліть звіт напряму команді.
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
                 name="description"
                 rows="5"
                 class="form-control form-textarea"
-                placeholder="Опишіть, де саме трапилася помилка (локація, діалог, кнопка меню) та як її краще виправити."
+                placeholder="Опишіть, де саме трапилася помилка (локація, діалог, кнопка меню) та як її краще виправити на вашу думку."
                 required
               ></textarea>
               <p class="field-error" id="err-desc" role="alert"></p>
@@ -154,7 +154,7 @@ const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
             <h2 class="aside-title">Як швидше допомогти команді</h2>
             <ul class="aside-list">
               <li>Додайте скриншот місця з помилкою, щоб редактор одразу знайшов точний рядок у файлах гри.</li>
-              <li>Вкажіть майданчик встановлення (Steam Workshop, LBK Launcher, GitHub або Epic Games).</li>
+              <li>Вкажіть майданчик встановлення (Steam Workshop, LBK Launcher, GitHub, тощо).</li>
               <li>Якщо це пропозиція на заміну, напишіть поточний варіант і ваш запропонований.</li>
             </ul>
 
