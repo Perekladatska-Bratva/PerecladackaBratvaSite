@@ -30,7 +30,7 @@
 
   /* Typography */
   --font-heading: 'Unbounded', system-ui, -apple-system, sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Unbounded', system-ui, -apple-system, sans-serif;
 
   /* Geometry */
   --radius-sm: 6px;
@@ -450,8 +450,9 @@ html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.7;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
 }
@@ -585,11 +586,11 @@ p {
 
 .nav-link {
   position: relative;
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   color: var(--text-secondary);
   padding: 8px 2px;
-  margin-left: 24px;
+  margin-left: 20px;
   transition: color var(--transition);
 }
 
@@ -808,8 +809,8 @@ html[data-theme='dark'] .card-link:hover {
 .text-link {
   display: inline-flex;
   align-items: center;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--accent-ink);
   border-bottom: 1px solid rgba(184, 77, 9, 0.28);
   padding-bottom: 2px;

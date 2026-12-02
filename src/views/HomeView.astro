@@ -232,7 +232,7 @@ const contributionTrack = [...contributionList, ...contributionList];
 
           <div class="news-list">
             {
-              NEWS_ITEMS.map((item) => {
+              NEWS_ITEMS.slice(0, 6).map((item) => {
                 const resolvedHref = item.url
                   ? item.isExternal
                     ? item.url
