@@ -1,0 +1,1084 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import {
+  PROJECTS,
+  MYSTERY_PROJECTS,
+  getSteamHeaderUrl,
+  getProjectProgress,
+} from '../data/projects';
+import { NEWS_ITEMS } from '../data/news';
+import { MOD_FAQ } from '../data/faq';
+import { RECRUITMENT_FORM_URL } from '../data/support';
+import { FINANCIAL_SUPPORTERS, CONTRIBUTION_SUPPORTERS } from '../data/supporters';
+import { REPORT_CONFIG } from '../data/report';
+import { UI, withLang, type Lang } from '../i18n/ui';
+import { localizeProject, localizeFaq, localizeSupporters } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI[lang];
+
+const localizedProjects = PROJECTS.map((p) => localizeProject(p, lang));
+const completedCount = localizedProjects.filter((p) => p.status === 'completed').length;
+const activeCount = localizedProjects.filter((p) => p.status === 'in-progress').length;
+const upcomingCount = MYSTERY_PROJECTS.length;
+const totalCount = localizedProjects.length + upcomingCount;
+
+const featuredProject =
+  localizedProjects.find((p) => p.status === 'completed') ?? localizedProjects[0];
+const featuredProgress = getProjectProgress(featuredProject);
+const otherProjects = localizedProjects.filter((p) => p.slug !== featuredProject.slug);
+
+const faqItems = localizeFaq(MOD_FAQ, lang);
+const financialList = localizeSupporters(FINANCIAL_SUPPORTERS, lang);
+const contributionList = localizeSupporters(CONTRIBUTION_SUPPORTERS, lang);
+const financialTrack = [...financialList, ...financialList];
+const contributionTrack = [...contributionList, ...contributionList];
+---
+
+<BaseLayout title={t.meta.homeTitle} lang={lang}>
+  <!-- Clean Editorial Hero -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy hero-enter">
+        <p class="hero-kicker">{t.home.kicker}</p>
+        <h1 class="hero-title">{t.home.h1}</h1>
+        <p class="hero-lead">{t.home.lead}</p>
+
+        <div class="hero-actions">
+          <a href={withLang(base, lang, '/projects/')} class="btn btn-primary">
+            {t.home.ctaPrimary}
+          </a>
+          <a
+            href={lang === 'en' ? '#partner' : withLang(base, lang, '/support/')}
+            class="btn btn-secondary"
+          >
+            {t.home.ctaSecondary}
+          </a>
+        </div>
+
+        <dl class="hero-facts" aria-label={t.home.projectsTitle}>
+          <div class="hero-fact">
+            <dt>{t.home.statCompleted}</dt>
+            <dd>{completedCount}</dd>
+          </div>
+          <div class="hero-fact">
+            <dt>{t.home.statActive}</dt>
+            <dd>{activeCount}</dd>
+          </div>
+          <div class="hero-fact">
+            <dt>{t.home.statUpcoming}</dt>
+            <dd>{upcomingCount}+</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-mark hero-enter-delay">
+        <img
+          src={`${base}/images/logo.png`}
+          alt={`${t.brandFull} logo`}
+          width="420"
+          height="463"
+          class="hero-logo-img"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Showcase (Steam Header Covers) -->
+  <section class="section section-alt" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-title">{t.home.projectsTitle}</h2>
+          <p class="section-subtitle">{t.home.projectsSubtitle}</p>
+        </div>
+        <a href={withLang(base, lang, '/projects/')} class="text-link">
+          {t.home.allProjects} ({totalCount})
+        </a>
+      </div>
+
+      <!-- Featured Completed Release -->
+      <a
+        href={withLang(base, lang, `/projects/${featuredProject.slug}/`)}
+        class="card card-link featured-card"
+      >
+        <div class="featured-media">
+          <div class="ratio-header featured-cover-wrap">
+            <img
+              src={getSteamHeaderUrl(featuredProject.steamAppId)}
+              alt={featuredProject.title}
+              width="460"
+              height="215"
+              class="featured-img media-zoom"
+            />
+          </div>
+        </div>
+
+        <div class="featured-body">
+          <div class="featured-meta-row">
+            <StatusBadge status={featuredProject.status} lang={lang} />
+            <span class="featured-year">{featuredProject.dateValue}</span>
+          </div>
+
+          <h3 class="featured-title">{featuredProject.title}</h3>
+          <p class="featured-genre">{featuredProject.genre}</p>
+          <p class="featured-desc">{featuredProject.shortDescription}</p>
+
+          <div class="featured-footer">
+            <div class="progress-block">
+              <div class="progress-row">
+                <span>{t.home.readinessLabel}</span>
+                <span class="progress-value">{featuredProgress.translation}%</span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill completed"
+                  style={`width: ${featuredProgress.translation}%`}
+                />
+              </div>
+            </div>
+
+            <div class="featured-cta-row">
+              <span class="card-cta-label">{t.home.downloadCta}</span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Active Projects in Development -->
+      <div class="projects-grid active-projects-grid">
+        {
+          otherProjects.map((project) => {
+            const progress = getProjectProgress(project);
+
+            return (
+              <a
+                href={withLang(base, lang, `/projects/${project.slug}/`)}
+                class="card card-link home-project-card"
+              >
+                <div class="ratio-header home-card-media">
+                  <img
+                    src={getSteamHeaderUrl(project.steamAppId)}
+                    alt={project.title}
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                    class="home-card-img media-zoom"
+                  />
+                </div>
+
+                <div class="home-card-body">
+                  <div class="featured-meta-row">
+                    <StatusBadge status={project.status} lang={lang} />
+                    <span class="featured-year">{project.dateValue}</span>
+                  </div>
+
+                  <h3 class="home-card-title">{project.title}</h3>
+                  <p class="featured-genre">{project.genre}</p>
+                  <p class="home-card-desc">{project.shortDescription}</p>
+
+                  <div class="featured-footer">
+                    <div class="progress-block">
+                      <div class="progress-row">
+                        <span>{t.home.progressLabel}</span>
+                        <span class="progress-value">{progress.translation}%</span>
+                      </div>
+                      <div class="progress-track">
+                        <div
+                          class="progress-fill"
+                          style={`width: ${progress.translation}%`}
+                        />
+                      </div>
+                    </div>
+
+                    <div class="featured-cta-row">
+                      <span class="card-cta-label">{t.home.openProjectCta}</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Ukrainian: Telegram News | English: Partner / Developer Inquiry (no news on EN) -->
+  {
+    lang === 'uk' ? (
+      <section class="section" id="news">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-header-copy">
+              <h2 class="section-title">{t.home.newsTitle}</h2>
+              <p class="section-subtitle">{t.home.newsSubtitle}</p>
+            </div>
+            <a
+              href="https://t.me/PerekladatskaBratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-link"
+            >
+              {t.home.newsMore}
+            </a>
+          </div>
+
+          <div class="news-list">
+            {
+              NEWS_ITEMS.map((item) => {
+                const resolvedHref = item.url
+                  ? item.isExternal
+                    ? item.url
+                    : `${base}${item.url}`
+                  : undefined;
+
+                return (
+                  <article class={`news-row ${item.image ? 'news-row-with-media' : ''}`}>
+                    <div class="news-meta">
+                      <time class="news-date" datetime={item.date}>{item.date}</time>
+                      <span class="badge badge-muted">{item.tag}</span>
+                    </div>
+
+                    <div class="news-content">
+                      <h3 class="news-title">
+                        {resolvedHref ? (
+                          <a
+                            href={resolvedHref}
+                            target={item.isExternal ? '_blank' : undefined}
+                            rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                            class="news-title-link"
+                          >
+                            {item.title}
+                          </a>
+                        ) : (
+                          item.title
+                        )}
+                      </h3>
+                      <p class="news-summary">{item.summary}</p>
+                      {resolvedHref && item.urlLabel && (
+                        <div class="news-action">
+                          <a
+                            href={resolvedHref}
+                            target={item.isExternal ? '_blank' : undefined}
+                            rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                            class="text-link"
+                          >
+                            {item.urlLabel}
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    {item.image && (
+                      <div class="news-thumb-wrap">
+                        <div class="ratio-16x9 news-thumb-box">
+                          <img
+                            src={`${base}${item.image}`}
+                            alt={item.imageAlt ?? item.title}
+                            width="320"
+                            height="180"
+                            loading="lazy"
+                            class="news-thumb-img"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              })
+            }
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="section" id="partner">
+        <div class="container">
+          <div class="card partner-card">
+            <div class="partner-copy">
+              <p class="hero-kicker">For developers & publishers</p>
+              <h2 class="partner-title">{UI.en.home.partnerTitle}</h2>
+              <p class="partner-desc">{UI.en.home.partnerDesc}</p>
+            </div>
+
+            <div class="partner-actions">
+              <a
+                href={`mailto:${REPORT_CONFIG.email}?subject=Ukrainian%20Localization%20Inquiry`}
+                class="btn btn-primary"
+              >
+                {UI.en.home.partnerEmailCta}
+              </a>
+              <a href={withLang(base, lang, '/projects/')} class="btn btn-secondary">
+                {UI.en.home.partnerProjectsCta}
+              </a>
+              <p class="partner-email-note">{REPORT_CONFIG.email}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-title">{t.home.faqTitle}</h2>
+          <p class="section-subtitle">{t.home.faqSubtitle}</p>
+        </div>
+        <a href={withLang(base, lang, '/report/')} class="text-link">
+          {t.home.faqReportLink}
+        </a>
+      </div>
+
+      <div class="faq-grid">
+        {
+          faqItems.map((entry) => (
+            <article class="faq-item">
+              <h3 class="faq-question">{entry.question}</h3>
+              <p class="faq-answer">{entry.answer}</p>
+              {entry.linkHref && entry.linkLabel && (
+                <p class="faq-link-row">
+                  <a href={withLang(base, lang, entry.linkHref)} class="text-link">
+                    {entry.linkLabel}
+                  </a>
+                </p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Support Callout & Supporters Marquee -->
+  <section class="section">
+    <div class="container">
+      <div class="card support-banner">
+        <div class="support-banner-copy">
+          <h2 class="support-banner-title">{t.home.supportTitle}</h2>
+          <p class="support-banner-desc">{t.home.supportDesc}</p>
+        </div>
+        <div class="support-banner-actions">
+          <a href={withLang(base, lang, '/support/')} class="btn btn-primary">
+            {t.home.supportCta}
+          </a>
+          <a
+            href={RECRUITMENT_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            {t.home.joinCta}
+          </a>
+        </div>
+      </div>
+
+      <div class="supporters-block">
+        <div class="supporters-head">
+          <h2 class="supporters-title">{t.home.thanksTitle}</h2>
+          <p class="supporters-subtitle">{t.home.thanksSubtitle}</p>
+        </div>
+
+        <div class="marquee-group">
+          <h3 class="marquee-label">{t.home.thanksFinancial}</h3>
+          <div class="marquee-wrap card">
+            <div class="marquee-track">
+              {
+                financialTrack.map((item) =>
+                  item.link ? (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="supporter-pill supporter-pill-link"
+                    >
+                      <span class="supporter-name">{item.name}</span>
+                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                    </a>
+                  ) : (
+                    <span class="supporter-pill">
+                      <span class="supporter-name">{item.name}</span>
+                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                    </span>
+                  ),
+                )
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="marquee-group">
+          <h3 class="marquee-label">{t.home.thanksContribution}</h3>
+          <div class="marquee-wrap card">
+            <div class="marquee-track marquee-track-slow">
+              {
+                contributionTrack.map((item) =>
+                  item.extraLinks && item.extraLinks.length > 0 ? (
+                    <span class="supporter-pill">
+                      <span class="supporter-name">{item.name}</span>
+                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-links-inline">
+                        {item.extraLinks.map((extra) => (
+                          <a
+                            href={extra.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="supporter-inline-link"
+                          >
+                            {extra.label}
+                          </a>
+                        ))}
+                      </span>
+                    </span>
+                  ) : item.link ? (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="supporter-pill supporter-pill-link"
+                    >
+                      <span class="supporter-name">{item.name}</span>
+                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                    </a>
+                  ) : (
+                    <span class="supporter-pill">
+                      <span class="supporter-name">{item.name}</span>
+                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                    </span>
+                  ),
+                )
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    background-color: var(--bg-canvas);
+    padding: 56px 0 64px;
+    min-height: calc(100vh - var(--header-height));
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-gap: 48px;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .hero-kicker {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-size: 3.125rem;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  .hero-lead {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    max-width: 580px;
+    margin-bottom: 28px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .hero-actions .btn {
+    margin-right: 12px;
+    margin-bottom: 12px;
+  }
+
+  .hero-facts {
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-gap: 20px;
+    gap: 20px;
+    max-width: 520px;
+  }
+
+  .hero-fact {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .hero-fact dt {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .hero-fact dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.625rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-logo-img {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .featured-media {
+    background-color: var(--bg-alt);
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .featured-cover-wrap {
+    width: 100%;
+  }
+
+  .featured-img,
+  .home-card-img,
+  .news-thumb-img {
+    object-fit: cover;
+  }
+
+  .featured-body {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .featured-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .featured-year {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .featured-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .featured-genre {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .featured-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .featured-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .featured-cta-row {
+    margin-top: 14px;
+  }
+
+  .card-cta-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+
+  .home-project-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .home-card-media {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .home-card-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .home-card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .home-card-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  /* English Partner Inquiry Card */
+  .partner-card {
+    padding: 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    grid-gap: 32px;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .partner-title {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .partner-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .partner-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .partner-actions .btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .partner-email-note {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Editorial News List */
+  .news-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .news-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-gap: 24px;
+    gap: 24px;
+    align-items: start;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .news-row-with-media {
+    grid-template-columns: 160px minmax(0, 1fr) 240px;
+  }
+
+  .news-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .news-date {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+  }
+
+  .news-title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+
+  .news-title-link {
+    transition: color var(--transition);
+  }
+
+  .news-title-link:hover {
+    color: var(--accent-ink);
+  }
+
+  .news-summary {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .news-action {
+    margin-top: 12px;
+  }
+
+  .news-thumb-box {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Open FAQ Grid */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 32px 40px;
+    gap: 32px 40px;
+  }
+
+  .faq-item {
+    padding-top: 20px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .faq-question {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .faq-answer {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .faq-link-row {
+    margin-top: 10px;
+  }
+
+  /* Support Callout & Supporters Marquee */
+  .support-banner {
+    padding: 32px 36px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .support-banner-copy {
+    max-width: 620px;
+    margin-right: 24px;
+    margin-bottom: 12px;
+  }
+
+  .support-banner-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .support-banner-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .support-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .support-banner-actions .btn {
+    margin-right: 12px;
+    margin-bottom: 8px;
+  }
+
+  .support-banner-actions .btn:last-child {
+    margin-right: 0;
+  }
+
+  .supporters-head {
+    margin-bottom: 24px;
+  }
+
+  .supporters-title {
+    font-size: 1.375rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .supporters-subtitle {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .marquee-group {
+    margin-bottom: 20px;
+  }
+
+  .marquee-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .marquee-label {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .marquee-wrap {
+    overflow: hidden;
+    padding: 12px 0;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: -webkit-max-content;
+    width: max-content;
+    -webkit-animation: pb-marquee 28s linear infinite;
+    animation: pb-marquee 28s linear infinite;
+  }
+
+  .marquee-track-slow {
+    -webkit-animation-duration: 34s;
+    animation-duration: 34s;
+  }
+
+  .marquee-wrap:hover .marquee-track {
+    -webkit-animation-play-state: paused;
+    animation-play-state: paused;
+  }
+
+  .supporter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    margin-right: 10px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .supporter-pill-link:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-tint);
+  }
+
+  .supporter-name {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .supporter-note {
+    color: var(--text-secondary);
+    margin-left: 6px;
+  }
+
+  .supporter-links-inline {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  .supporter-inline-link {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-right: 8px;
+  }
+
+  .supporter-inline-link:last-child {
+    margin-right: 0;
+  }
+
+  .supporter-inline-link:hover {
+    text-decoration: underline;
+  }
+
+  @-webkit-keyframes pb-marquee {
+    0% {
+      -webkit-transform: translateX(0);
+      transform: translateX(0);
+    }
+    100% {
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes pb-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      -webkit-animation: none;
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      padding: 0 12px;
+    }
+
+    .supporter-pill {
+      margin-bottom: 8px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero-section {
+      min-height: 0;
+      display: block;
+    }
+
+    .hero-grid,
+    .partner-card {
+      grid-template-columns: 1fr;
+      grid-gap: 28px;
+      gap: 28px;
+    }
+
+    .hero-title {
+      font-size: 2.375rem;
+    }
+
+    .hero-logo-img {
+      max-width: 280px;
+    }
+
+    .featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-media {
+      border-right: none;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .news-row,
+    .news-row-with-media {
+      grid-template-columns: 1fr;
+      grid-gap: 14px;
+      gap: 14px;
+    }
+
+    .news-meta {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .news-date {
+      margin-bottom: 0;
+      margin-right: 12px;
+    }
+
+    .news-thumb-wrap {
+      max-width: 340px;
+    }
+
+    .faq-grid {
+      grid-template-columns: 1fr;
+      grid-gap: 24px;
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-section {
+      padding: 40px 0 48px;
+    }
+
+    .hero-title {
+      font-size: 1.875rem;
+    }
+
+    .hero-logo-img {
+      max-width: 240px;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      margin-right: 0;
+    }
+
+    .featured-body,
+    .home-card-body,
+    .partner-card {
+      padding: 20px;
+    }
+
+    .support-banner {
+      padding: 22px;
+    }
+
+    .support-banner-copy {
+      margin-right: 0;
+    }
+
+    .support-banner-actions {
+      width: 100%;
+    }
+
+    .support-banner-actions .btn {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+</style>

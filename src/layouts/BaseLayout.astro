@@ -3,25 +3,31 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { FOOTER_LINKS } from '../data/links';
 import { PROJECTS } from '../data/projects';
+import { UI, withLang, type Lang } from '../i18n/ui';
 
 interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  lang?: Lang;
+  projectTheme?: string;
 }
 
 const {
   title,
-  description = 'Незалежне обʼєднання ентузіастів «Перекладацька Братва»: українські локалізації відеоігор.',
+  lang = 'uk',
+  description = UI[lang].meta.defaultDesc,
   ogImage,
+  projectTheme,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI[lang];
 const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro.site).toString();
 ---
 
 <!doctype html>
-<html lang="uk">
+<html lang={lang} data-project-theme={projectTheme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -58,11 +64,11 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />
-    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'uk_UA'} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <Header pathname={Astro.url.pathname} />
+    <Header pathname={Astro.url.pathname} lang={lang} />
 
     <main id="main-content">
       <slot />
@@ -71,7 +77,7 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-identity">
-          <a href={`${base}/`} class="footer-brand-row">
+          <a href={withLang(base, lang, '/')} class="footer-brand-row">
             <img
               src={`${base}/images/logo.png`}
               alt=""
@@ -80,31 +86,29 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
               class="footer-logo"
               aria-hidden="true"
             />
-            <span class="footer-brand-name">Перекладацька Братва</span>
+            <span class="footer-brand-name">{t.brandFull}</span>
           </a>
-          <p class="footer-about">
-            Незалежна спілка ентузіастів, які у вільний час перекладають відеоігри українською мовою.
-          </p>
+          <p class="footer-about">{t.footer.about}</p>
         </div>
 
         <div>
-          <h3 class="footer-col-title">Розділи</h3>
+          <h3 class="footer-col-title">{t.footer.colSections}</h3>
           <ul class="footer-list">
-            <li><a href={`${base}/`}>Головна</a></li>
-            <li><a href={`${base}/projects/`}>Проєкти</a></li>
-            <li><a href={`${base}/report/`}>Повідомити про помилку</a></li>
-            <li><a href={`${base}/team/`}>Команда</a></li>
-            <li><a href={`${base}/support/`}>Підтримка</a></li>
+            <li><a href={withLang(base, lang, '/')}>{t.nav.home}</a></li>
+            <li><a href={withLang(base, lang, '/projects/')}>{t.nav.projects}</a></li>
+            <li><a href={withLang(base, lang, '/report/')}>{t.nav.reportFull}</a></li>
+            <li><a href={withLang(base, lang, '/team/')}>{t.nav.team}</a></li>
+            <li><a href={withLang(base, lang, '/support/')}>{t.nav.support}</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-col-title">Ігри</h3>
+          <h3 class="footer-col-title">{t.footer.colGames}</h3>
           <ul class="footer-list">
             {
               PROJECTS.map((project) => (
                 <li>
-                  <a href={`${base}/projects/${project.slug}/`}>{project.title}</a>
+                  <a href={withLang(base, lang, `/projects/${project.slug}/`)}>{project.title}</a>
                 </li>
               ))
             }
@@ -112,7 +116,7 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
         </div>
 
         <div>
-          <h3 class="footer-col-title">Спільнота</h3>
+          <h3 class="footer-col-title">{t.footer.colCommunity}</h3>
           <ul class="footer-list">
             {
               FOOTER_LINKS.map((link) => (

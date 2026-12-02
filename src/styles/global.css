@@ -74,6 +74,153 @@ html[data-theme='dark'] {
   --status-progress-border: #6b3c1d;
 }
 
+/* === Per-Project Atmospheric Palettes (Light & Dark variants) === */
+
+/* Cassette Beasts: Retro Cassette Teal & Warm Mint */
+html[data-project-theme='cassette-beasts'] {
+  --bg-canvas: #f2faf6;
+  --bg-surface: #ffffff;
+  --bg-alt: #e3f2eb;
+  --bg-ink: #10241d;
+  --bg-ink-elevated: #19362c;
+  --border-subtle: #c8e2d7;
+  --border-strong: #9cc7b6;
+  --accent: #22b585;
+  --accent-hover: #1a996f;
+  --accent-ink: #117554;
+  --accent-tint: #e4f7ef;
+  --accent-border: #9bdcc3;
+  --text-primary: #10241d;
+  --text-secondary: #38574c;
+  --text-muted: #537267;
+  --text-on-ink: #f2faf6;
+}
+
+html[data-theme='dark'][data-project-theme='cassette-beasts'] {
+  --bg-canvas: #0b1815;
+  --bg-surface: #122420;
+  --bg-alt: #0f1e1a;
+  --bg-ink: #ecf8f4;
+  --bg-ink-elevated: #d5ece4;
+  --border-subtle: #1f3c35;
+  --border-strong: #2e594f;
+  --accent: #2ad19b;
+  --accent-hover: #42dfa9;
+  --accent-ink: #4be3b1;
+  --accent-tint: #102b24;
+  --accent-border: #246353;
+  --text-primary: #ecf8f4;
+  --text-secondary: #b1cfc5;
+  --text-muted: #82a69b;
+  --text-on-ink: #0b1815;
+}
+
+/* Persona 3 Reload: Dark Hour / SEES Cobalt Blue */
+html[data-project-theme='persona-3-reload'] {
+  --bg-canvas: #f1f6fd;
+  --bg-surface: #ffffff;
+  --bg-alt: #e2ecfa;
+  --bg-ink: #0d1b33;
+  --bg-ink-elevated: #162b4d;
+  --border-subtle: #c4d7f2;
+  --border-strong: #96b7e8;
+  --accent: #1e78ff;
+  --accent-hover: #0e62e0;
+  --accent-ink: #0c53bd;
+  --accent-tint: #e6f0ff;
+  --accent-border: #a3c6fa;
+  --text-primary: #0d1b33;
+  --text-secondary: #354c70;
+  --text-muted: #536b8f;
+  --text-on-ink: #f1f6fd;
+  --status-progress: #0c53bd;
+  --status-progress-bg: #e6f0ff;
+  --status-progress-border: #a3c6fa;
+}
+
+html[data-project-theme='persona-3-reload'] .btn-primary {
+  color: #ffffff;
+}
+
+html[data-theme='dark'][data-project-theme='persona-3-reload'] {
+  --bg-canvas: #071326;
+  --bg-surface: #0d1e3b;
+  --bg-alt: #0a1830;
+  --bg-ink: #eef5ff;
+  --bg-ink-elevated: #d7e6fc;
+  --border-subtle: #1a335c;
+  --border-strong: #294d85;
+  --accent: #3898ff;
+  --accent-hover: #57aaff;
+  --accent-ink: #6bb4ff;
+  --accent-tint: #0d264a;
+  --accent-border: #214e8a;
+  --text-primary: #eef5ff;
+  --text-secondary: #afc4e3;
+  --text-muted: #7f9ac2;
+  --text-on-ink: #071326;
+  --status-progress: #6bb4ff;
+  --status-progress-bg: #0d264a;
+  --status-progress-border: #214e8a;
+}
+
+html[data-theme='dark'][data-project-theme='persona-3-reload'] .btn-primary {
+  color: #071326;
+}
+
+/* Catherine Classic: Velvet Crimson & Warm Cream */
+html[data-project-theme='catherine-classic'] {
+  --bg-canvas: #fdf4f6;
+  --bg-surface: #ffffff;
+  --bg-alt: #f7e4e8;
+  --bg-ink: #260e14;
+  --bg-ink-elevated: #3b1720;
+  --border-subtle: #e8c5cd;
+  --border-strong: #d69ca9;
+  --accent: #d92b4b;
+  --accent-hover: #bc1e3b;
+  --accent-ink: #a31731;
+  --accent-tint: #fde8ec;
+  --accent-border: #f0b1be;
+  --text-primary: #260e14;
+  --text-secondary: #5e3540;
+  --text-muted: #7d515c;
+  --text-on-ink: #fdf4f6;
+  --status-progress: #a31731;
+  --status-progress-bg: #fde8ec;
+  --status-progress-border: #f0b1be;
+}
+
+html[data-project-theme='catherine-classic'] .btn-primary {
+  color: #ffffff;
+}
+
+html[data-theme='dark'][data-project-theme='catherine-classic'] {
+  --bg-canvas: #1b0a0f;
+  --bg-surface: #291118;
+  --bg-alt: #220d13;
+  --bg-ink: #fdf2f4;
+  --bg-ink-elevated: #eed9de;
+  --border-subtle: #471e2a;
+  --border-strong: #692c3d;
+  --accent: #f03e5e;
+  --accent-hover: #ff5977;
+  --accent-ink: #ff6b85;
+  --accent-tint: #38121d;
+  --accent-border: #73243b;
+  --text-primary: #fdf2f4;
+  --text-secondary: #dab9c1;
+  --text-muted: #b08993;
+  --text-on-ink: #1b0a0f;
+  --status-progress: #ff6b85;
+  --status-progress-bg: #38121d;
+  --status-progress-border: #73243b;
+}
+
+html[data-theme='dark'][data-project-theme='catherine-classic'] .btn-primary {
+  color: #ffffff;
+}
+
 *,
 *::before,
 *::after {
@@ -257,13 +404,38 @@ p {
   padding: 10px 18px;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  margin-left: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.lang-switch:hover {
+  background-color: var(--bg-alt);
+  border-color: var(--text-primary);
+}
+
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-left: 12px;
+  margin-left: 8px;
   padding: 0;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
@@ -773,6 +945,23 @@ html[data-theme='dark'] .card-link:hover {
   }
 }
 
+@media (max-width: 900px) {
+  .brand-name {
+    font-size: 0.8125rem;
+    white-space: normal;
+    line-height: 1.12;
+  }
+
+  .brand-word {
+    display: block;
+  }
+
+  .nav-link {
+    margin-left: 16px;
+    font-size: 0.875rem;
+  }
+}
+
 @media (max-width: 720px) {
   .site-nav {
     display: none;
@@ -808,12 +997,6 @@ html[data-theme='dark'] .card-link:hover {
 
   .brand-name {
     font-size: 0.75rem;
-    white-space: normal;
-    line-height: 1.12;
-  }
-
-  .brand-word {
-    display: block;
   }
 
   .projects-grid,

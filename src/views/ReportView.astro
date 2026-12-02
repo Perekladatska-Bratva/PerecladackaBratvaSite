@@ -1,0 +1,511 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/projects';
+import { REPORT_CONFIG, ISSUE_TYPES } from '../data/report';
+import { UI, withLang, type Lang } from '../i18n/ui';
+import { localizeIssueTypes } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI[lang];
+const issueTypes = localizeIssueTypes(ISSUE_TYPES, lang);
+const customValue = lang === 'en' ? 'Other' : 'Своє';
+const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.site).toString();
+---
+
+<BaseLayout title={t.meta.reportTitle} description={t.meta.reportDesc} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h1 class="section-title">{t.report.title}</h1>
+          <p class="section-subtitle">{t.report.subtitle}</p>
+        </div>
+      </div>
+
+      <div class="report-layout">
+        <div class="card report-card">
+          <div class="report-sent-banner" id="report-sent-banner" role="status" hidden>
+            {t.report.sentBanner}
+          </div>
+
+          <form
+            id="bug-report-form"
+            action={REPORT_CONFIG.endpoint}
+            method="POST"
+            enctype="multipart/form-data"
+            data-custom-value={customValue}
+            data-err-game={t.report.errGame}
+            data-err-version={t.report.errVersion}
+            data-err-type={t.report.errType}
+            data-err-custom={t.report.errCustomType}
+            data-err-desc={t.report.errDesc}
+            data-err-file={t.report.errFile}
+            data-err-summary={t.report.errSummary}
+            data-submitting-btn={t.report.submittingBtn}
+            data-submitting-status={t.report.submittingStatus}
+            novalidate
+          >
+            <input type="hidden" name="_subject" value="New bug report - Perekladatska Bratva" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_next" value={returnUrl} />
+            <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" />
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="report-game" class="form-label">{t.report.labelGame}</label>
+                <select id="report-game" name="game" class="form-control" required>
+                  <option value="">{t.report.chooseGame}</option>
+                  {
+                    PROJECTS.map((project) => (
+                      <option value={project.title} data-slug={project.slug}>
+                        {project.title}
+                      </option>
+                    ))
+                  }
+                  <option value={t.report.otherGame} data-slug="other">{t.report.otherGame}</option>
+                </select>
+                <p class="field-error" id="err-game" role="alert"></p>
+              </div>
+
+              <div class="form-field">
+                <label for="report-version" class="form-label">{t.report.labelVersion}</label>
+                <input
+                  type="text"
+                  id="report-version"
+                  name="version"
+                  class="form-control"
+                  placeholder={t.report.phVersion}
+                  required
+                />
+                <p class="field-error" id="err-version" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="report-type" class="form-label">{t.report.labelType}</label>
+              <select id="report-type" name="issue_type" class="form-control" required>
+                <option value="">{t.report.chooseType}</option>
+                {
+                  issueTypes.map((item) => (
+                    <option value={item.value}>{item.label}</option>
+                  ))
+                }
+              </select>
+              <p class="field-error" id="err-type" role="alert"></p>
+            </div>
+
+            <div class="form-field" id="custom-type-wrap" hidden>
+              <label for="report-custom-type" class="form-label">{t.report.labelCustomType}</label>
+              <input
+                type="text"
+                id="report-custom-type"
+                name="custom_type"
+                class="form-control"
+                placeholder={t.report.phCustomType}
+              />
+              <p class="field-error" id="err-custom-type" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="report-desc" class="form-label">{t.report.labelDesc}</label>
+              <textarea
+                id="report-desc"
+                name="description"
+                rows="5"
+                class="form-control form-textarea"
+                placeholder={t.report.phDesc}
+                required
+              ></textarea>
+              <p class="field-error" id="err-desc" role="alert"></p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="report-file" class="form-label">{t.report.labelFile}</label>
+                <input
+                  type="file"
+                  id="report-file"
+                  name="attachment"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  class="form-control form-file"
+                />
+                <p class="field-hint">{t.report.hintFile}</p>
+                <p class="field-error" id="err-file" role="alert"></p>
+              </div>
+
+              <div class="form-field">
+                <label for="report-contact" class="form-label">{t.report.labelContact}</label>
+                <input
+                  type="text"
+                  id="report-contact"
+                  name="contact"
+                  class="form-control"
+                  placeholder={t.report.phContact}
+                />
+                <p class="field-hint">{t.report.hintContact}</p>
+              </div>
+            </div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary" id="report-submit-btn">
+                {t.report.submitBtn}
+              </button>
+              <p class="form-status" id="report-form-status" role="status"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="report-aside">
+          <div class="card aside-card">
+            <h2 class="aside-title">{t.report.asideTitle}</h2>
+            <ul class="aside-list">
+              {t.report.asideItems.map((item) => <li>{item}</li>)}
+            </ul>
+
+            <div class="aside-direct">
+              <p class="aside-direct-label">{t.report.asideEmailLabel}</p>
+              <a href={`mailto:${REPORT_CONFIG.email}`} class="text-link">
+                {REPORT_CONFIG.email}
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('bug-report-form');
+    if (!form) return;
+
+    var gameSelect = document.getElementById('report-game');
+    var versionInput = document.getElementById('report-version');
+    var typeSelect = document.getElementById('report-type');
+    var customTypeWrap = document.getElementById('custom-type-wrap');
+    var customTypeInput = document.getElementById('report-custom-type');
+    var descInput = document.getElementById('report-desc');
+    var fileInput = document.getElementById('report-file');
+    var statusEl = document.getElementById('report-form-status');
+    var sentBanner = document.getElementById('report-sent-banner');
+    var customVal = form.getAttribute('data-custom-value') || 'Своє';
+
+    function getQueryParam(name) {
+      var search = window.location.search;
+      if (!search || search.length < 2) return '';
+      var pairs = search.substring(1).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+        var kv = pairs[i].split('=');
+        if (decodeURIComponent(kv[0] || '') === name) {
+          return decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+        }
+      }
+      return '';
+    }
+
+    if (getQueryParam('sent') === '1' && sentBanner) {
+      sentBanner.removeAttribute('hidden');
+    }
+
+    var requestedGame = getQueryParam('game');
+    if (requestedGame && gameSelect) {
+      var options = gameSelect.options;
+      for (var j = 0; j < options.length; j++) {
+        if (options[j].getAttribute('data-slug') === requestedGame) {
+          gameSelect.selectedIndex = j;
+          break;
+        }
+      }
+    }
+
+    function setFieldError(field, errId, msg) {
+      var errEl = document.getElementById(errId);
+      if (errEl) errEl.textContent = msg;
+      if (field) {
+        if (msg) {
+          field.setAttribute('aria-invalid', 'true');
+          field.setAttribute('aria-describedby', errId);
+        } else {
+          field.removeAttribute('aria-invalid');
+          field.removeAttribute('aria-describedby');
+        }
+      }
+    }
+
+    function syncCustomType() {
+      if (!typeSelect || !customTypeWrap || !customTypeInput) return;
+      if (typeSelect.value === customVal) {
+        customTypeWrap.removeAttribute('hidden');
+        customTypeInput.setAttribute('required', '');
+      } else {
+        customTypeWrap.setAttribute('hidden', '');
+        customTypeInput.removeAttribute('required');
+        customTypeInput.value = '';
+        setFieldError(customTypeInput, 'err-custom-type', '');
+      }
+    }
+
+    if (typeSelect) {
+      typeSelect.addEventListener('change', syncCustomType);
+      syncCustomType();
+    }
+
+    form.addEventListener('submit', function (event) {
+      var firstInvalid = null;
+      var errorCount = 0;
+
+      setFieldError(gameSelect, 'err-game', '');
+      setFieldError(versionInput, 'err-version', '');
+      setFieldError(typeSelect, 'err-type', '');
+      setFieldError(customTypeInput, 'err-custom-type', '');
+      setFieldError(descInput, 'err-desc', '');
+      setFieldError(fileInput, 'err-file', '');
+
+      if (!gameSelect.value) {
+        setFieldError(gameSelect, 'err-game', form.getAttribute('data-err-game') || '');
+        firstInvalid = firstInvalid || gameSelect;
+        errorCount++;
+      }
+
+      if (!versionInput.value.replace(/\s+/g, '')) {
+        setFieldError(versionInput, 'err-version', form.getAttribute('data-err-version') || '');
+        firstInvalid = firstInvalid || versionInput;
+        errorCount++;
+      }
+
+      if (!typeSelect.value) {
+        setFieldError(typeSelect, 'err-type', form.getAttribute('data-err-type') || '');
+        firstInvalid = firstInvalid || typeSelect;
+        errorCount++;
+      }
+
+      if (typeSelect.value === customVal && !customTypeInput.value.replace(/\s+/g, '')) {
+        setFieldError(customTypeInput, 'err-custom-type', form.getAttribute('data-err-custom') || '');
+        firstInvalid = firstInvalid || customTypeInput;
+        errorCount++;
+      }
+
+      if (descInput.value.replace(/\s+/g, '').length < 8) {
+        setFieldError(descInput, 'err-desc', form.getAttribute('data-err-desc') || '');
+        firstInvalid = firstInvalid || descInput;
+        errorCount++;
+      }
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        var file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          setFieldError(fileInput, 'err-file', form.getAttribute('data-err-file') || '');
+          firstInvalid = firstInvalid || fileInput;
+          errorCount++;
+        }
+      }
+
+      if (errorCount > 0) {
+        event.preventDefault();
+        if (statusEl) {
+          statusEl.textContent =
+            (form.getAttribute('data-err-summary') || 'Check fields') + ' (' + errorCount + ').';
+        }
+        if (firstInvalid) firstInvalid.focus();
+      } else {
+        var submitBtn = document.getElementById('report-submit-btn');
+        if (submitBtn) {
+          submitBtn.setAttribute('disabled', 'disabled');
+          submitBtn.textContent = form.getAttribute('data-submitting-btn') || 'Sending...';
+        }
+        if (statusEl) {
+          statusEl.textContent = form.getAttribute('data-submitting-status') || 'Sending...';
+        }
+      }
+    });
+  })();
+</script>
+
+<style>
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    grid-gap: 28px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .report-card {
+    padding: 32px;
+  }
+
+  .report-sent-banner {
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    border-radius: var(--radius-sm);
+    background-color: var(--status-completed-bg);
+    border: 1px solid var(--status-completed-border);
+    color: var(--status-completed);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 20px;
+    gap: 20px;
+  }
+
+  .form-field {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(253, 128, 46, 0.18);
+  }
+
+  .form-control[aria-invalid='true'] {
+    border-color: #c6382b;
+  }
+
+  .form-textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+
+  .form-file {
+    padding: 10px 12px;
+    font-size: 0.9375rem;
+  }
+
+  .field-hint {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .field-error {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #c6382b;
+    margin-top: 6px;
+    min-height: 0;
+  }
+
+  html[data-theme='dark'] .field-error {
+    color: #ff7b72;
+  }
+
+  .form-submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .form-submit-row .btn {
+    margin-right: 16px;
+  }
+
+  .form-status {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .aside-card {
+    padding: 28px;
+  }
+
+  .aside-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .aside-list {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .aside-list li {
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+
+  .aside-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .aside-direct {
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .aside-direct-label {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 960px) {
+    .report-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .report-card,
+    .aside-card {
+      padding: 20px;
+    }
+
+    .form-row-2 {
+      grid-template-columns: 1fr;
+      grid-gap: 0;
+      gap: 0;
+    }
+
+    .form-submit-row .btn {
+      width: 100%;
+      margin-right: 0;
+      margin-bottom: 10px;
+    }
+  }
+</style>

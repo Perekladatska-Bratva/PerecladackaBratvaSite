@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SUPPORT_METHODS, RECRUITMENT_FORM_URL } from '../data/support';
+import { UI, withLang, type Lang } from '../i18n/ui';
+import { localizeSupportMethods } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI[lang];
+const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
+---
+
+<BaseLayout title={t.meta.supportTitle} description={t.meta.supportDesc} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h1 class="section-title">{t.support.title}</h1>
+          <p class="section-subtitle">{t.support.subtitle}</p>
+        </div>
+      </div>
+
+      <div class="support-methods-grid">
+        {
+          methods.map((method) => (
+            <article class="card support-card">
+              <div class="support-card-head">
+                <h2 class="support-card-title">{method.name}</h2>
+                {method.status === 'planned' && (
+                  <span class="badge badge-muted">{t.support.plannedBadge}</span>
+                )}
+              </div>
+
+              <div class={method.qrImage ? 'support-card-split' : 'support-card-body'}>
+                <div class="support-card-copy">
+                  <p class="support-card-desc">{method.description}</p>
+
+                  <div class="support-actions">
+                    {method.status === 'active' && method.url ? (
+                      <a
+                        href={method.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-primary"
+                      >
+                        {method.actionLabel}
+                      </a>
+                    ) : (
+                      <span class="support-planned-note">{method.actionLabel}</span>
+                    )}
+                  </div>
+                </div>
+
+                {method.qrImage && (
+                  <div class="support-qr-box">
+                    <img
+                      src={`${base}${method.qrImage}`}
+                      alt={method.qrAlt ?? `QR ${method.name}`}
+                      width="156"
+                      height="156"
+                      loading="lazy"
+                      class="support-qr-img"
+                    />
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="card help-card">
+        <div class="help-copy">
+          <h2 class="help-title">{t.support.helpTitle}</h2>
+          <p class="help-desc">{t.support.helpDesc}</p>
+          <ul class="help-list">
+            {t.support.helpItems.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+
+        <div class="help-actions">
+          <a
+            href={RECRUITMENT_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            {t.support.fillForm}
+          </a>
+          <a href={withLang(base, lang, '/report/')} class="btn btn-secondary">
+            {t.support.reportBug}
+          </a>
+          <a
+            href="https://t.me/PerekladatskaBratva"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            Telegram
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .support-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 24px;
+    gap: 24px;
+  }
+
+  .support-card {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .support-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .support-card-title {
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+
+  .support-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .support-card-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 156px;
+    grid-gap: 20px;
+    gap: 20px;
+    align-items: start;
+    flex: 1 0 auto;
+  }
+
+  .support-card-copy {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .support-card-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .support-actions {
+    margin-top: auto;
+  }
+
+  .support-qr-box {
+    background-color: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+  }
+
+  .support-qr-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .support-planned-note {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .help-card {
+    padding: 32px;
+  }
+
+  .help-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .help-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .help-list {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .help-list li {
+    margin-bottom: 8px;
+  }
+
+  .help-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: -10px;
+  }
+
+  .help-actions .btn {
+    margin-right: 12px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .support-methods-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .support-card,
+    .help-card {
+      padding: 20px;
+    }
+
+    .support-card-split {
+      grid-template-columns: 1fr;
+    }
+
+    .support-qr-box {
+      max-width: 180px;
+    }
+
+    .help-actions .btn {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+</style>

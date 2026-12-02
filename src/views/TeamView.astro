@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PUBLIC_TEAM } from '../data/team';
+import { getProjectsForMember } from '../data/projects';
+import { RECRUITMENT_FORM_URL } from '../data/support';
+import { UI, withLang, type Lang } from '../i18n/ui';
+import { localizeMember } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = UI[lang];
+const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
+---
+
+<BaseLayout title={t.meta.teamTitle} description={t.meta.teamDesc} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h1 class="section-title">{t.team.title}</h1>
+          <p class="section-subtitle">{t.team.subtitle}</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        {
+          teamList.map((member) => {
+            const memberProjects = getProjectsForMember(member.id);
+            return (
+              <a href={withLang(base, lang, `/team/${member.id}/`)} class="card card-link member-card">
+                <div class="member-head">
+                  {member.avatar ? (
+                    <img
+                      src={`${base}${member.avatar}`}
+                      alt={member.name}
+                      width="48"
+                      height="48"
+                      class="member-avatar-img"
+                    />
+                  ) : (
+                    <div class="member-avatar" aria-hidden="true">
+                      {member.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div class="member-info">
+                    <h2 class="member-name">{member.name}</h2>
+                    <p class="member-role">{member.primaryRole}</p>
+                  </div>
+                </div>
+
+                {member.bio && <p class="member-bio">{member.bio}</p>}
+
+                <div class="member-footer">
+                  <span class="member-projects-count">
+                    {t.team.projectsCount}: {memberProjects.length}
+                  </span>
+                  <span class="member-open-label">{t.team.profileLink}</span>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+
+      <div class="card join-banner">
+        <div class="join-banner-text">
+          <h2 class="join-title">{t.team.joinTitle}</h2>
+          <p class="join-desc">{t.team.joinDesc}</p>
+        </div>
+        <a
+          href={RECRUITMENT_FORM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary join-btn"
+        >
+          {t.team.joinBtn}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .member-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .member-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .member-avatar,
+  .member-avatar-img {
+    width: 48px;
+    height: 48px;
+    margin-right: 14px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  .member-avatar {
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-ink);
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .member-avatar-img {
+    object-fit: cover;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .member-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .member-name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .member-role {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent-ink);
+  }
+
+  .member-bio {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .member-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .member-projects-count {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .member-open-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+
+  .join-banner {
+    margin-top: 40px;
+    padding: 32px 36px;
+    background-color: var(--bg-alt);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .join-banner-text {
+    max-width: 640px;
+    margin-right: 24px;
+    margin-bottom: 12px;
+  }
+
+  .join-title {
+    font-size: 1.375rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .join-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 640px) {
+    .join-banner {
+      padding: 22px;
+    }
+
+    .join-banner-text {
+      margin-right: 0;
+    }
+
+    .join-btn {
+      width: 100%;
+    }
+  }
+</style>

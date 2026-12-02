@@ -1,12 +1,15 @@
 ---
-import { STATUS_LABELS, type ProjectStatus } from '../data/projects';
+import type { ProjectStatus } from '../data/projects';
+import { UI, type Lang } from '../i18n/ui';
 
 interface Props {
   status: ProjectStatus;
+  lang?: Lang;
 }
 
-const { status } = Astro.props;
+const { status, lang = 'uk' } = Astro.props;
 const isCompleted = status === 'completed';
+const label = UI[lang].status[status];
 ---
 
 <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
@@ -44,5 +47,5 @@ const isCompleted = status === 'completed';
       </svg>
     )
   }
-  <span>{STATUS_LABELS[status]}</span>
+  <span>{label}</span>
 </span>
