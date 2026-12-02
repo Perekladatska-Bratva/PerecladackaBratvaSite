@@ -228,22 +228,6 @@ p {
   background-color: var(--bg-brand);
 }
 
-/* Outlined pill kicker (locus-team.com style in brand orange) */
-.pill-kicker {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--accent-pill-border);
-  background-color: var(--accent-pill-bg);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 16px;
-}
-
 /* Buttons */
 .btn {
   display: inline-flex;

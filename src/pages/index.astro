@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   PROJECTS,
   MYSTERY_PROJECTS,
-  STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
   getProjectsForMember,
@@ -21,7 +20,6 @@ const totalCount = PROJECTS.length + upcomingCount;
 <BaseLayout title="Перекладацька Братва | Українські локалізації відеоігор">
   <section class="section hero-section">
     <div class="container hero-inner">
-      <span class="pill-kicker">Перекладацька спілка</span>
       <h1 class="hero-title">
         <span class="hero-line-primary">Локалізації</span>
         <span class="hero-line-accent">Відеоігор</span>
@@ -64,8 +62,7 @@ const totalCount = PROJECTS.length + upcomingCount;
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="pill-kicker">Проєкти</span>
-          <h2 class="section-title">Поточні та майбутні релізи</h2>
+          <h2 class="section-title">Проєкти</h2>
           <p class="section-subtitle">
             Оберіть гру, щоб переглянути поступ локалізації, інструкцію встановлення та команду проєкту.
           </p>
@@ -106,10 +103,6 @@ const totalCount = PROJECTS.length + upcomingCount;
                     loading="lazy"
                     class="project-cover"
                   />
-                  <span class={`badge badge-${project.status} cover-status-badge`}>
-                    <span class="status-dot" aria-hidden="true" />
-                    {STATUS_LABELS[project.status]}
-                  </span>
                 </div>
 
                 <div class="project-body">
@@ -160,7 +153,6 @@ const totalCount = PROJECTS.length + upcomingCount;
               <div class="project-body">
                 <div class="project-head-row">
                   <h3 class="project-title">{item.label}</h3>
-                  <span class="badge badge-muted">Скоро</span>
                 </div>
                 <p class="project-summary">{item.note}</p>
                 <div class="project-footer">
@@ -178,7 +170,6 @@ const totalCount = PROJECTS.length + upcomingCount;
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="pill-kicker">Про команду</span>
           <h2 class="section-title">Склад команди</h2>
           <p class="section-subtitle">
             Учасники «Перекладацької Братви» та проєкти, над якими вони працюють. Точні ролі для
@@ -231,7 +222,6 @@ const totalCount = PROJECTS.length + upcomingCount;
 
       <div class="card join-banner">
         <div class="join-banner-text">
-          <span class="pill-kicker">Долучитися</span>
           <h3 class="join-title">Хочеш перекладати ігри разом із нами?</h3>
           <p class="join-desc">
             Шукаємо перекладачів, редакторів, художників текстур та тестувальників. Напиши нам у Telegram.
@@ -396,11 +386,27 @@ const totalCount = PROJECTS.length + upcomingCount;
     font-weight: 600;
   }
 
-  /* Project cards */
+  /* Project cards with status-matching hover highlight */
   .project-card {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+  }
+
+  .project-card[data-status='completed']:hover {
+    border-color: var(--status-completed);
+    box-shadow: 0 0 0 1px rgba(52, 199, 123, 0.35), 0 10px 28px rgba(52, 199, 123, 0.16);
+  }
+
+  .project-card[data-status='in-progress']:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(253, 128, 46, 0.38), 0 10px 28px rgba(253, 128, 46, 0.16);
+  }
+
+  .project-card[data-status='upcoming']:hover {
+    border-color: var(--text-muted);
+    box-shadow: 0 0 0 1px rgba(132, 116, 137, 0.35), 0 10px 28px rgba(132, 116, 137, 0.14);
   }
 
   .project-cover-wrap {
@@ -410,13 +416,6 @@ const totalCount = PROJECTS.length + upcomingCount;
 
   .project-cover {
     object-fit: cover;
-  }
-
-  .cover-status-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 2;
   }
 
   .project-body {

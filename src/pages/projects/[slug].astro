@@ -51,8 +51,6 @@ const contributors = project.contributors
 
       <div class="project-hero-grid">
         <div class="project-hero-info">
-          <span class="pill-kicker">Локалізація · {STATUS_LABELS[project.status]}</span>
-
           <h1 class="detail-title">
             <span class="detail-title-main">{project.title}</span>
             <span class="detail-title-accent">Українською</span>
@@ -85,22 +83,30 @@ const contributors = project.contributors
 
           <div class="detail-actions">
             {
-              project.links.map((link) => (
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class={`btn ${link.primary ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {link.label}
-                </a>
-              ))
-            }
-            {
-              project.installGuides.length > 0 && (
-                <a href="#install" class="btn btn-secondary">
-                  Як встановити
-                </a>
+              project.status === 'completed' ? (
+                project.installGuides.length > 0 && (
+                  <a href="#install" class="btn btn-primary">
+                    Як встановити
+                  </a>
+                )
+              ) : (
+                <>
+                  {project.links.map((link) => (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={`btn ${link.primary ? 'btn-primary' : 'btn-secondary'}`}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                  {project.installGuides.length > 0 && (
+                    <a href="#install" class="btn btn-secondary">
+                      Як встановити
+                    </a>
+                  )}
+                </>
               )
             }
           </div>
@@ -126,7 +132,6 @@ const contributors = project.contributors
       <div class="card progress-panel">
         <div class="progress-panel-head">
           <div>
-            <span class="pill-kicker">Поступ локалізації</span>
             <h2 class="section-title">Прогрес перекладу</h2>
           </div>
           <p class="progress-updated">
@@ -175,7 +180,6 @@ const contributors = project.contributors
         <div class="container">
           <div class="section-header">
             <div>
-              <span class="pill-kicker">Встановлення</span>
               <h2 class="section-title">Завантажити українізатор</h2>
               <p class="section-subtitle">
                 Оберіть вашу платформу та ігровий майданчик, щоб переглянути покрокову інструкцію.
@@ -247,7 +251,6 @@ const contributors = project.contributors
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="pill-kicker">Учасники</span>
           <h2 class="section-title">Команда проєкту</h2>
           <p class="section-subtitle">
             Ролі кожного учасника саме в межах локалізації {project.title}.
