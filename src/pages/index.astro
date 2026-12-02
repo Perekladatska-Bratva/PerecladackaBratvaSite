@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
 import {
   PROJECTS,
   MYSTERY_PROJECTS,
-  STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
 } from '../data/projects';
@@ -21,16 +21,6 @@ const totalCount = PROJECTS.length + upcomingCount;
 const featuredProject = PROJECTS.find((p) => p.status === 'completed') ?? PROJECTS[0];
 const featuredProgress = getProjectProgress(featuredProject);
 const otherProjects = PROJECTS.filter((p) => p.slug !== featuredProject.slug);
-
-const projectsWithShots = PROJECTS.filter((p) => p.screenshots && p.screenshots.length > 0);
-const allShowcaseFrames = projectsWithShots.flatMap((project) =>
-  (project.screenshots ?? []).map((shot) => ({
-    slug: project.slug,
-    gameTitle: project.title,
-    src: `${base}${shot.src}`,
-    alt: shot.alt,
-  })),
-);
 
 // Repeat items enough times for seamless infinite marquee loop
 const financialTrack = [...FINANCIAL_SUPPORTERS, ...FINANCIAL_SUPPORTERS];
@@ -112,10 +102,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
 
         <div class="featured-body">
           <div class="featured-meta-row">
-            <span class="badge badge-completed">
-              <span class="status-dot" aria-hidden="true"></span>
-              {STATUS_LABELS[featuredProject.status]}
-            </span>
+            <StatusBadge status={featuredProject.status} />
             <span class="featured-year">{featuredProject.dateValue}</span>
           </div>
 
@@ -165,10 +152,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
 
                 <div class="home-card-body">
                   <div class="featured-meta-row">
-                    <span class="badge badge-in-progress">
-                      <span class="status-dot" aria-hidden="true"></span>
-                      {STATUS_LABELS[project.status]}
-                    </span>
+                    <StatusBadge status={project.status} />
                     <span class="featured-year">{project.dateValue}</span>
                   </div>
 
@@ -203,130 +187,8 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     </div>
   </section>
 
-  <!-- Interactive Live Screenshots Showcase (Filterable + Fullscreen Lightbox) -->
-  <section class="section" id="screenshots">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-header-copy">
-          <h2 class="section-title">Як виглядають переклади в грі</h2>
-          <p class="section-subtitle">
-            Оберіть гру та натисніть на будь-який кадр, щоб розгорнути його в повному розмірі та гортати детально.
-          </p>
-        </div>
-
-        <div class="shot-filter-bar" role="tablist" aria-label="Фільтр скриншотів за грою">
-          <button
-            type="button"
-            class="shot-filter-btn is-active"
-            data-shot-filter="all"
-            role="tab"
-            aria-selected="true"
-          >
-            Усі ({allShowcaseFrames.length})
-          </button>
-          {
-            projectsWithShots.map((project) => (
-              <button
-                type="button"
-                class="shot-filter-btn"
-                data-shot-filter={project.slug}
-                role="tab"
-                aria-selected="false"
-              >
-                {project.title} ({project.screenshots?.length ?? 0})
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="showcase-grid" id="home-showcase-grid">
-        {
-          allShowcaseFrames.map((frame, index) => (
-            <button
-              type="button"
-              class="card card-link showcase-frame"
-              data-game={frame.slug}
-              data-game-title={frame.gameTitle}
-              data-shot-src={frame.src}
-              data-shot-alt={frame.alt}
-              aria-label={`Відкрити скриншот ${frame.gameTitle} (${index + 1})`}
-            >
-              <div class="ratio-16x9">
-                <img
-                  src={frame.src}
-                  alt={frame.alt}
-                  width="640"
-                  height="360"
-                  loading="lazy"
-                  class="showcase-img media-zoom"
-                />
-              </div>
-            </button>
-          ))
-        }
-      </div>
-    </div>
-
-    <!-- Home Gallery Lightbox -->
-    <div
-      class="lightbox"
-      id="home-lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Детальний перегляд скриншоту"
-      hidden
-    >
-      <div class="lightbox-backdrop" data-home-lb-close></div>
-      <div class="lightbox-inner">
-        <div class="lightbox-bar">
-          <div class="lightbox-meta">
-            <span class="lightbox-game" id="home-lb-game"></span>
-            <span class="lightbox-counter" id="home-lb-counter"></span>
-          </div>
-          <button
-            type="button"
-            class="lightbox-btn"
-            id="home-lb-close"
-            aria-label="Закрити перегляд"
-          >
-            Закрити
-          </button>
-        </div>
-
-        <div class="lightbox-stage-row">
-          <button
-            type="button"
-            class="lightbox-arrow lightbox-arrow-prev"
-            id="home-lb-prev"
-            aria-label="Попередній скриншот"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-
-          <div class="lightbox-frame">
-            <img src="" alt="" id="home-lb-img" class="lightbox-img" />
-          </div>
-
-          <button
-            type="button"
-            class="lightbox-arrow lightbox-arrow-next"
-            id="home-lb-next"
-            aria-label="Наступний скриншот"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- News & Updates (Curated from Telegram dump with preview photos) -->
-  <section class="section section-alt" id="news">
+  <section class="section" id="news">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
@@ -414,7 +276,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
   </section>
 
   <!-- Mod Installation FAQ (Open in full, scannable) -->
-  <section class="section" id="faq">
+  <section class="section section-alt" id="faq">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
@@ -447,7 +309,7 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
   </section>
 
   <!-- Support Callout & Supporters Marquee -->
-  <section class="section section-alt">
+  <section class="section">
     <div class="container">
       <div class="card support-banner">
         <div class="support-banner-copy">
@@ -553,112 +415,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     </div>
   </section>
 </BaseLayout>
-
-<script is:inline>
-  (function () {
-    // Home screenshots filter + interactive lightbox (Android 7 safe ES5)
-    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.shot-filter-btn'));
-    var shotButtons = Array.prototype.slice.call(document.querySelectorAll('#home-showcase-grid .showcase-frame'));
-    var lightbox = document.getElementById('home-lightbox');
-    var lbImg = document.getElementById('home-lb-img');
-    var lbGame = document.getElementById('home-lb-game');
-    var lbCounter = document.getElementById('home-lb-counter');
-    var lbClose = document.getElementById('home-lb-close');
-    var lbPrev = document.getElementById('home-lb-prev');
-    var lbNext = document.getElementById('home-lb-next');
-    var lbBackdrop = document.querySelector('[data-home-lb-close]');
-
-    var visibleShots = shotButtons.slice();
-    var currentIndex = 0;
-    var lastTrigger = null;
-
-    function updateFilter(filter) {
-      visibleShots = [];
-      for (var i = 0; i < shotButtons.length; i++) {
-        var match = filter === 'all' || shotButtons[i].getAttribute('data-game') === filter;
-        shotButtons[i].style.display = match ? '' : 'none';
-        if (match) visibleShots.push(shotButtons[i]);
-      }
-    }
-
-    for (var b = 0; b < filterBtns.length; b++) {
-      filterBtns[b].addEventListener('click', function () {
-        var clicked = this;
-        var filter = clicked.getAttribute('data-shot-filter') || 'all';
-        for (var j = 0; j < filterBtns.length; j++) {
-          var isAct = filterBtns[j] === clicked;
-          if (isAct) {
-            filterBtns[j].classList.add('is-active');
-          } else {
-            filterBtns[j].classList.remove('is-active');
-          }
-          filterBtns[j].setAttribute('aria-selected', isAct ? 'true' : 'false');
-        }
-        updateFilter(filter);
-      });
-    }
-
-    function showShot(idx) {
-      if (!visibleShots.length || !lbImg || !lbCounter) return;
-      currentIndex = (idx + visibleShots.length) % visibleShots.length;
-      var target = visibleShots[currentIndex];
-      lbImg.setAttribute('src', target.getAttribute('data-shot-src') || '');
-      lbImg.setAttribute('alt', target.getAttribute('data-shot-alt') || '');
-      if (lbGame) lbGame.textContent = target.getAttribute('data-game-title') || '';
-      lbCounter.textContent = currentIndex + 1 + ' / ' + visibleShots.length;
-    }
-
-    function openLightbox(btn) {
-      if (!lightbox) return;
-      var idx = visibleShots.indexOf(btn);
-      if (idx < 0) idx = 0;
-      lastTrigger = btn;
-      showShot(idx);
-      lightbox.removeAttribute('hidden');
-      lightbox.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      if (lbClose) lbClose.focus();
-    }
-
-    function closeLightbox() {
-      if (!lightbox) return;
-      lightbox.setAttribute('hidden', '');
-      lightbox.classList.remove('is-open');
-      document.body.style.overflow = '';
-      if (lastTrigger) lastTrigger.focus();
-    }
-
-    for (var s = 0; s < shotButtons.length; s++) {
-      shotButtons[s].addEventListener('click', function () {
-        openLightbox(this);
-      });
-    }
-
-    if (lbClose) lbClose.addEventListener('click', closeLightbox);
-    if (lbBackdrop) lbBackdrop.addEventListener('click', closeLightbox);
-    if (lbPrev) {
-      lbPrev.addEventListener('click', function () {
-        showShot(currentIndex - 1);
-      });
-    }
-    if (lbNext) {
-      lbNext.addEventListener('click', function () {
-        showShot(currentIndex + 1);
-      });
-    }
-
-    document.addEventListener('keydown', function (event) {
-      if (!lightbox || lightbox.hasAttribute('hidden')) return;
-      if (event.key === 'Escape') {
-        closeLightbox();
-      } else if (event.key === 'ArrowLeft') {
-        showShot(currentIndex - 1);
-      } else if (event.key === 'ArrowRight') {
-        showShot(currentIndex + 1);
-      }
-    });
-  })();
-</script>
 
 <style>
   /* Clean Editorial Hero (No gradient, full first screen, huge trimmed logo) */
@@ -779,7 +535,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
 
   .featured-img,
   .home-card-img,
-  .showcase-img,
   .news-thumb-img {
     object-fit: cover;
   }
@@ -867,195 +622,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     color: var(--text-secondary);
     line-height: 1.6;
     margin-bottom: 20px;
-  }
-
-  /* Filterable Screenshots Showcase + Lightbox */
-  .shot-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: -8px;
-  }
-
-  .shot-filter-btn {
-    min-height: 42px;
-    padding: 8px 14px;
-    margin-right: 8px;
-    margin-bottom: 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background-color: var(--bg-surface);
-    color: var(--text-secondary);
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-  }
-
-  .shot-filter-btn:last-child {
-    margin-right: 0;
-  }
-
-  .shot-filter-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--text-primary);
-  }
-
-  .shot-filter-btn.is-active {
-    background-color: var(--bg-ink);
-    border-color: var(--bg-ink);
-    color: var(--text-on-ink);
-    font-weight: 600;
-  }
-
-  .showcase-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-gap: 18px;
-    gap: 18px;
-  }
-
-  .showcase-frame {
-    padding: 0;
-    width: 100%;
-    overflow: hidden;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  /* Lightbox */
-  .lightbox {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 200;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .lightbox.is-open {
-    display: flex;
-  }
-
-  .lightbox-backdrop {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background-color: rgba(14, 12, 16, 0.9);
-  }
-
-  .lightbox-inner {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 1120px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lightbox-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-
-  .lightbox-meta {
-    display: flex;
-    align-items: center;
-  }
-
-  .lightbox-game {
-    color: #faf8f5;
-    font-family: var(--font-heading);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    margin-right: 14px;
-  }
-
-  .lightbox-counter {
-    color: #c2bbc6;
-    font-size: 0.875rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lightbox-stage-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-frame {
-    flex: 1 1 auto;
-    min-width: 0;
-    background-color: #0e0c10;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-img {
-    max-height: 78vh;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-  }
-
-  .lightbox-arrow {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background-color: #171419;
-    color: #faf8f5;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-  }
-
-  .lightbox-arrow-prev {
-    margin-right: 16px;
-  }
-
-  .lightbox-arrow-next {
-    margin-left: 16px;
-  }
-
-  .lightbox-arrow:hover {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #171419;
-  }
-
-  .lightbox-btn {
-    min-height: 44px;
-    padding: 8px 18px;
-    border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background-color: #171419;
-    color: #faf8f5;
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .lightbox-btn:hover {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #171419;
   }
 
   /* Editorial News List (with optional preview photo) */
@@ -1361,10 +927,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
       border-bottom: 1px solid var(--border-subtle);
     }
 
-    .showcase-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .news-row,
     .news-row-with-media {
       grid-template-columns: 1fr;
@@ -1414,32 +976,6 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     .featured-body,
     .home-card-body {
       padding: 20px;
-    }
-
-    .showcase-grid {
-      grid-template-columns: 1fr;
-      grid-gap: 16px;
-      gap: 16px;
-    }
-
-    .lightbox-stage-row {
-      flex-wrap: wrap;
-    }
-
-    .lightbox-frame {
-      order: 1;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-
-    .lightbox-arrow-prev {
-      order: 2;
-      margin-right: 12px;
-    }
-
-    .lightbox-arrow-next {
-      order: 3;
-      margin-left: 12px;
     }
 
     .support-banner {

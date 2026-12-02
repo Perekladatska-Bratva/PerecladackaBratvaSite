@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
 import {
   PROJECTS,
-  STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
   type Project,
@@ -86,10 +86,7 @@ const contributors = project.contributors
       <div class="project-hero-grid">
         <div class="project-hero-info hero-enter">
           <div class="detail-badge-row">
-            <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
-              <span class="status-dot" aria-hidden="true"></span>
-              {STATUS_LABELS[project.status]}
-            </span>
+            <StatusBadge status={project.status} />
           </div>
 
           <h1 class="detail-title">{project.title} українською</h1>

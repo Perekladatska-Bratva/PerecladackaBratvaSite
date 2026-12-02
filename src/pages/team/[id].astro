@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
 import { PUBLIC_TEAM, formatRole, sortRoles, type TeamMember } from '../../data/team';
 import {
   PROJECTS,
-  STATUS_LABELS,
   getSteamHeaderUrl,
   getMemberAggregatedRoles,
 } from '../../data/projects';
@@ -140,36 +140,30 @@ const skills = member.skills ?? [];
 
           <div class="projects-grid">
             {
-              memberProjects.map(({ project, projectRoles }) => {
-                const isCompleted = project.status === 'completed';
-                return (
-                  <a href={`${base}/projects/${project.slug}/`} class="card card-link member-project-card">
-                    <div class="ratio-header member-project-media">
-                      <img
-                        src={getSteamHeaderUrl(project.steamAppId)}
-                        alt={`Обкладинка гри ${project.title}`}
-                        width="460"
-                        height="215"
-                        loading="lazy"
-                        class="member-project-img media-zoom"
-                      />
+              memberProjects.map(({ project, projectRoles }) => (
+                <a href={`${base}/projects/${project.slug}/`} class="card card-link member-project-card">
+                  <div class="ratio-header member-project-media">
+                    <img
+                      src={getSteamHeaderUrl(project.steamAppId)}
+                      alt={`Обкладинка гри ${project.title}`}
+                      width="460"
+                      height="215"
+                      loading="lazy"
+                      class="member-project-img media-zoom"
+                    />
+                  </div>
+                  <div class="member-project-body">
+                    <div class="member-project-meta">
+                      <StatusBadge status={project.status} />
+                      <span class="member-project-year">{project.dateValue}</span>
                     </div>
-                    <div class="member-project-body">
-                      <div class="member-project-meta">
-                        <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
-                          <span class="status-dot" aria-hidden="true"></span>
-                          {STATUS_LABELS[project.status]}
-                        </span>
-                        <span class="member-project-year">{project.dateValue}</span>
-                      </div>
-                      <h3 class="member-project-title">{project.title}</h3>
-                      <p class="member-project-roles">
-                        Ролі: <strong>{projectRoles.join(', ')}</strong>
-                      </p>
-                    </div>
-                  </a>
-                );
-              })
+                    <h3 class="member-project-title">{project.title}</h3>
+                    <p class="member-project-roles">
+                      Ролі: <strong>{projectRoles.join(', ')}</strong>
+                    </p>
+                  </div>
+                </a>
+              ))
             }
           </div>
         </div>

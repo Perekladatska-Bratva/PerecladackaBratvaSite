@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
 import {
   PROJECTS,
   MYSTERY_PROJECTS,
-  STATUS_LABELS,
   getSteamHeaderUrl,
   getProjectProgress,
 } from '../../data/projects';
@@ -70,10 +70,7 @@ const totalCount = PROJECTS.length + upcomingCount;
 
                 <div class="project-body">
                   <div class="project-meta-row">
-                    <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
-                      <span class="status-dot" aria-hidden="true"></span>
-                      {STATUS_LABELS[project.status]}
-                    </span>
+                    <StatusBadge status={project.status} />
                     <span class="project-date">{project.dateValue}</span>
                   </div>
 

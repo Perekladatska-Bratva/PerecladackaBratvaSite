@@ -26,9 +26,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <article class="card support-card">
               <div class="support-card-head">
                 <h2 class="support-card-title">{method.name}</h2>
-                <span class={`badge ${method.status === 'active' ? 'badge-completed' : 'badge-muted'}`}>
-                  {method.status === 'active' ? 'Доступно' : 'Невдовзі'}
-                </span>
+                {method.status === 'planned' && (
+                  <span class="badge badge-muted">Невдовзі</span>
+                )}
               </div>
 
               <div class={method.qrImage ? 'support-card-split' : 'support-card-body'}>
