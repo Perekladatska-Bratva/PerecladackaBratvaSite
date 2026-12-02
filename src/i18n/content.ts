@@ -167,14 +167,18 @@ export function localizeMysteryProject(item: MysteryProject, lang: Lang): Myster
   };
 }
 
-const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string }> = {
+const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string; about?: string[] }> = {
   temonchik: {
     primaryRole: 'Team Lead',
     bio: 'Project coordination, technical tools, translation and visual assets.',
+    about: [
+      'Somehow a programmer and tech guy got the urge to translate video games. Life is full of surprises...',
+    ],
   },
   inter360: {
     primaryRole: 'Co-Lead',
     bio: 'Coordination, technical tasks, translation and QA testing.',
+    about: ['I got kidnapped by a white van and told to translate Persona.'],
   },
   marta: {
     name: 'Marta',
@@ -189,11 +193,17 @@ const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string 
     name: 'Krapka',
     primaryRole: 'Editor',
     bio: 'Proofreading, stylistic consistency and text translation.',
+    about: [
+      'An editor who sometimes bonks people for tiny mistakes, yet occasionally forgets a basic rule herself. Persona ambassador, especially Persona 3. Oh, and also a VTuber.',
+    ],
   },
   baget: {
     name: 'baget',
     primaryRole: 'Editor',
     bio: 'Editorial review and Ukrainian language quality control.',
+    about: [
+      'Sometimes it feels like life runs on someone\'s attempt at vibecoding. Outside of intensely pursuing a philology degree, I try to read more, nerd out over texts, play story-driven games, watch anime, and edit videos by clicking random buttons in After Effects. I try to keep up with everything at once, so I always have my two cents to add. Since 2020 I\'ve been crafting texts to promote Ukrainian content in media. Listen to No More What Ifs!',
+    ],
   },
   fireol: {
     primaryRole: 'Translator',
@@ -202,10 +212,14 @@ const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string 
   dimocracy: {
     primaryRole: 'Translator',
     bio: 'Dialogue and UI localization.',
+    about: [
+      'Translating Social Links from time to time. (I don\'t know what to say here........ that\'s the end)',
+    ],
   },
   herrdolnik: {
     primaryRole: 'Translator',
     bio: 'In-game text and dialogue translation.',
+    about: ['i want kyoko kirigiri to hug me tightly'],
   },
 };
 
@@ -218,6 +232,7 @@ export function localizeMember(member: TeamMember, lang: Lang): TeamMember {
     name: en.name ?? member.name,
     primaryRole: en.primaryRole,
     bio: en.bio,
+    about: en.about ?? member.about,
   };
 }
 

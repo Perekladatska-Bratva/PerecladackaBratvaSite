@@ -35,8 +35,8 @@ const memberProjects = PROJECTS.filter((project) =>
 });
 
 const aboutParagraphs =
-  lang === 'uk' && rawMember.about && rawMember.about.length > 0
-    ? rawMember.about
+  member.about && member.about.length > 0
+    ? member.about
     : member.bio
       ? [member.bio]
       : [];
@@ -49,6 +49,7 @@ const skills = member.skills ?? [];
   title={`${member.name} | ${t.brandFull}`}
   description={`${member.name} - ${member.primaryRole} | ${t.brandFull}`}
   lang={lang}
+  memberTheme={member.accentColor ? member.id : undefined}
 >
   <section class="section">
     <div class="container">

@@ -49,10 +49,12 @@ export interface TeamMember {
   gender: Gender;
   primaryRole: string;
   bio?: string;
-  /** Розгорнутий опис для окремої сторінки профілю /team/<id>/ (масив абзаців) */
+  /** Розгорнутий опис для картки та окремої сторінки профілю /team/<id>/ */
   about?: string[];
   /** Опційні теги спеціалізації або інструментів */
   skills?: string[];
+  /** Персональний колір оформлення профілю (hex) */
+  accentColor?: string;
   avatar?: string;
   showInTeam: boolean;
   links?: MemberLink[];
@@ -65,11 +67,16 @@ export const TEAM_MEMBERS: TeamMember[] = [
     gender: 'm',
     primaryRole: 'Керівник',
     bio: 'Координація проєктів спілки, технічна частина, переклад і візуальні матеріали.',
+    about: [
+      'Якимось дивом програмісту та технарю закортіло поперекладать ігруліни. Життя бентежне...',
+    ],
+    accentColor: '#6B1F1F',
+    avatar: '/images/team/temonchik.png',
     showInTeam: true,
     links: [
       { label: 'GitHub', url: 'https://github.com/Temonchik01' },
-      // Додайте інші посилання (портфоліо, соцмережі) за потреби:
-      // { label: 'Telegram', url: 'https://t.me/...' },
+      { label: 'Steam', url: 'https://steamcommunity.com/id/temonchik/' },
+      { label: 'X', url: 'https://x.com/temonchik_dev' },
     ],
   },
   {
@@ -78,8 +85,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
     gender: 'm',
     primaryRole: 'Віце-керівник',
     bio: 'Допомога з координацією, технічними задачами, перекладом і тестуванням.',
+    about: ['Мене викрав білий грузовик, і сказали перекладати персону'],
+    accentColor: '#7F00FF',
+    avatar: '/images/team/inter360.jpg',
     showInTeam: true,
-    links: [],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/Inter360' },
+      { label: 'Steam', url: 'https://steamcommunity.com/id/Inter360/' },
+    ],
   },
   {
     id: 'marta',
@@ -101,12 +114,21 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'krapka',
-    name: 'Крапка',
+    name: 'Krapka',
     gender: 'f',
     primaryRole: 'Редакторка',
     bio: 'Вичитка, стилістичне узгодження та переклад текстів.',
+    about: [
+      'Редакторка, яка іноді бʼє за незначні помилки, а іноді сама забуває елементарне правило. Амбасадорка Персони, особливо третьої. О, а ще вітуберша.',
+    ],
+    accentColor: '#00FFFF',
+    avatar: '/images/team/krapka.jpg',
     showInTeam: true,
-    links: [],
+    links: [
+      { label: 'Telegram', url: 'https://t.me/krapka_koma_a' },
+      { label: 'Steam', url: 'https://steamcommunity.com/id/krapka_a/' },
+      { label: 'YouTube', url: 'https://youtube.com/@krapka_koma_a?si=DlxFiSuc-5iyx4LS' },
+    ],
   },
   {
     id: 'baget',
@@ -114,6 +136,11 @@ export const TEAM_MEMBERS: TeamMember[] = [
     gender: 'f',
     primaryRole: 'Редакторка',
     bio: 'Редактура та контроль мовної якості локалізацій.',
+    about: [
+      'Іноді здається, що життя тримається на чиїйсь спробі у вайбкодингу. У вільний від потужного здобування філологічної освіти час намагаюсь побільше читати, душнити над текстами, грати в сюжетні ігри, дивитися аніме та монтувати відео, клацаючи рандомні кнопки в афтер ефектс. Стараюся зашарити за все одразу, тому завжди можу вставити свої 5 копійок. Із 2020 періодично займаюсь оформленням текстів для просування українського в медіа. Слухайте No More What Ifs!',
+    ],
+    accentColor: '#0E155E',
+    avatar: '/images/team/baget.jpg',
     showInTeam: true,
     links: [],
   },
@@ -132,8 +159,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
     gender: 'm',
     primaryRole: 'Перекладач',
     bio: 'Переклад діалогів та інтерфейсних матеріалів.',
+    about: [
+      'Перекладаю соціальні звʼязки час від часу. (я не знаю що тут сказати........ це кінець)',
+    ],
+    accentColor: '#DE9037',
     showInTeam: true,
-    links: [],
+    links: [{ label: 'Telegram', url: 'https://t.me/dim0cracy' }],
   },
   {
     id: 'herrdolnik',
@@ -141,8 +172,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
     gender: 'm',
     primaryRole: 'Перекладач',
     bio: 'Переклад ігрових текстів і діалогів.',
+    about: ['i want kyoko kirigiri to hug me tightly'],
+    accentColor: '#A974AD',
+    avatar: '/images/team/herrdolnik.jpg',
     showInTeam: true,
-    links: [],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/HerrDolnik' },
+      { label: 'Steam', url: 'https://steamcommunity.com/id/hrdolnik/' },
+    ],
   },
   {
     id: 'hanabi',

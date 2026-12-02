@@ -11,6 +11,7 @@ interface Props {
   ogImage?: string;
   lang?: Lang;
   projectTheme?: string;
+  memberTheme?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   description = UI[lang].meta.defaultDesc,
   ogImage,
   projectTheme,
+  memberTheme,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -27,7 +29,7 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
 ---
 
 <!doctype html>
-<html lang={lang} data-project-theme={projectTheme}>
+<html lang={lang} data-project-theme={projectTheme} data-member-theme={memberTheme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -68,7 +68,7 @@ export const NEWS_ITEMS: NewsItem[] = [
     tag: 'Catherine Classic',
     title: 'Офіційний анонс української локалізації Catherine Classic',
     summary:
-      'Спільно з KartinX та Крапкою розпочато переклад ПК-версії гри від Atlus. Розібрано 255 текстових файлів BMD, формати текстур SP2 та створено власний мод-лоадер.',
+      'Спільно з KartinX та Krapka розпочато переклад ПК-версії гри від Atlus. Розібрано 255 текстових файлів BMD, формати текстур SP2 та створено власний мод-лоадер.',
     url: 'https://t.me/PerekladatskaBratva/142',
     urlLabel: 'Читати в Telegram',
     isExternal: true,

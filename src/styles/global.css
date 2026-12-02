@@ -76,43 +76,51 @@ html[data-theme='dark'] {
 
 /* === Per-Project Atmospheric Palettes (Light & Dark variants) === */
 
-/* Cassette Beasts: Retro Cassette Teal & Warm Mint */
+/* Cassette Beasts: Retro Cassette Violet (#8a6ad4) */
 html[data-project-theme='cassette-beasts'] {
-  --bg-canvas: #f2faf6;
+  --bg-canvas: #f6f3fc;
   --bg-surface: #ffffff;
-  --bg-alt: #e3f2eb;
-  --bg-ink: #10241d;
-  --bg-ink-elevated: #19362c;
-  --border-subtle: #c8e2d7;
-  --border-strong: #9cc7b6;
-  --accent: #22b585;
-  --accent-hover: #1a996f;
-  --accent-ink: #117554;
-  --accent-tint: #e4f7ef;
-  --accent-border: #9bdcc3;
-  --text-primary: #10241d;
-  --text-secondary: #38574c;
-  --text-muted: #537267;
-  --text-on-ink: #f2faf6;
+  --bg-alt: #ece6f8;
+  --bg-ink: #1b1429;
+  --bg-ink-elevated: #2b2042;
+  --border-subtle: #dbd0f2;
+  --border-strong: #bca9e5;
+  --accent: #8a6ad4;
+  --accent-hover: #7553c4;
+  --accent-ink: #6444b2;
+  --accent-tint: #efe9fb;
+  --accent-border: #c5b3ec;
+  --text-primary: #1b1429;
+  --text-secondary: #483d61;
+  --text-muted: #655980;
+  --text-on-ink: #f6f3fc;
+}
+
+html[data-project-theme='cassette-beasts'] .btn-primary {
+  color: #ffffff;
 }
 
 html[data-theme='dark'][data-project-theme='cassette-beasts'] {
-  --bg-canvas: #0b1815;
-  --bg-surface: #122420;
-  --bg-alt: #0f1e1a;
-  --bg-ink: #ecf8f4;
-  --bg-ink-elevated: #d5ece4;
-  --border-subtle: #1f3c35;
-  --border-strong: #2e594f;
-  --accent: #2ad19b;
-  --accent-hover: #42dfa9;
-  --accent-ink: #4be3b1;
-  --accent-tint: #102b24;
-  --accent-border: #246353;
-  --text-primary: #ecf8f4;
-  --text-secondary: #b1cfc5;
-  --text-muted: #82a69b;
-  --text-on-ink: #0b1815;
+  --bg-canvas: #110d1b;
+  --bg-surface: #1b152a;
+  --bg-alt: #161123;
+  --bg-ink: #f5f2fc;
+  --bg-ink-elevated: #e2daf5;
+  --border-subtle: #31264d;
+  --border-strong: #4a3a73;
+  --accent: #9c7ee3;
+  --accent-hover: #ae93ec;
+  --accent-ink: #b9a1f2;
+  --accent-tint: #231a38;
+  --accent-border: #534082;
+  --text-primary: #f5f2fc;
+  --text-secondary: #c5bcda;
+  --text-muted: #988db3;
+  --text-on-ink: #110d1b;
+}
+
+html[data-theme='dark'][data-project-theme='cassette-beasts'] .btn-primary {
+  color: #110d1b;
 }
 
 /* Persona 3 Reload: Dark Hour / SEES Cobalt Blue */
@@ -220,6 +228,217 @@ html[data-theme='dark'][data-project-theme='catherine-classic'] {
 html[data-theme='dark'][data-project-theme='catherine-classic'] .btn-primary {
   color: #ffffff;
 }
+
+/* === Per-Member Profile Palettes (Light & Dark variants) === */
+
+/* Temonchik (#6B1F1F - Deep Burgundy) */
+html[data-member-theme='temonchik'] {
+  --bg-canvas: #faf4f4;
+  --bg-surface: #ffffff;
+  --bg-alt: #f2e5e5;
+  --bg-ink: #241010;
+  --border-subtle: #e3cccc;
+  --border-strong: #c9a6a6;
+  --accent: #6b1f1f;
+  --accent-hover: #571717;
+  --accent-ink: #6b1f1f;
+  --text-primary: #241010;
+  --text-secondary: #593b3b;
+  --text-muted: #785858;
+  --text-on-ink: #faf4f4;
+}
+html[data-member-theme='temonchik'] .btn-primary { color: #ffffff; }
+
+html[data-theme='dark'][data-member-theme='temonchik'] {
+  --bg-canvas: #160c0c;
+  --bg-surface: #221313;
+  --bg-alt: #1c1010;
+  --bg-ink: #faf4f4;
+  --border-subtle: #3d2222;
+  --border-strong: #5e3434;
+  --accent: #c94b4b;
+  --accent-hover: #db6060;
+  --accent-ink: #e87a7a;
+  --text-primary: #faf4f4;
+  --text-secondary: #d4bcbc;
+  --text-muted: #a68a8a;
+  --text-on-ink: #160c0c;
+}
+html[data-theme='dark'][data-member-theme='temonchik'] .btn-primary { color: #160c0c; }
+
+/* Inter360 (#7F00FF - Electric Violet) */
+html[data-member-theme='inter360'] {
+  --bg-canvas: #f7f2ff;
+  --bg-surface: #ffffff;
+  --bg-alt: #ede3ff;
+  --bg-ink: #1a0b2e;
+  --border-subtle: #dcc8fa;
+  --border-strong: #be9cf5;
+  --accent: #7f00ff;
+  --accent-hover: #6900d4;
+  --accent-ink: #6900d4;
+  --text-primary: #1a0b2e;
+  --text-secondary: #493466;
+  --text-muted: #665185;
+  --text-on-ink: #f7f2ff;
+}
+html[data-member-theme='inter360'] .btn-primary { color: #ffffff; }
+
+html[data-theme='dark'][data-member-theme='inter360'] {
+  --bg-canvas: #10081c;
+  --bg-surface: #190e2b;
+  --bg-alt: #140b24;
+  --bg-ink: #f6f0ff;
+  --border-subtle: #321d54;
+  --border-strong: #4d2d80;
+  --accent: #a64dff;
+  --accent-hover: #b870ff;
+  --accent-ink: #c68cff;
+  --text-primary: #f6f0ff;
+  --text-secondary: #c9b8e3;
+  --text-muted: #9a86b8;
+  --text-on-ink: #10081c;
+}
+html[data-theme='dark'][data-member-theme='inter360'] .btn-primary { color: #10081c; }
+
+/* HerrDolnik (#A974AD - Soft Orchid) */
+html[data-member-theme='herrdolnik'] {
+  --bg-canvas: #faf5fa;
+  --bg-surface: #ffffff;
+  --bg-alt: #f2e8f3;
+  --bg-ink: #231424;
+  --border-subtle: #e3cfe4;
+  --border-strong: #caa7cc;
+  --accent: #a974ad;
+  --accent-hover: #915c95;
+  --accent-ink: #7a457e;
+  --text-primary: #231424;
+  --text-secondary: #573f59;
+  --text-muted: #755b78;
+  --text-on-ink: #faf5fa;
+}
+html[data-member-theme='herrdolnik'] .btn-primary { color: #ffffff; }
+
+html[data-theme='dark'][data-member-theme='herrdolnik'] {
+  --bg-canvas: #160f17;
+  --bg-surface: #221724;
+  --bg-alt: #1c131d;
+  --bg-ink: #faf5fa;
+  --border-subtle: #3d2a40;
+  --border-strong: #5c4061;
+  --accent: #c48fc8;
+  --accent-hover: #d3a6d6;
+  --accent-ink: #d9b1dc;
+  --text-primary: #faf5fa;
+  --text-secondary: #d4c1d6;
+  --text-muted: #a68fa8;
+  --text-on-ink: #160f17;
+}
+html[data-theme='dark'][data-member-theme='herrdolnik'] .btn-primary { color: #160f17; }
+
+/* Dimocracy (#DE9037 - Warm Amber) */
+html[data-member-theme='dimocracy'] {
+  --bg-canvas: #fcf8f2;
+  --bg-surface: #ffffff;
+  --bg-alt: #f6ece0;
+  --bg-ink: #24190c;
+  --border-subtle: #e8d6be;
+  --border-strong: #d4b690;
+  --accent: #de9037;
+  --accent-hover: #c67b24;
+  --accent-ink: #9c5b10;
+  --text-primary: #24190c;
+  --text-secondary: #5c4832;
+  --text-muted: #7a644b;
+  --text-on-ink: #fcf8f2;
+}
+
+html[data-theme='dark'][data-member-theme='dimocracy'] {
+  --bg-canvas: #17110a;
+  --bg-surface: #231a10;
+  --bg-alt: #1d150d;
+  --bg-ink: #fcf8f2;
+  --border-subtle: #3e2f1d;
+  --border-strong: #5e472c;
+  --accent: #e59c47;
+  --accent-hover: #f0ae60;
+  --accent-ink: #f2b76f;
+  --text-primary: #fcf8f2;
+  --text-secondary: #d6c5b0;
+  --text-muted: #a8947d;
+  --text-on-ink: #17110a;
+}
+html[data-theme='dark'][data-member-theme='dimocracy'] .btn-primary { color: #17110a; }
+
+/* багет (#0E155E - Deep Midnight Navy) */
+html[data-member-theme='baget'] {
+  --bg-canvas: #f2f3fa;
+  --bg-surface: #ffffff;
+  --bg-alt: #e4e6f5;
+  --bg-ink: #0e155e;
+  --border-subtle: #c8cde8;
+  --border-strong: #9da6d4;
+  --accent: #0e155e;
+  --accent-hover: #19248a;
+  --accent-ink: #182385;
+  --text-primary: #0e155e;
+  --text-secondary: #394078;
+  --text-muted: #565d94;
+  --text-on-ink: #f2f3fa;
+}
+html[data-member-theme='baget'] .btn-primary { color: #ffffff; }
+
+html[data-theme='dark'][data-member-theme='baget'] {
+  --bg-canvas: #080b24;
+  --bg-surface: #10153d;
+  --bg-alt: #0c1030;
+  --bg-ink: #f2f3fa;
+  --border-subtle: #212966;
+  --border-strong: #344094;
+  --accent: #6d7cff;
+  --accent-hover: #8794ff;
+  --accent-ink: #99a4ff;
+  --text-primary: #f2f3fa;
+  --text-secondary: #bcc2e8;
+  --text-muted: #8b93c4;
+  --text-on-ink: #080b24;
+}
+html[data-theme='dark'][data-member-theme='baget'] .btn-primary { color: #080b24; }
+
+/* Krapka (#00FFFF - Bright Cyan, calibrated for WCAG AA on light & dark) */
+html[data-member-theme='krapka'] {
+  --bg-canvas: #f0fbfb;
+  --bg-surface: #ffffff;
+  --bg-alt: #dff5f5;
+  --bg-ink: #082626;
+  --border-subtle: #bce6e6;
+  --border-strong: #87d1d1;
+  --accent: #00b8b8;
+  --accent-hover: #009999;
+  --accent-ink: #007878;
+  --text-primary: #082626;
+  --text-secondary: #2c5757;
+  --text-muted: #497575;
+  --text-on-ink: #f0fbfb;
+}
+html[data-member-theme='krapka'] .btn-primary { color: #082626; }
+
+html[data-theme='dark'][data-member-theme='krapka'] {
+  --bg-canvas: #061717;
+  --bg-surface: #0c2626;
+  --bg-alt: #091f1f;
+  --bg-ink: #edffff;
+  --border-subtle: #184545;
+  --border-strong: #266969;
+  --accent: #00ffff;
+  --accent-hover: #4dffff;
+  --accent-ink: #4dffff;
+  --text-primary: #edffff;
+  --text-secondary: #b2dbdb;
+  --text-muted: #7eb0b0;
+  --text-on-ink: #061717;
+}
+html[data-theme='dark'][data-member-theme='krapka'] .btn-primary { color: #061717; }
 
 *,
 *::before,

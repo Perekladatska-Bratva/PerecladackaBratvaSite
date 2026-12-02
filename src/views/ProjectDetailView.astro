@@ -527,9 +527,20 @@ const contributors = project.contributors
         {
           contributors.map(({ member, orderedRoles }) => (
             <article class="card contributor-card">
-              <div class="contributor-avatar" aria-hidden="true">
-                {member.name.slice(0, 2).toUpperCase()}
-              </div>
+              {member.avatar ? (
+                <img
+                  src={`${base}${member.avatar}`}
+                  alt={member.name}
+                  width="44"
+                  height="44"
+                  loading="lazy"
+                  class="contributor-avatar-img"
+                />
+              ) : (
+                <div class="contributor-avatar" aria-hidden="true">
+                  {member.name.slice(0, 2).toUpperCase()}
+                </div>
+              )}
               <div class="contributor-info">
                 <h3 class="contributor-name">
                   {member.showInTeam ? (
@@ -1344,11 +1355,16 @@ const contributors = project.contributors
     align-items: flex-start;
   }
 
-  .contributor-avatar {
+  .contributor-avatar,
+  .contributor-avatar-img {
     width: 44px;
     height: 44px;
     margin-right: 14px;
     border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  .contributor-avatar {
     background-color: var(--bg-alt);
     border: 1px solid var(--border-subtle);
     color: var(--accent-ink);
@@ -1358,7 +1374,11 @@ const contributors = project.contributors
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+  }
+
+  .contributor-avatar-img {
+    object-fit: cover;
+    border: 1px solid var(--border-subtle);
   }
 
   .contributor-info {

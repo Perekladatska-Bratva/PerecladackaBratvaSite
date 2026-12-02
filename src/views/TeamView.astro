@@ -30,15 +30,24 @@ const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
         {
           teamList.map((member) => {
             const memberProjects = getProjectsForMember(member.id);
+            const rawExcerpt =
+              member.about && member.about.length > 0 ? member.about[0] : (member.bio ?? '');
+            const cardExcerpt =
+              rawExcerpt.length > 135 ? `${rawExcerpt.slice(0, 132).trim()}...` : rawExcerpt;
+
             return (
-              <a href={withLang(base, lang, `/team/${member.id}/`)} class="card card-link member-card">
+              <a
+                href={withLang(base, lang, `/team/${member.id}/`)}
+                class={`card card-link member-card ${member.accentColor ? 'member-card-themed' : ''}`}
+                style={member.accentColor ? `--member-accent: ${member.accentColor};` : undefined}
+              >
                 <div class="member-head">
                   {member.avatar ? (
                     <img
                       src={`${base}${member.avatar}`}
                       alt={member.name}
-                      width="48"
-                      height="48"
+                      width="52"
+                      height="52"
                       class="member-avatar-img"
                     />
                   ) : (
@@ -53,7 +62,7 @@ const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
                   </div>
                 </div>
 
-                {member.bio && <p class="member-bio">{member.bio}</p>}
+                {cardExcerpt && <p class="member-bio">{cardExcerpt}</p>}
 
                 <div class="member-footer">
                   <span class="member-projects-count">
@@ -90,6 +99,15 @@ const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
     padding: 22px;
     display: flex;
     flex-direction: column;
+  }
+
+  .member-card-themed {
+    border-top: 3px solid var(--member-accent);
+  }
+
+  .member-card-themed .member-avatar-img,
+  .member-card-themed .member-avatar {
+    border-color: var(--member-accent);
   }
 
   .member-head {

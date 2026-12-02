@@ -280,7 +280,7 @@ export const UI = {
     home: {
       kicker: 'Independent localization collective',
       h1: 'Ukrainian video game localizations',
-      lead: 'We translate and localize our favorite video games into Ukrainian in our free time: dialogue, Cyrillic fonts, UI graphics and custom modding tools. Cassette Beasts is fully released, with Persona 3 Reload and Catherine Classic in active development.',
+      lead: 'Bringing your games to Ukrainian players with care and precision: narrative translation, Cyrillic typography, UI textures, and seamless technical integration.',
       ctaPrimary: 'Browse games',
       ctaSecondary: 'Partner with us',
       statCompleted: 'Completed release',
