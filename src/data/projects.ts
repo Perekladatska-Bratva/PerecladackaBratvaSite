@@ -12,6 +12,8 @@ export interface ProjectLink {
 export interface ProjectProgress {
   translation: number;
   approval?: number;
+  fonts?: number;
+  textures?: number;
   updatedAt: string;
   source: 'manual' | 'crowdin';
 }
@@ -58,6 +60,8 @@ export interface Project {
   manualProgress: {
     translation: number;
     approval?: number;
+    fonts?: number;
+    textures?: number;
     updatedAt: string;
   };
   screenshots?: ProjectScreenshot[];
@@ -102,6 +106,8 @@ export function getProjectProgress(project: Project): ProjectProgress {
     return {
       translation: fetched.translation,
       approval: fetched.approval,
+      fonts: project.manualProgress.fonts,
+      textures: project.manualProgress.textures,
       updatedAt: fetched.updatedAt,
       source: 'crowdin',
     };
@@ -134,6 +140,8 @@ export const PROJECTS: Project[] = [
     manualProgress: {
       translation: 100,
       approval: 100,
+      fonts: 100,
+      textures: 100,
       updatedAt: '2026-11-30',
     },
     video: {
@@ -185,10 +193,6 @@ export const PROJECTS: Project[] = [
       {
         label: 'Репозиторій GitHub',
         url: 'https://github.com/Perekladatska-Bratva/TranslationCassetteBeasts',
-      },
-      {
-        label: 'Crowdin',
-        url: 'https://uk.crowdin.com/project/cassete-beasts-ua',
       },
     ],
     installGuides: [
@@ -290,6 +294,8 @@ export const PROJECTS: Project[] = [
     manualProgress: {
       translation: 56,
       approval: 16,
+      fonts: 100,
+      textures: 20,
       updatedAt: '2026-11-08',
     },
     screenshots: [
@@ -369,6 +375,8 @@ export const PROJECTS: Project[] = [
     manualProgress: {
       translation: 15,
       approval: 0,
+      fonts: 100,
+      textures: 0,
       updatedAt: '2026-11-30',
     },
     contributors: [

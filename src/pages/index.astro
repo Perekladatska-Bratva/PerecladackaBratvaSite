@@ -294,16 +294,31 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
           </button>
         </div>
 
-        <div class="lightbox-frame">
-          <img src="" alt="" id="home-lb-img" class="lightbox-img" />
-        </div>
-
-        <div class="lightbox-controls">
-          <button type="button" class="lightbox-btn" id="home-lb-prev">
-            Попередній
+        <div class="lightbox-stage-row">
+          <button
+            type="button"
+            class="lightbox-arrow lightbox-arrow-prev"
+            id="home-lb-prev"
+            aria-label="Попередній скриншот"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
           </button>
-          <button type="button" class="lightbox-btn" id="home-lb-next">
-            Наступний
+
+          <div class="lightbox-frame">
+            <img src="" alt="" id="home-lb-img" class="lightbox-img" />
+          </div>
+
+          <button
+            type="button"
+            class="lightbox-arrow lightbox-arrow-next"
+            id="home-lb-next"
+            aria-label="Наступний скриншот"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
           </button>
         </div>
       </div>
@@ -971,7 +986,15 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
     font-variant-numeric: tabular-nums;
   }
 
+  .lightbox-stage-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .lightbox-frame {
+    flex: 1 1 auto;
+    min-width: 0;
     background-color: #0e0c10;
     border-radius: var(--radius-md);
     overflow: hidden;
@@ -981,16 +1004,39 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
   }
 
   .lightbox-img {
-    max-height: 75vh;
+    max-height: 78vh;
     width: auto;
     max-width: 100%;
     object-fit: contain;
   }
 
-  .lightbox-controls {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 12px;
+  .lightbox-arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: #171419;
+    color: #faf8f5;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .lightbox-arrow-prev {
+    margin-right: 16px;
+  }
+
+  .lightbox-arrow-next {
+    margin-left: 16px;
+  }
+
+  .lightbox-arrow:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #171419;
   }
 
   .lightbox-btn {
@@ -1374,6 +1420,26 @@ const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTER
       grid-template-columns: 1fr;
       grid-gap: 16px;
       gap: 16px;
+    }
+
+    .lightbox-stage-row {
+      flex-wrap: wrap;
+    }
+
+    .lightbox-frame {
+      order: 1;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .lightbox-arrow-prev {
+      order: 2;
+      margin-right: 12px;
+    }
+
+    .lightbox-arrow-next {
+      order: 3;
+      margin-left: 12px;
     }
 
     .support-banner {

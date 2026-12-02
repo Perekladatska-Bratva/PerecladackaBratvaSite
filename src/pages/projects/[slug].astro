@@ -162,41 +162,57 @@ const contributors = project.contributors
               <div class="media-viewer" id="project-media-viewer">
                 <div class="card media-stage-card">
                   <div class="ratio-16x9 media-stage" id="media-stage">
-                    {mediaSlides[0].kind === 'video' ? (
-                      <div
-                        class="ratio-inner media-video-wrap"
-                        data-youtube-id={mediaSlides[0].youtubeId}
-                        data-video-title={mediaSlides[0].alt}
-                      >
-                        <img
-                          src={mediaSlides[0].src}
-                          alt={mediaSlides[0].alt}
-                          width="1280"
-                          height="720"
-                          class="media-stage-img"
-                        />
-                        <button
-                          type="button"
-                          class="video-play-btn"
-                          aria-label={`Відтворити відео: ${mediaSlides[0].alt}`}
-                        >
-                          <span class="video-play-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                          </span>
-                          <span>Дивитися відео</span>
-                        </button>
-                      </div>
-                    ) : (
-                      <img
-                        src={mediaSlides[0].src}
-                        alt={mediaSlides[0].alt}
-                        width="1280"
-                        height="720"
-                        class="media-stage-img"
-                      />
-                    )}
+                    {
+                      mediaSlides.map((slide, index) =>
+                        slide.kind === 'video' ? (
+                          <div
+                            class={`ratio-inner media-slide media-video-wrap ${index === 0 ? 'is-active' : ''}`}
+                            data-stage-index={index}
+                            data-stage-kind="video"
+                            data-youtube-id={slide.youtubeId}
+                            data-video-title={slide.alt}
+                          >
+                            <div class="media-video-facade">
+                              <img
+                                src={slide.src}
+                                alt={slide.alt}
+                                width="1280"
+                                height="720"
+                                class="media-stage-img"
+                              />
+                              <button
+                                type="button"
+                                class="video-play-btn"
+                                aria-label={`Відтворити відео: ${slide.alt}`}
+                              >
+                                <span class="video-play-icon" aria-hidden="true">
+                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z" />
+                                  </svg>
+                                </span>
+                                <span>Дивитися відео</span>
+                              </button>
+                            </div>
+                            <div class="media-video-iframe-slot" hidden></div>
+                          </div>
+                        ) : (
+                          <div
+                            class={`ratio-inner media-slide ${index === 0 ? 'is-active' : ''}`}
+                            data-stage-index={index}
+                            data-stage-kind="image"
+                          >
+                            <img
+                              src={slide.src}
+                              alt={slide.alt}
+                              width="1280"
+                              height="720"
+                              loading={index === 0 ? 'eager' : 'lazy'}
+                              class="media-stage-img media-stage-clickable"
+                            />
+                          </div>
+                        ),
+                      )
+                    }
                   </div>
 
                   <div class="media-toolbar">
@@ -319,16 +335,31 @@ const contributors = project.contributors
               </button>
             </div>
 
-            <div class="lightbox-frame">
-              <img src="" alt="" id="project-lb-img" class="lightbox-img" />
-            </div>
-
-            <div class="lightbox-controls">
-              <button type="button" class="lightbox-btn" id="project-lb-prev">
-                Попередній
+            <div class="lightbox-stage-row">
+              <button
+                type="button"
+                class="lightbox-arrow lightbox-arrow-prev"
+                id="project-lb-prev"
+                aria-label="Попередній скриншот"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
               </button>
-              <button type="button" class="lightbox-btn" id="project-lb-next">
-                Наступний
+
+              <div class="lightbox-frame">
+                <img src="" alt="" id="project-lb-img" class="lightbox-img" />
+              </div>
+
+              <button
+                type="button"
+                class="lightbox-arrow lightbox-arrow-next"
+                id="project-lb-next"
+                aria-label="Наступний скриншот"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
               </button>
             </div>
           </div>
@@ -375,6 +406,40 @@ const contributors = project.contributors
                   <div
                     class={`progress-fill ${progress.approval === 100 ? 'completed' : ''}`}
                     style={`width: ${progress.approval}%`}
+                  />
+                </div>
+              </div>
+            )
+          }
+
+          {
+            typeof progress.fonts === 'number' && (
+              <div class="progress-block">
+                <div class="progress-row">
+                  <span>Шрифти</span>
+                  <span class="progress-value">{progress.fonts}%</span>
+                </div>
+                <div class="progress-track">
+                  <div
+                    class={`progress-fill ${progress.fonts === 100 ? 'completed' : ''}`}
+                    style={`width: ${progress.fonts}%`}
+                  />
+                </div>
+              </div>
+            )
+          }
+
+          {
+            typeof progress.textures === 'number' && (
+              <div class="progress-block">
+                <div class="progress-row">
+                  <span>Текстури</span>
+                  <span class="progress-value">{progress.textures}%</span>
+                </div>
+                <div class="progress-track">
+                  <div
+                    class={`progress-fill ${progress.textures === 100 ? 'completed' : ''}`}
+                    style={`width: ${progress.textures}%`}
                   />
                 </div>
               </div>
@@ -528,7 +593,6 @@ const contributors = project.contributors
     var viewer = document.getElementById('project-media-viewer');
     if (!viewer) return;
 
-    var stage = document.getElementById('media-stage');
     var counter = document.getElementById('media-counter');
     var prevBtn = document.getElementById('media-prev');
     var nextBtn = document.getElementById('media-next');
@@ -543,6 +607,7 @@ const contributors = project.contributors
     var lbNext = document.getElementById('project-lb-next');
     var lbBackdrop = document.querySelector('[data-project-lb-close]');
 
+    var stageSlides = Array.prototype.slice.call(viewer.querySelectorAll('.media-slide'));
     var currentSlide = 0;
     var imageSlides = [];
     for (var t = 0; t < thumbBtns.length; t++) {
@@ -556,46 +621,70 @@ const contributors = project.contributors
     }
     var lbIndex = 0;
 
-    function mountVideoPlayer(ytId, title) {
-      if (!stage) return;
-      var iframe = document.createElement('iframe');
-      iframe.setAttribute(
-        'src',
-        'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0',
-      );
-      iframe.setAttribute('title', title || 'Відео локалізації');
-      iframe.setAttribute('frameborder', '0');
-      iframe.setAttribute(
-        'allow',
-        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
-      );
-      iframe.setAttribute('allowfullscreen', '');
-      stage.innerHTML = '';
-      stage.appendChild(iframe);
-    }
-
-    function bindVideoTrigger() {
-      if (!stage) return;
-      var playBtn = stage.querySelector('.video-play-btn');
-      var wrap = stage.querySelector('.media-video-wrap');
-      if (playBtn && wrap) {
-        playBtn.addEventListener('click', function () {
-          mountVideoPlayer(
-            wrap.getAttribute('data-youtube-id') || '',
-            wrap.getAttribute('data-video-title') || '',
-          );
-        });
+    function resetAllVideos() {
+      for (var v = 0; v < stageSlides.length; v++) {
+        if (stageSlides[v].getAttribute('data-stage-kind') === 'video') {
+          var facade = stageSlides[v].querySelector('.media-video-facade');
+          var slot = stageSlides[v].querySelector('.media-video-iframe-slot');
+          if (slot) {
+            slot.innerHTML = '';
+            slot.setAttribute('hidden', '');
+          }
+          if (facade) {
+            facade.removeAttribute('hidden');
+          }
+        }
       }
     }
 
+    // Bind click-to-play on pre-rendered video slides and click-to-expand on image slides
+    for (var s = 0; s < stageSlides.length; s++) {
+      (function (slideEl, idx) {
+        var kind = slideEl.getAttribute('data-stage-kind');
+        if (kind === 'video') {
+          var playBtn = slideEl.querySelector('.video-play-btn');
+          var facade = slideEl.querySelector('.media-video-facade');
+          var slot = slideEl.querySelector('.media-video-iframe-slot');
+          var ytId = slideEl.getAttribute('data-youtube-id') || '';
+          var title = slideEl.getAttribute('data-video-title') || 'Відео локалізації';
+          if (playBtn && facade && slot && ytId) {
+            playBtn.addEventListener('click', function () {
+              var iframe = document.createElement('iframe');
+              iframe.setAttribute(
+                'src',
+                'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0',
+              );
+              iframe.setAttribute('title', title);
+              iframe.setAttribute('frameborder', '0');
+              iframe.setAttribute(
+                'allow',
+                'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
+              );
+              iframe.setAttribute('allowfullscreen', '');
+              slot.innerHTML = '';
+              slot.appendChild(iframe);
+              facade.setAttribute('hidden', '');
+              slot.removeAttribute('hidden');
+            });
+          }
+        } else {
+          var imgEl = slideEl.querySelector('.media-stage-img');
+          if (imgEl) {
+            imgEl.addEventListener('click', function () {
+              openLightboxForSlide(idx);
+            });
+          }
+        }
+      })(stageSlides[s], s);
+    }
+
     function renderSlide(index) {
-      if (!thumbBtns.length || !stage) return;
-      currentSlide = (index + thumbBtns.length) % thumbBtns.length;
-      var btn = thumbBtns[currentSlide];
-      var kind = btn.getAttribute('data-slide-kind');
-      var src = btn.getAttribute('data-slide-src') || '';
-      var alt = btn.getAttribute('data-slide-alt') || '';
-      var ytId = btn.getAttribute('data-slide-yt') || '';
+      if (!thumbBtns.length || !stageSlides.length) return;
+      var nextIndex = (index + thumbBtns.length) % thumbBtns.length;
+      if (nextIndex !== currentSlide) {
+        resetAllVideos();
+      }
+      currentSlide = nextIndex;
 
       for (var n = 0; n < thumbBtns.length; n++) {
         var isAct = n === currentSlide;
@@ -607,42 +696,16 @@ const contributors = project.contributors
         thumbBtns[n].setAttribute('aria-selected', isAct ? 'true' : 'false');
       }
 
-      if (counter) {
-        counter.textContent = currentSlide + 1 + ' / ' + thumbBtns.length;
+      for (var p = 0; p < stageSlides.length; p++) {
+        if (p === currentSlide) {
+          stageSlides[p].classList.add('is-active');
+        } else {
+          stageSlides[p].classList.remove('is-active');
+        }
       }
 
-      stage.innerHTML = '';
-      if (kind === 'video') {
-        var wrap = document.createElement('div');
-        wrap.className = 'ratio-inner media-video-wrap';
-        wrap.setAttribute('data-youtube-id', ytId);
-        wrap.setAttribute('data-video-title', alt);
-
-        var poster = document.createElement('img');
-        poster.className = 'media-stage-img';
-        poster.setAttribute('src', src);
-        poster.setAttribute('alt', alt);
-
-        var pBtn = document.createElement('button');
-        pBtn.type = 'button';
-        pBtn.className = 'video-play-btn';
-        pBtn.setAttribute('aria-label', 'Відтворити відео: ' + alt);
-        pBtn.innerHTML =
-          '<span class="video-play-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span><span>Дивитися відео</span>';
-
-        wrap.appendChild(poster);
-        wrap.appendChild(pBtn);
-        stage.appendChild(wrap);
-        bindVideoTrigger();
-      } else {
-        var img = document.createElement('img');
-        img.className = 'media-stage-img media-stage-clickable';
-        img.setAttribute('src', src);
-        img.setAttribute('alt', alt);
-        img.addEventListener('click', function () {
-          openLightboxForSlide(currentSlide);
-        });
-        stage.appendChild(img);
+      if (counter) {
+        counter.textContent = currentSlide + 1 + ' / ' + thumbBtns.length;
       }
     }
 
@@ -724,17 +787,6 @@ const contributors = project.contributors
         showLightboxImage(lbIndex + 1);
       }
     });
-
-    bindVideoTrigger();
-    if (thumbBtns.length && thumbBtns[0].getAttribute('data-slide-kind') === 'image') {
-      var initImg = stage ? stage.querySelector('.media-stage-img') : null;
-      if (initImg) {
-        initImg.classList.add('media-stage-clickable');
-        initImg.addEventListener('click', function () {
-          openLightboxForSlide(0);
-        });
-      }
-    }
   })();
 </script>
 
@@ -842,6 +894,36 @@ const contributors = project.contributors
 
   .media-stage {
     background-color: #121114;
+  }
+
+  .media-slide {
+    display: none;
+  }
+
+  .media-slide.is-active {
+    display: block;
+  }
+
+  .media-video-facade,
+  .media-video-iframe-slot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-video-iframe-slot :global(iframe) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
   .media-stage-img {
@@ -1054,7 +1136,15 @@ const contributors = project.contributors
     font-variant-numeric: tabular-nums;
   }
 
+  .lightbox-stage-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .lightbox-frame {
+    flex: 1 1 auto;
+    min-width: 0;
     background-color: #0e0c10;
     border-radius: var(--radius-md);
     overflow: hidden;
@@ -1064,16 +1154,39 @@ const contributors = project.contributors
   }
 
   .lightbox-img {
-    max-height: 75vh;
+    max-height: 78vh;
     width: auto;
     max-width: 100%;
     object-fit: contain;
   }
 
-  .lightbox-controls {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 12px;
+  .lightbox-arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: #171419;
+    color: #faf8f5;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .lightbox-arrow-prev {
+    margin-right: 16px;
+  }
+
+  .lightbox-arrow-next {
+    margin-left: 16px;
+  }
+
+  .lightbox-arrow:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #171419;
   }
 
   .lightbox-btn {
@@ -1301,6 +1414,26 @@ const contributors = project.contributors
 
     .media-thumbs {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lightbox-stage-row {
+      flex-wrap: wrap;
+    }
+
+    .lightbox-frame {
+      order: 1;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .lightbox-arrow-prev {
+      order: 2;
+      margin-right: 12px;
+    }
+
+    .lightbox-arrow-next {
+      order: 3;
+      margin-left: 12px;
     }
 
     .progress-panel,
