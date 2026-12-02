@@ -89,8 +89,9 @@ export interface TeamRoleGroup {
 }
 
 interface CrowdinEntry {
-  translation: number;
+  translation?: number;
   approval?: number;
+  textures?: number;
   updatedAt: string;
 }
 
@@ -102,15 +103,21 @@ export function getSteamHeaderUrl(appId: number): string {
 
 export function getProjectProgress(project: Project): ProjectProgress {
   const fetched = crowdinData[project.slug];
-  if (fetched && typeof fetched.translation === 'number') {
-    return {
-      translation: fetched.translation,
-      approval: fetched.approval,
-      fonts: project.manualProgress.fonts,
-      textures: project.manualProgress.textures,
-      updatedAt: fetched.updatedAt,
-      source: 'crowdin',
-    };
+  if (fetched) {
+    const hasTranslation = typeof fetched.translation === 'number';
+    const hasApproval = typeof fetched.approval === 'number';
+    const hasTextures = typeof fetched.textures === 'number';
+
+    if (hasTranslation || hasApproval || hasTextures) {
+      return {
+        translation: hasTranslation ? fetched.translation! : project.manualProgress.translation,
+        approval: hasApproval ? fetched.approval : project.manualProgress.approval,
+        fonts: project.manualProgress.fonts,
+        textures: hasTextures ? fetched.textures : project.manualProgress.textures,
+        updatedAt: fetched.updatedAt || project.manualProgress.updatedAt,
+        source: 'crowdin',
+      };
+    }
   }
   return {
     ...project.manualProgress,

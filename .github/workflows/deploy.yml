@@ -5,7 +5,8 @@ on:
     branches:
       - main
   schedule:
-    - cron: '0 6 * * *'
+    # 01:00 UTC = 03:00 (winter) / 04:00 (summer) Kyiv time
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
       - name: Build static site
         env:
           CROWDIN_API_TOKEN: ${{ secrets.CROWDIN_API_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: npm run build
 
       - name: Upload Pages artifact
