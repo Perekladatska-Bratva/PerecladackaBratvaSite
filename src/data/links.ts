@@ -21,31 +21,13 @@ export const FOOTER_LINKS: FooterLink[] = [
     url: 'https://donatello.to/PerecladatskaBratva',
   },
   {
-    id: 'steam-workshop',
-    label: 'Steam Workshop',
-    url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3750947342',
+    id: 'monobank',
+    label: 'Monobank',
+    url: 'https://send.monobank.ua/jar/2rCLkBr5gM',
   },
   {
     id: 'lbk-launcher',
     label: 'LBK Launcher',
-    url: 'https://lbklauncher.com/open/cassette_beasts/perekladatska-bratva',
+    url: 'https://lbklauncher.com/games?authors=%D0%9F%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0%D1%86%D1%8C%D0%BA%D0%B0+%D0%91%D1%80%D0%B0%D1%82%D0%B2%D0%B0',
   },
-  {
-    id: 'crowdin',
-    label: 'Crowdin',
-    url: 'https://uk.crowdin.com/project/cassete-beasts-ua',
-  },
-  /*
-  === ДОДАТКОВІ ПОСИЛАННЯ (розкоментуйте, коли будуть готові) ===
-  {
-    id: 'youtube',
-    label: 'YouTube',
-    url: 'https://youtube.com/@...',
-  },
-  {
-    id: 'discord',
-    label: 'Discord',
-    url: 'https://discord.gg/...',
-  },
-  */
 ];

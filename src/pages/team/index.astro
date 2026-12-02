@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { PUBLIC_TEAM } from '../../data/team';
+import { getProjectsForMember } from '../../data/projects';
+import { RECRUITMENT_FORM_URL } from '../../data/support';
 
-const RECRUITMENT_FORM_URL =
-  'https://docs.google.com/forms/d/1dRrCOLymqxliwr-zyjFdiChxqBTBs1NFSwCbKR0-grU/edit?pli=1';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout
@@ -13,10 +14,10 @@ const RECRUITMENT_FORM_URL =
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <div>
+        <div class="section-header-copy">
           <h1 class="section-title">Склад команди</h1>
           <p class="section-subtitle">
-            Учасники спілки «Перекладацька Братва», їхні основні напрями та посилання на профілі й портфоліо.
+            Ентузіасти, які у вільний час перекладають ігри українською. Натисніть на учасника, щоб переглянути детальний профіль, проєкти та посилання.
           </p>
         </div>
       </div>
@@ -24,13 +25,24 @@ const RECRUITMENT_FORM_URL =
       <div class="team-grid">
         {
           PUBLIC_TEAM.map((member) => {
-            const links = member.links ?? [];
+            const memberProjects = getProjectsForMember(member.id);
             return (
-              <article class="card member-card">
+              <a href={`${base}/team/${member.id}/`} class="card card-link member-card">
                 <div class="member-head">
-                  <div class="member-avatar" aria-hidden="true">
-                    {member.name.slice(0, 2).toUpperCase()}
-                  </div>
+                  {member.avatar ? (
+                    <img
+                      src={`${base}${member.avatar}`}
+                      alt={`Аватар ${member.name}`}
+                      width="48"
+                      height="48"
+                      class="member-avatar-img"
+                    />
+                  ) : (
+                    <div class="member-avatar" aria-hidden="true">
+                      {member.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+
                   <div class="member-info">
                     <h2 class="member-name">{member.name}</h2>
                     <p class="member-role">{member.primaryRole}</p>
@@ -39,21 +51,13 @@ const RECRUITMENT_FORM_URL =
 
                 {member.bio && <p class="member-bio">{member.bio}</p>}
 
-                {links.length > 0 && (
-                  <div class="member-links">
-                    {links.map((item) => (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="member-link-chip"
-                      >
-                        {item.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
+                <div class="member-footer">
+                  <span class="member-projects-count">
+                    Проєктів: {memberProjects.length}
+                  </span>
+                  <span class="member-open-label">Профіль →</span>
+                </div>
+              </a>
             );
           })
         }
@@ -82,7 +86,7 @@ const RECRUITMENT_FORM_URL =
 
 <style>
   .member-card {
-    padding: 20px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
   }
@@ -90,24 +94,33 @@ const RECRUITMENT_FORM_URL =
   .member-head {
     display: flex;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .member-avatar,
+  .member-avatar-img {
+    width: 48px;
+    height: 48px;
+    margin-right: 14px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
   }
 
   .member-avatar {
-    width: 44px;
-    height: 44px;
-    margin-right: 14px;
-    border-radius: var(--radius-sm);
-    background-color: var(--bg-brand);
-    border: 1px solid var(--border-strong);
-    color: var(--accent);
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-ink);
     font-family: var(--font-heading);
     font-size: 0.875rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+  }
+
+  .member-avatar-img {
+    object-fit: cover;
+    border: 1px solid var(--border-subtle);
   }
 
   .member-info {
@@ -116,56 +129,49 @@ const RECRUITMENT_FORM_URL =
   }
 
   .member-name {
-    font-size: 1rem;
+    font-size: 1.0625rem;
     font-weight: 600;
     margin-bottom: 2px;
   }
 
   .member-role {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent-ink);
   }
 
   .member-bio {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     color: var(--text-secondary);
-    line-height: 1.5;
-    margin-bottom: 16px;
+    line-height: 1.55;
+    margin-bottom: 18px;
   }
 
-  .member-links {
+  .member-footer {
     margin-top: auto;
     padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
-    flex-wrap: wrap;
-    margin-bottom: -6px;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .member-link-chip {
-    font-size: 0.75rem;
+  .member-projects-count {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .member-open-label {
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-primary);
-    background-color: var(--bg-brand);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: 5px 10px;
-    margin-right: 6px;
-    margin-bottom: 6px;
-    transition: border-color var(--transition), color var(--transition);
-  }
-
-  .member-link-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .join-banner {
-    margin-top: 32px;
-    padding: 28px 32px;
-    background-color: var(--bg-brand);
-    border-color: var(--border-strong);
+    margin-top: 40px;
+    padding: 32px 36px;
+    background-color: var(--bg-alt);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -173,14 +179,14 @@ const RECRUITMENT_FORM_URL =
   }
 
   .join-banner-text {
-    max-width: 620px;
+    max-width: 640px;
     margin-right: 24px;
     margin-bottom: 12px;
   }
 
   .join-title {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.375rem;
+    font-weight: 500;
     margin-bottom: 8px;
   }
 
@@ -191,11 +197,15 @@ const RECRUITMENT_FORM_URL =
 
   @media (max-width: 640px) {
     .join-banner {
-      padding: 20px;
+      padding: 22px;
     }
 
     .join-banner-text {
       margin-right: 0;
+    }
+
+    .join-btn {
+      width: 100%;
     }
   }
 </style>

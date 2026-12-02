@@ -32,6 +32,17 @@ export interface InstallGuide {
   note?: string;
 }
 
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+}
+
+export interface ProjectVideo {
+  youtubeId: string;
+  url: string;
+  title: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -49,6 +60,8 @@ export interface Project {
     approval?: number;
     updatedAt: string;
   };
+  screenshots?: ProjectScreenshot[];
+  video?: ProjectVideo;
   contributors: ProjectContributor[];
   links: ProjectLink[];
   installGuides: InstallGuide[];
@@ -123,6 +136,33 @@ export const PROJECTS: Project[] = [
       approval: 100,
       updatedAt: '2026-11-30',
     },
+    video: {
+      youtubeId: '8gSQacCSmas',
+      url: 'https://youtu.be/8gSQacCSmas',
+      title: 'Демонстрація української локалізації Cassette Beasts',
+    },
+    screenshots: [
+      {
+        src: '/images/screenshots/cassette-beasts/1.jpeg',
+        alt: 'Українська локалізація Cassette Beasts: мапа світу та меню гри',
+      },
+      {
+        src: '/images/screenshots/cassette-beasts/2.jpeg',
+        alt: 'Українська локалізація Cassette Beasts: ігровий процес і діалоги (кадр 2)',
+      },
+      {
+        src: '/images/screenshots/cassette-beasts/3.jpeg',
+        alt: 'Українська локалізація Cassette Beasts: інтерфейс і тексти (кадр 3)',
+      },
+      {
+        src: '/images/screenshots/cassette-beasts/4.jpeg',
+        alt: 'Українська локалізація Cassette Beasts: ігровий екран (кадр 4)',
+      },
+      {
+        src: '/images/screenshots/cassette-beasts/5.jpeg',
+        alt: 'Українська локалізація Cassette Beasts: локалізовані елементи гри (кадр 5)',
+      },
+    ],
     contributors: [
       { memberId: 'temonchik', roles: ['lead', 'dev', 'translator', 'editor', 'art'] },
       { memberId: 'marta', roles: ['translator', 'editor'] },
@@ -252,6 +292,32 @@ export const PROJECTS: Project[] = [
       approval: 16,
       updatedAt: '2026-11-08',
     },
+    screenshots: [
+      {
+        src: '/images/screenshots/persona-3-reload/1.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: екран підвищення рівня та бойові характеристики',
+      },
+      {
+        src: '/images/screenshots/persona-3-reload/2.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: ігровий кадр (2)',
+      },
+      {
+        src: '/images/screenshots/persona-3-reload/3.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: ігровий кадр (3)',
+      },
+      {
+        src: '/images/screenshots/persona-3-reload/4.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: ігровий кадр (4)',
+      },
+      {
+        src: '/images/screenshots/persona-3-reload/5.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: ігровий кадр (5)',
+      },
+      {
+        src: '/images/screenshots/persona-3-reload/6.jpg',
+        alt: 'Українська локалізація Persona 3 Reload: ігровий кадр (6)',
+      },
+    ],
     contributors: [
       { memberId: 'temonchik', roles: ['lead', 'dev', 'translator', 'art', 'tester'] },
       { memberId: 'inter360', roles: ['dev', 'translator', 'tester'] },

@@ -20,11 +20,43 @@ interface Props {
   project: Project;
 }
 
+interface MediaSlide {
+  kind: 'video' | 'image';
+  thumbSrc: string;
+  src: string;
+  alt: string;
+  youtubeId?: string;
+}
+
 const { project } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const coverUrl = getSteamHeaderUrl(project.steamAppId);
 const progress = getProjectProgress(project);
 const isCompleted = project.status === 'completed';
+const screenshots = project.screenshots ?? [];
+
+const mediaSlides: MediaSlide[] = [];
+if (project.video) {
+  mediaSlides.push({
+    kind: 'video',
+    thumbSrc: `https://i.ytimg.com/vi/${project.video.youtubeId}/hqdefault.jpg`,
+    src: `https://i.ytimg.com/vi/${project.video.youtubeId}/hqdefault.jpg`,
+    alt: project.video.title,
+    youtubeId: project.video.youtubeId,
+  });
+}
+for (const shot of screenshots) {
+  mediaSlides.push({
+    kind: 'image',
+    thumbSrc: `${base}${shot.src}`,
+    src: `${base}${shot.src}`,
+    alt: shot.alt,
+  });
+}
+
+const hasMediaViewer = mediaSlides.length > 0;
+const imageOnlySlides = mediaSlides.filter((s) => s.kind === 'image');
+
 const contributors = project.contributors
   .map((entry) => {
     const member = TEAM_BY_ID[entry.memberId];
@@ -40,6 +72,7 @@ const contributors = project.contributors
   description={project.shortDescription}
   ogImage={coverUrl}
 >
+  <!-- Project Hero with Steam-style Media Viewer -->
   <section class="section project-hero-section">
     <div class="container">
       <a href={`${base}/projects/`} class="back-link">
@@ -51,11 +84,15 @@ const contributors = project.contributors
       </a>
 
       <div class="project-hero-grid">
-        <div class="project-hero-info">
-          <h1 class="detail-title">
-            <span class="detail-title-main">{project.title}</span>
-            <span class="detail-title-accent">Українською</span>
-          </h1>
+        <div class="project-hero-info hero-enter">
+          <div class="detail-badge-row">
+            <span class={`badge ${isCompleted ? 'badge-completed' : 'badge-in-progress'}`}>
+              <span class="status-dot" aria-hidden="true"></span>
+              {STATUS_LABELS[project.status]}
+            </span>
+          </div>
+
+          <h1 class="detail-title">{project.title} українською</h1>
           <p class="detail-description">{project.description}</p>
 
           <dl class="hero-meta-grid">
@@ -72,38 +109,236 @@ const contributors = project.contributors
               <dd>{project.platforms.join(', ')}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>Статус</dt>
-              <dd>{STATUS_LABELS[project.status]}</dd>
+              <dt>Прогрес перекладу</dt>
+              <dd>{progress.translation}%</dd>
             </div>
           </dl>
 
+          <div class="detail-actions">
+            {
+              isCompleted ? (
+                <>
+                  {project.installGuides.length > 0 && (
+                    <a href="#install" class="btn btn-primary">
+                      Завантажити українізатор
+                    </a>
+                  )}
+                  <a href={`${base}/report/?game=${project.slug}`} class="btn btn-secondary">
+                    Повідомити про помилку
+                  </a>
+                  {project.links.map((item) => (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-secondary"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <a
+                    href="https://t.me/PerekladatskaBratva"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary"
+                  >
+                    Новини в Telegram
+                  </a>
+                  <a href={`${base}/report/?game=${project.slug}`} class="btn btn-secondary">
+                    Повідомити про помилку
+                  </a>
+                </>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="hero-media-col hero-enter-delay">
           {
-            isCompleted && project.installGuides.length > 0 && (
-              <div class="detail-actions">
-                <a href="#install" class="btn btn-primary">
-                  Як встановити
-                </a>
+            hasMediaViewer ? (
+              <div class="media-viewer" id="project-media-viewer">
+                <div class="card media-stage-card">
+                  <div class="ratio-16x9 media-stage" id="media-stage">
+                    {mediaSlides[0].kind === 'video' ? (
+                      <div
+                        class="ratio-inner media-video-wrap"
+                        data-youtube-id={mediaSlides[0].youtubeId}
+                        data-video-title={mediaSlides[0].alt}
+                      >
+                        <img
+                          src={mediaSlides[0].src}
+                          alt={mediaSlides[0].alt}
+                          width="1280"
+                          height="720"
+                          class="media-stage-img"
+                        />
+                        <button
+                          type="button"
+                          class="video-play-btn"
+                          aria-label={`Відтворити відео: ${mediaSlides[0].alt}`}
+                        >
+                          <span class="video-play-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </span>
+                          <span>Дивитися відео</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <img
+                        src={mediaSlides[0].src}
+                        alt={mediaSlides[0].alt}
+                        width="1280"
+                        height="720"
+                        class="media-stage-img"
+                      />
+                    )}
+                  </div>
+
+                  <div class="media-toolbar">
+                    <div class="media-nav-btns">
+                      <button
+                        type="button"
+                        class="media-ctrl-btn"
+                        id="media-prev"
+                        aria-label="Попередній слайд"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        class="media-ctrl-btn"
+                        id="media-next"
+                        aria-label="Наступний слайд"
+                      >
+                        →
+                      </button>
+                      <span class="media-counter" id="media-counter">
+                        1 / {mediaSlides.length}
+                      </span>
+                    </div>
+
+                    {imageOnlySlides.length > 0 && (
+                      <button
+                        type="button"
+                        class="media-expand-btn"
+                        id="media-expand"
+                        aria-label="Розгорнути скріншот на весь екран"
+                      >
+                        Розгорнути ↗
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div class="media-thumbs" role="tablist" aria-label="Скриншоти та відео гри">
+                  {
+                    mediaSlides.map((slide, index) => (
+                      <button
+                        type="button"
+                        class={`media-thumb ${index === 0 ? 'is-active' : ''}`}
+                        data-slide-index={index}
+                        data-slide-kind={slide.kind}
+                        data-slide-src={slide.src}
+                        data-slide-alt={slide.alt}
+                        data-slide-yt={slide.youtubeId ?? ''}
+                        role="tab"
+                        aria-selected={index === 0 ? 'true' : 'false'}
+                        aria-label={
+                          slide.kind === 'video'
+                            ? `Відео: ${slide.alt}`
+                            : `Скриншот ${index + 1}`
+                        }
+                      >
+                        <div class="ratio-16x9">
+                          <img
+                            src={slide.thumbSrc}
+                            alt=""
+                            width="160"
+                            height="90"
+                            loading="lazy"
+                            class="media-thumb-img"
+                          />
+                          {slide.kind === 'video' && (
+                            <span class="thumb-video-badge" aria-hidden="true">
+                              ▶
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    ))
+                  }
+                </div>
+              </div>
+            ) : (
+              <div class="detail-cover-card">
+                <div class="ratio-header">
+                  <img
+                    src={coverUrl}
+                    alt={`Обкладинка гри ${project.title}`}
+                    width="460"
+                    height="215"
+                    class="detail-cover-img"
+                  />
+                </div>
               </div>
             )
           }
         </div>
-
-        <div class="detail-cover-card">
-          <div class="ratio-header">
-            <img
-              src={coverUrl}
-              alt={`Обкладинка гри ${project.title}`}
-              width="460"
-              height="215"
-              class="detail-cover-img"
-            />
-          </div>
-        </div>
       </div>
     </div>
+
+    {/* Lightbox for fullscreen screenshot inspection */}
+    {
+      imageOnlySlides.length > 0 && (
+        <div
+          class="lightbox"
+          id="project-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Повноекранний перегляд скриншоту"
+          hidden
+        >
+          <div class="lightbox-backdrop" data-project-lb-close></div>
+          <div class="lightbox-inner">
+            <div class="lightbox-bar">
+              <span class="lightbox-counter" id="project-lb-counter">
+                1 / {imageOnlySlides.length}
+              </span>
+              <button
+                type="button"
+                class="lightbox-btn"
+                id="project-lb-close"
+                aria-label="Закрити перегляд"
+              >
+                Закрити
+              </button>
+            </div>
+
+            <div class="lightbox-frame">
+              <img src="" alt="" id="project-lb-img" class="lightbox-img" />
+            </div>
+
+            <div class="lightbox-controls">
+              <button type="button" class="lightbox-btn" id="project-lb-prev">
+                Попередній
+              </button>
+              <button type="button" class="lightbox-btn" id="project-lb-next">
+                Наступний
+              </button>
+            </div>
+          </div>
+        </div>
+      )
+    }
   </section>
 
-  <section class="section">
+  <!-- Translation Progress -->
+  <section class="section section-alt">
     <div class="container">
       <div class="card progress-panel">
         <div class="progress-panel-head">
@@ -150,13 +385,14 @@ const contributors = project.contributors
     </div>
   </section>
 
+  <!-- Installation Guides -->
   {
     isCompleted && project.installGuides.length > 0 && (
       <section id="install" class="section">
         <div class="container">
           <div class="section-header">
-            <div>
-              <h2 class="section-title">Завантажити українізатор</h2>
+            <div class="section-header-copy">
+              <h2 class="section-title">Встановлення українізатора</h2>
               <p class="section-subtitle">
                 Оберіть вашу платформу та ігровий майданчик, щоб переглянути покрокову інструкцію.
               </p>
@@ -217,13 +453,14 @@ const contributors = project.contributors
     )
   }
 
-  <section class="section">
+  <!-- Project Team -->
+  <section class={`section ${isCompleted ? 'section-alt' : ''}`}>
     <div class="container">
       <div class="section-header">
-        <div>
+        <div class="section-header-copy">
           <h2 class="section-title">Команда проєкту</h2>
           <p class="section-subtitle">
-            Ролі кожного учасника саме в межах локалізації {project.title}.
+            Ролі учасників у межах локалізації {project.title}.
           </p>
         </div>
       </div>
@@ -237,8 +474,8 @@ const contributors = project.contributors
               </div>
               <div class="contributor-info">
                 <h3 class="contributor-name">
-                  {member.links && member.links.length > 0 ? (
-                    <a href={member.links[0].url} target="_blank" rel="noopener noreferrer" class="contributor-link">
+                  {member.showInTeam ? (
+                    <a href={`${base}/team/${member.id}/`} class="contributor-link">
                       {member.name}
                     </a>
                   ) : (
@@ -257,6 +494,7 @@ const contributors = project.contributors
 
 <script is:inline>
   (function () {
+    // 1. Install guide tabs (Android 7 safe ES5)
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.guide-tab'));
     var panels = Array.prototype.slice.call(document.querySelectorAll('.guide-panel'));
 
@@ -285,23 +523,234 @@ const contributors = project.contributors
         }
       });
     }
+
+    // 2. Steam-style Media Viewer + Fullscreen Lightbox
+    var viewer = document.getElementById('project-media-viewer');
+    if (!viewer) return;
+
+    var stage = document.getElementById('media-stage');
+    var counter = document.getElementById('media-counter');
+    var prevBtn = document.getElementById('media-prev');
+    var nextBtn = document.getElementById('media-next');
+    var expandBtn = document.getElementById('media-expand');
+    var thumbBtns = Array.prototype.slice.call(viewer.querySelectorAll('.media-thumb'));
+
+    var lb = document.getElementById('project-lightbox');
+    var lbImg = document.getElementById('project-lb-img');
+    var lbCounter = document.getElementById('project-lb-counter');
+    var lbClose = document.getElementById('project-lb-close');
+    var lbPrev = document.getElementById('project-lb-prev');
+    var lbNext = document.getElementById('project-lb-next');
+    var lbBackdrop = document.querySelector('[data-project-lb-close]');
+
+    var currentSlide = 0;
+    var imageSlides = [];
+    for (var t = 0; t < thumbBtns.length; t++) {
+      if (thumbBtns[t].getAttribute('data-slide-kind') === 'image') {
+        imageSlides.push({
+          slideIndex: t,
+          src: thumbBtns[t].getAttribute('data-slide-src') || '',
+          alt: thumbBtns[t].getAttribute('data-slide-alt') || '',
+        });
+      }
+    }
+    var lbIndex = 0;
+
+    function mountVideoPlayer(ytId, title) {
+      if (!stage) return;
+      var iframe = document.createElement('iframe');
+      iframe.setAttribute(
+        'src',
+        'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0',
+      );
+      iframe.setAttribute('title', title || 'Відео локалізації');
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute(
+        'allow',
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
+      );
+      iframe.setAttribute('allowfullscreen', '');
+      stage.innerHTML = '';
+      stage.appendChild(iframe);
+    }
+
+    function bindVideoTrigger() {
+      if (!stage) return;
+      var playBtn = stage.querySelector('.video-play-btn');
+      var wrap = stage.querySelector('.media-video-wrap');
+      if (playBtn && wrap) {
+        playBtn.addEventListener('click', function () {
+          mountVideoPlayer(
+            wrap.getAttribute('data-youtube-id') || '',
+            wrap.getAttribute('data-video-title') || '',
+          );
+        });
+      }
+    }
+
+    function renderSlide(index) {
+      if (!thumbBtns.length || !stage) return;
+      currentSlide = (index + thumbBtns.length) % thumbBtns.length;
+      var btn = thumbBtns[currentSlide];
+      var kind = btn.getAttribute('data-slide-kind');
+      var src = btn.getAttribute('data-slide-src') || '';
+      var alt = btn.getAttribute('data-slide-alt') || '';
+      var ytId = btn.getAttribute('data-slide-yt') || '';
+
+      for (var n = 0; n < thumbBtns.length; n++) {
+        var isAct = n === currentSlide;
+        if (isAct) {
+          thumbBtns[n].classList.add('is-active');
+        } else {
+          thumbBtns[n].classList.remove('is-active');
+        }
+        thumbBtns[n].setAttribute('aria-selected', isAct ? 'true' : 'false');
+      }
+
+      if (counter) {
+        counter.textContent = currentSlide + 1 + ' / ' + thumbBtns.length;
+      }
+
+      stage.innerHTML = '';
+      if (kind === 'video') {
+        var wrap = document.createElement('div');
+        wrap.className = 'ratio-inner media-video-wrap';
+        wrap.setAttribute('data-youtube-id', ytId);
+        wrap.setAttribute('data-video-title', alt);
+
+        var poster = document.createElement('img');
+        poster.className = 'media-stage-img';
+        poster.setAttribute('src', src);
+        poster.setAttribute('alt', alt);
+
+        var pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'video-play-btn';
+        pBtn.setAttribute('aria-label', 'Відтворити відео: ' + alt);
+        pBtn.innerHTML =
+          '<span class="video-play-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span><span>Дивитися відео</span>';
+
+        wrap.appendChild(poster);
+        wrap.appendChild(pBtn);
+        stage.appendChild(wrap);
+        bindVideoTrigger();
+      } else {
+        var img = document.createElement('img');
+        img.className = 'media-stage-img media-stage-clickable';
+        img.setAttribute('src', src);
+        img.setAttribute('alt', alt);
+        img.addEventListener('click', function () {
+          openLightboxForSlide(currentSlide);
+        });
+        stage.appendChild(img);
+      }
+    }
+
+    function showLightboxImage(idx) {
+      if (!imageSlides.length || !lbImg || !lbCounter) return;
+      lbIndex = (idx + imageSlides.length) % imageSlides.length;
+      lbImg.setAttribute('src', imageSlides[lbIndex].src);
+      lbImg.setAttribute('alt', imageSlides[lbIndex].alt);
+      lbCounter.textContent = lbIndex + 1 + ' / ' + imageSlides.length;
+    }
+
+    function openLightboxForSlide(slideIdx) {
+      if (!lb || !imageSlides.length) return;
+      var found = 0;
+      for (var c = 0; c < imageSlides.length; c++) {
+        if (imageSlides[c].slideIndex === slideIdx) {
+          found = c;
+          break;
+        }
+      }
+      showLightboxImage(found);
+      lb.removeAttribute('hidden');
+      lb.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      if (lbClose) lbClose.focus();
+    }
+
+    function closeLightbox() {
+      if (!lb) return;
+      lb.setAttribute('hidden', '');
+      lb.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    for (var m = 0; m < thumbBtns.length; m++) {
+      (function (idx) {
+        thumbBtns[idx].addEventListener('click', function () {
+          renderSlide(idx);
+        });
+      })(m);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        renderSlide(currentSlide - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        renderSlide(currentSlide + 1);
+      });
+    }
+    if (expandBtn) {
+      expandBtn.addEventListener('click', function () {
+        openLightboxForSlide(currentSlide);
+      });
+    }
+
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbBackdrop) lbBackdrop.addEventListener('click', closeLightbox);
+    if (lbPrev) {
+      lbPrev.addEventListener('click', function () {
+        showLightboxImage(lbIndex - 1);
+      });
+    }
+    if (lbNext) {
+      lbNext.addEventListener('click', function () {
+        showLightboxImage(lbIndex + 1);
+      });
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (!lb || lb.hasAttribute('hidden')) return;
+      if (event.key === 'Escape') {
+        closeLightbox();
+      } else if (event.key === 'ArrowLeft') {
+        showLightboxImage(lbIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        showLightboxImage(lbIndex + 1);
+      }
+    });
+
+    bindVideoTrigger();
+    if (thumbBtns.length && thumbBtns[0].getAttribute('data-slide-kind') === 'image') {
+      var initImg = stage ? stage.querySelector('.media-stage-img') : null;
+      if (initImg) {
+        initImg.classList.add('media-stage-clickable');
+        initImg.addEventListener('click', function () {
+          openLightboxForSlide(0);
+        });
+      }
+    }
   })();
 </script>
 
 <style>
   .project-hero-section {
-    background-color: var(--bg-brand);
-    background-image: radial-gradient(circle at 80% 20%, rgba(253, 128, 46, 0.12), transparent 55%);
+    background-color: var(--bg-canvas);
   }
 
   .back-link {
     display: inline-flex;
     align-items: center;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-secondary);
     margin-bottom: 24px;
-    padding: 6px 0;
+    padding: 4px 0;
     transition: color var(--transition);
   }
 
@@ -310,38 +759,32 @@ const contributors = project.contributors
   }
 
   .back-link:hover {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .project-hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     grid-gap: 40px;
     gap: 40px;
-    align-items: center;
+    align-items: start;
+  }
+
+  .detail-badge-row {
+    margin-bottom: 14px;
   }
 
   .detail-title {
-    font-size: 2.375rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 1.1;
-    margin-bottom: 18px;
-  }
-
-  .detail-title-main {
-    display: block;
-    color: var(--text-primary);
-  }
-
-  .detail-title-accent {
-    display: block;
-    color: var(--accent);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.12;
+    margin-bottom: 16px;
   }
 
   .detail-description {
     color: var(--text-secondary);
     font-size: 1rem;
+    line-height: 1.65;
     margin-bottom: 24px;
   }
 
@@ -357,10 +800,8 @@ const contributors = project.contributors
   }
 
   .hero-meta-cell dt {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--text-muted);
     margin-bottom: 4px;
   }
@@ -368,7 +809,7 @@ const contributors = project.contributors
   .hero-meta-cell dd {
     margin: 0;
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
   }
 
@@ -386,12 +827,272 @@ const contributors = project.contributors
   .detail-cover-card {
     border-radius: var(--radius-md);
     overflow: hidden;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-subtle);
     background-color: var(--bg-surface);
   }
 
   .detail-cover-img {
     object-fit: cover;
+  }
+
+  /* Steam-style Media Viewer */
+  .media-stage-card {
+    overflow: hidden;
+  }
+
+  .media-stage {
+    background-color: #121114;
+  }
+
+  .media-stage-img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-stage-clickable {
+    cursor: zoom-in;
+  }
+
+  .media-video-wrap {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  .video-play-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    border: 2px solid #ffffff;
+    background-color: #171419;
+    color: #faf8f5;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  }
+
+  .video-play-btn:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #171419;
+  }
+
+  .video-play-icon {
+    display: inline-flex;
+    margin-right: 8px;
+  }
+
+  .media-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+  }
+
+  .media-nav-btns {
+    display: flex;
+    align-items: center;
+  }
+
+  .media-ctrl-btn {
+    width: 38px;
+    height: 38px;
+    margin-right: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .media-ctrl-btn:hover {
+    background-color: var(--bg-alt);
+    border-color: var(--text-primary);
+  }
+
+  .media-counter {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+  }
+
+  .media-expand-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .media-expand-btn:hover {
+    background-color: var(--bg-alt);
+    border-color: var(--text-primary);
+  }
+
+  .media-thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-gap: 8px;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .media-thumb {
+    position: relative;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-subtle);
+    background-color: var(--bg-alt);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity var(--transition), border-color var(--transition);
+  }
+
+  .media-thumb:hover,
+  .media-thumb.is-active {
+    opacity: 1;
+    border-color: var(--accent);
+  }
+
+  .media-thumb-img {
+    object-fit: cover;
+  }
+
+  .thumb-video-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: rgba(23, 20, 25, 0.85);
+    color: #faf8f5;
+    font-size: 0.6875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .lightbox.is-open {
+    display: flex;
+  }
+
+  .lightbox-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(14, 12, 16, 0.9);
+  }
+
+  .lightbox-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .lightbox-counter {
+    color: #faf8f5;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox-frame {
+    background-color: #0e0c10;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox-img {
+    max-height: 75vh;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .lightbox-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .lightbox-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: #171419;
+    color: #faf8f5;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lightbox-btn:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #171419;
   }
 
   /* Progress panel */
@@ -414,7 +1115,7 @@ const contributors = project.contributors
   }
 
   .progress-updated strong {
-    color: var(--text-secondary);
+    color: var(--text-primary);
   }
 
   .progress-grid {
@@ -437,7 +1138,7 @@ const contributors = project.contributors
     margin-right: 8px;
     margin-bottom: 8px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-strong);
     background-color: var(--bg-surface);
     color: var(--text-secondary);
     font-family: var(--font-body);
@@ -449,28 +1150,29 @@ const contributors = project.contributors
   }
 
   .guide-tab:hover {
-    border-color: var(--border-strong);
+    border-color: var(--text-primary);
     color: var(--text-primary);
   }
 
   .guide-tab.is-active {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #160c05;
+    background-color: var(--bg-ink);
+    border-color: var(--bg-ink);
+    color: var(--text-on-ink);
   }
 
   .guide-tab-platform {
     font-size: 0.75rem;
     font-weight: 700;
-    text-transform: uppercase;
     padding: 2px 6px;
     margin-right: 8px;
     border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--bg-alt);
+    color: var(--text-primary);
   }
 
   .guide-tab.is-active .guide-tab-platform {
-    background-color: rgba(22, 12, 5, 0.16);
+    background-color: rgba(255, 255, 255, 0.16);
+    color: var(--text-on-ink);
   }
 
   .guide-tab-store {
@@ -479,7 +1181,7 @@ const contributors = project.contributors
 
   .guide-panel {
     display: none;
-    padding: 24px;
+    padding: 28px;
   }
 
   .guide-panel.is-active {
@@ -524,8 +1226,8 @@ const contributors = project.contributors
     margin-top: 16px;
     padding: 12px 16px;
     border-radius: var(--radius-sm);
-    background-color: var(--bg-brand);
-    border: 1px solid var(--border-strong);
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
     font-size: 0.875rem;
     color: var(--text-secondary);
   }
@@ -542,9 +1244,9 @@ const contributors = project.contributors
     height: 44px;
     margin-right: 14px;
     border-radius: var(--radius-sm);
-    background-color: var(--bg-brand);
-    border: 1px solid var(--border-strong);
-    color: var(--accent);
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-ink);
     font-family: var(--font-heading);
     font-size: 0.875rem;
     font-weight: 600;
@@ -566,7 +1268,7 @@ const contributors = project.contributors
   }
 
   .contributor-link:hover {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .contributor-roles {
@@ -597,9 +1299,13 @@ const contributors = project.contributors
       grid-template-columns: 1fr;
     }
 
+    .media-thumbs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .progress-panel,
     .guide-panel {
-      padding: 18px;
+      padding: 20px;
     }
   }
 </style>

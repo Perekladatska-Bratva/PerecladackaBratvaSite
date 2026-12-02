@@ -1,0 +1,494 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+import { REPORT_CONFIG, ISSUE_TYPES } from '../../data/report';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
+---
+
+<BaseLayout
+  title="Повідомити про помилку | Перекладацька Братва"
+  description="Форма зворотного звʼязку для повідомлень про одруки, текстури, технічні баги та пропозиції щодо перекладів спілки «Перекладацька Братва»."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h1 class="section-title">Повідомити про помилку</h1>
+          <p class="section-subtitle">
+            Знайшли одрук, неперекладений рядок, помилку на текстурі чи маєте кращий варіант перекладу?
+            Надішліть звіт напряму команді без реєстрації на GitHub.
+          </p>
+        </div>
+      </div>
+
+      <div class="report-layout">
+        <div class="card report-card">
+          <div class="report-sent-banner" id="report-sent-banner" role="status" hidden>
+            Звіт успішно надіслано на пошту команди. Дякуємо за допомогу з покращенням перекладу!
+          </div>
+
+          <form
+            id="bug-report-form"
+            action={REPORT_CONFIG.endpoint}
+            method="POST"
+            enctype="multipart/form-data"
+            novalidate
+          >
+            <input type="hidden" name="_subject" value="Новий звіт про помилку | Перекладацька Братва" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_next" value={returnUrl} />
+            <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" />
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="report-game" class="form-label">Гра *</label>
+                <select id="report-game" name="Гра" class="form-control" required>
+                  <option value="">Оберіть гру...</option>
+                  {
+                    PROJECTS.map((project) => (
+                      <option value={project.title} data-slug={project.slug}>
+                        {project.title}
+                      </option>
+                    ))
+                  }
+                  <option value="Інша гра" data-slug="other">Інша гра / сайт</option>
+                </select>
+                <p class="field-error" id="err-game" role="alert"></p>
+              </div>
+
+              <div class="form-field">
+                <label for="report-version" class="form-label">Версія перекладу *</label>
+                <input
+                  type="text"
+                  id="report-version"
+                  name="Версія перекладу"
+                  class="form-control"
+                  placeholder="Напр.: Steam Workshop, LBK або v1.0.2"
+                  required
+                />
+                <p class="field-error" id="err-version" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="report-type" class="form-label">Тип помилки *</label>
+              <select id="report-type" name="Тип помилки" class="form-control" required>
+                <option value="">Оберіть категорію...</option>
+                {
+                  ISSUE_TYPES.map((item) => (
+                    <option value={item.value}>{item.label}</option>
+                  ))
+                }
+              </select>
+              <p class="field-error" id="err-type" role="alert"></p>
+            </div>
+
+            <div class="form-field" id="custom-type-wrap" hidden>
+              <label for="report-custom-type" class="form-label">Вкажіть ваш тип помилки *</label>
+              <input
+                type="text"
+                id="report-custom-type"
+                name="Свій тип помилки"
+                class="form-control"
+                placeholder="Наприклад: озвучка, досягнення Steam, форматування..."
+              />
+              <p class="field-error" id="err-custom-type" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="report-desc" class="form-label">Опис помилки або пропозиція *</label>
+              <textarea
+                id="report-desc"
+                name="Опис"
+                rows="5"
+                class="form-control form-textarea"
+                placeholder="Опишіть, де саме трапилася помилка (локація, діалог, кнопка меню) та як її краще виправити."
+                required
+              ></textarea>
+              <p class="field-error" id="err-desc" role="alert"></p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="report-file" class="form-label">
+                  Скриншот помилки (до {REPORT_CONFIG.maxFileSizeMb} МБ)
+                </label>
+                <input
+                  type="file"
+                  id="report-file"
+                  name="attachment"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  class="form-control form-file"
+                />
+                <p class="field-hint">Формати: PNG, JPG, WebP або GIF.</p>
+                <p class="field-error" id="err-file" role="alert"></p>
+              </div>
+
+              <div class="form-field">
+                <label for="report-contact" class="form-label">Ваш контакт (необовʼязково)</label>
+                <input
+                  type="text"
+                  id="report-contact"
+                  name="Контакт"
+                  class="form-control"
+                  placeholder="Email або @telegram, якщо потрібна відповідь"
+                />
+                <p class="field-hint">Використовуємо лише для уточнення деталей.</p>
+              </div>
+            </div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary" id="report-submit-btn">
+                Надіслати звіт
+              </button>
+              <p class="form-status" id="report-form-status" role="status"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="report-aside">
+          <div class="card aside-card">
+            <h2 class="aside-title">Як швидше допомогти команді</h2>
+            <ul class="aside-list">
+              <li>Додайте скриншот місця з помилкою, щоб редактор одразу знайшов точний рядок у файлах гри.</li>
+              <li>Вкажіть майданчик встановлення (Steam Workshop, LBK Launcher, GitHub або Epic Games).</li>
+              <li>Якщо це пропозиція на заміну, напишіть поточний варіант і ваш запропонований.</li>
+            </ul>
+
+            <div class="aside-direct">
+              <p class="aside-direct-label">Пошта для звітів</p>
+              <a href={`mailto:${REPORT_CONFIG.email}`} class="text-link">
+                {REPORT_CONFIG.email}
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('bug-report-form');
+    if (!form) return;
+
+    var gameSelect = document.getElementById('report-game');
+    var versionInput = document.getElementById('report-version');
+    var typeSelect = document.getElementById('report-type');
+    var customTypeWrap = document.getElementById('custom-type-wrap');
+    var customTypeInput = document.getElementById('report-custom-type');
+    var descInput = document.getElementById('report-desc');
+    var fileInput = document.getElementById('report-file');
+    var statusEl = document.getElementById('report-form-status');
+    var sentBanner = document.getElementById('report-sent-banner');
+
+    function getQueryParam(name) {
+      var search = window.location.search;
+      if (!search || search.length < 2) return '';
+      var pairs = search.substring(1).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+        var kv = pairs[i].split('=');
+        if (decodeURIComponent(kv[0] || '') === name) {
+          return decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+        }
+      }
+      return '';
+    }
+
+    // Show confirmation banner only after real redirect from form service
+    if (getQueryParam('sent') === '1' && sentBanner) {
+      sentBanner.removeAttribute('hidden');
+    }
+
+    // Auto-select game if linked from a project page (?game=cassette-beasts)
+    var requestedGame = getQueryParam('game');
+    if (requestedGame && gameSelect) {
+      var options = gameSelect.options;
+      for (var j = 0; j < options.length; j++) {
+        if (options[j].getAttribute('data-slug') === requestedGame) {
+          gameSelect.selectedIndex = j;
+          break;
+        }
+      }
+    }
+
+    // Toggle custom issue type input
+    function syncCustomType() {
+      if (!typeSelect || !customTypeWrap || !customTypeInput) return;
+      if (typeSelect.value === 'Своє') {
+        customTypeWrap.removeAttribute('hidden');
+        customTypeInput.setAttribute('required', '');
+      } else {
+        customTypeWrap.setAttribute('hidden', '');
+        customTypeInput.removeAttribute('required');
+        customTypeInput.value = '';
+        setFieldError(customTypeInput, 'err-custom-type', '');
+      }
+    }
+
+    if (typeSelect) {
+      typeSelect.addEventListener('change', syncCustomType);
+      syncCustomType();
+    }
+
+    function setFieldError(field, errId, msg) {
+      var errEl = document.getElementById(errId);
+      if (errEl) errEl.textContent = msg;
+      if (field) {
+        if (msg) {
+          field.setAttribute('aria-invalid', 'true');
+          field.setAttribute('aria-describedby', errId);
+        } else {
+          field.removeAttribute('aria-invalid');
+          field.removeAttribute('aria-describedby');
+        }
+      }
+    }
+
+    form.addEventListener('submit', function (event) {
+      var firstInvalid = null;
+      var errorCount = 0;
+
+      setFieldError(gameSelect, 'err-game', '');
+      setFieldError(versionInput, 'err-version', '');
+      setFieldError(typeSelect, 'err-type', '');
+      setFieldError(customTypeInput, 'err-custom-type', '');
+      setFieldError(descInput, 'err-desc', '');
+      setFieldError(fileInput, 'err-file', '');
+
+      if (!gameSelect.value) {
+        setFieldError(gameSelect, 'err-game', 'Оберіть гру зі списку.');
+        firstInvalid = firstInvalid || gameSelect;
+        errorCount++;
+      }
+
+      if (!versionInput.value.replace(/\s+/g, '')) {
+        setFieldError(versionInput, 'err-version', 'Вкажіть версію перекладу або майданчик.');
+        firstInvalid = firstInvalid || versionInput;
+        errorCount++;
+      }
+
+      if (!typeSelect.value) {
+        setFieldError(typeSelect, 'err-type', 'Оберіть тип помилки.');
+        firstInvalid = firstInvalid || typeSelect;
+        errorCount++;
+      }
+
+      if (typeSelect.value === 'Своє' && !customTypeInput.value.replace(/\s+/g, '')) {
+        setFieldError(customTypeInput, 'err-custom-type', 'Уточніть ваш тип помилки.');
+        firstInvalid = firstInvalid || customTypeInput;
+        errorCount++;
+      }
+
+      if (descInput.value.replace(/\s+/g, '').length < 8) {
+        setFieldError(descInput, 'err-desc', 'Опишіть помилку детальніше (мінімум 8 символів).');
+        firstInvalid = firstInvalid || descInput;
+        errorCount++;
+      }
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        var file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          setFieldError(fileInput, 'err-file', 'Файл завеликий: максимальний розмір 5 МБ.');
+          firstInvalid = firstInvalid || fileInput;
+          errorCount++;
+        }
+      }
+
+      if (errorCount > 0) {
+        event.preventDefault();
+        if (statusEl) {
+          statusEl.textContent = 'Перевірте заповнення полів (' + errorCount + ').';
+        }
+        if (firstInvalid) firstInvalid.focus();
+      } else if (statusEl) {
+        statusEl.textContent = 'Надсилаємо звіт...';
+      }
+    });
+  })();
+</script>
+
+<style>
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    grid-gap: 28px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .report-card {
+    padding: 32px;
+  }
+
+  .report-sent-banner {
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    border-radius: var(--radius-sm);
+    background-color: var(--status-completed-bg);
+    border: 1px solid var(--status-completed-border);
+    color: var(--status-completed);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 20px;
+    gap: 20px;
+  }
+
+  .form-field {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(253, 128, 46, 0.18);
+  }
+
+  .form-control[aria-invalid='true'] {
+    border-color: #c6382b;
+  }
+
+  .form-textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+
+  .form-file {
+    padding: 10px 12px;
+    font-size: 0.9375rem;
+  }
+
+  .field-hint {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .field-error {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #c6382b;
+    margin-top: 6px;
+    min-height: 0;
+  }
+
+  html[data-theme='dark'] .field-error {
+    color: #ff7b72;
+  }
+
+  .form-submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .form-submit-row .btn {
+    margin-right: 16px;
+  }
+
+  .form-status {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .aside-card {
+    padding: 28px;
+  }
+
+  .aside-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .aside-list {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .aside-list li {
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+
+  .aside-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .aside-direct {
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .aside-direct-label {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 960px) {
+    .report-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .report-card,
+    .aside-card {
+      padding: 20px;
+    }
+
+    .form-row-2 {
+      grid-template-columns: 1fr;
+      grid-gap: 0;
+      gap: 0;
+    }
+
+    .form-submit-row .btn {
+      width: 100%;
+      margin-right: 0;
+      margin-bottom: 10px;
+    }
+  }
+</style>

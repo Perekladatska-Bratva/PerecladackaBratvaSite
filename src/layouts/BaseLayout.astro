@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { FOOTER_LINKS } from '../data/links';
+import { PROJECTS } from '../data/projects';
 
 interface Props {
   title: string;
@@ -11,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Незалежна українська перекладацька спілка «Перекладацька Братва»: портфоліо локалізацій відеоігор, команда та прогрес проєктів.',
+  description = 'Незалежне обʼєднання ентузіастів «Перекладацька Братва»: українські локалізації відеоігор, скриншоти, інструкції встановлення та прогрес проєктів.',
   ogImage,
 } = Astro.props;
 
@@ -26,13 +27,30 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#241125" />
+    <meta name="theme-color" content="#faf8f5" />
+
+    <script is:inline>
+      (function () {
+        var theme = 'light';
+        try {
+          var saved = window.localStorage.getItem('pb-theme');
+          if (saved === 'dark' || saved === 'light') {
+            theme = saved;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#121114' : '#faf8f5');
+      })();
+    </script>
 
     <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -41,27 +59,72 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />
     <meta property="og:locale" content="uk_UA" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <Header pathname={Astro.url.pathname} />
 
-    <main>
+    <main id="main-content">
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class="container">
-        <p class="footer-brand">Перекладацька Братва · Українська локалізація відеоігор</p>
-        <div class="footer-links" aria-label="Посилання спілки">
-          {
-            FOOTER_LINKS.map((link) => (
-              <a href={link.url} target="_blank" rel="noopener noreferrer">
-                {link.label} ↗
-              </a>
-            ))
-          }
+      <div class="container footer-grid">
+        <div class="footer-identity">
+          <a href={`${base}/`} class="footer-brand-row">
+            <img
+              src={`${base}/images/logo.png`}
+              alt=""
+              width="34"
+              height="38"
+              class="footer-logo"
+              aria-hidden="true"
+            />
+            <span class="footer-brand-name">Перекладацька Братва</span>
+          </a>
+          <p class="footer-about">
+            Незалежна спілка ентузіастів, які у вільний час перекладають відеоігри українською мовою.
+          </p>
         </div>
-        <p class="footer-copy">© {new Date().getFullYear()} Спілка «Перекладацька Братва».</p>
+
+        <div>
+          <h3 class="footer-col-title">Розділи</h3>
+          <ul class="footer-list">
+            <li><a href={`${base}/`}>Головна</a></li>
+            <li><a href={`${base}/projects/`}>Проєкти</a></li>
+            <li><a href={`${base}/report/`}>Повідомити про помилку</a></li>
+            <li><a href={`${base}/team/`}>Команда</a></li>
+            <li><a href={`${base}/support/`}>Підтримка</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Ігри</h3>
+          <ul class="footer-list">
+            {
+              PROJECTS.map((project) => (
+                <li>
+                  <a href={`${base}/projects/${project.slug}/`}>{project.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Спільнота</h3>
+          <ul class="footer-list">
+            {
+              FOOTER_LINKS.map((link) => (
+                <li>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </footer>
   </body>

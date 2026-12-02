@@ -9,29 +9,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
 const homePath = `${base}/`;
 const projectsPath = `${base}/projects/`;
+const reportPath = `${base}/report/`;
 const teamPath = `${base}/team/`;
 const supportPath = `${base}/support/`;
 
 const isHome = normalized === homePath;
 const isProjects = normalized.startsWith(projectsPath);
+const isReport = normalized.startsWith(reportPath);
 const isTeam = normalized.startsWith(teamPath);
 const isSupport = normalized.startsWith(supportPath);
 ---
 
 <header class="site-header">
   <div class="container header-inner">
+    <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
+
     <a href={homePath} class="brand-link" aria-label="Перекладацька Братва - на головну">
       <img
         src={`${base}/images/logo.png`}
-        alt="Логотип Перекладацької Братви"
-        width="60"
-        height="60"
+        alt="Логотип спілки «Перекладацька Братва»"
+        width="40"
+        height="44"
         class="brand-logo-img"
       />
-      <span class="brand-text">
-        <span class="brand-name">Перекладацька Братва</span>
-        <span class="brand-tagline">Українська локалізація відеоігор</span>
-      </span>
+      <span class="brand-name">Перекладацька Братва</span>
     </a>
 
     <div class="header-right">
@@ -42,6 +43,9 @@ const isSupport = normalized.startsWith(supportPath);
         <a href={projectsPath} class="nav-link" aria-current={isProjects ? 'page' : undefined}>
           Проєкти
         </a>
+        <a href={reportPath} class="nav-link" aria-current={isReport ? 'page' : undefined}>
+          Помилки
+        </a>
         <a href={teamPath} class="nav-link" aria-current={isTeam ? 'page' : undefined}>
           Команда
         </a>
@@ -51,27 +55,141 @@ const isSupport = normalized.startsWith(supportPath);
       </nav>
 
       <div class="header-actions">
-        <a
-          href="https://t.me/PerekladatskaBratva"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="header-pill-btn"
-        >
-          Telegram ↗
+        <a href={projectsPath} class="btn btn-primary">
+          Обрати гру
         </a>
-        <a
-          href="https://github.com/Perekladatska-Bratva"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="header-icon-btn"
-          aria-label="GitHub-організація спілки"
-          title="GitHub"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
-          </svg>
+      </div>
+
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="Перемкнути світлу або темну тему"
+        title="Перемкнути тему"
+      >
+        <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Відкрити меню навігації"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16" />
+          <path d="M4 12h16" />
+          <path d="M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="container">
+      <nav class="mobile-menu-links" aria-label="Мобільна навігація">
+        <a href={homePath} class="mobile-menu-link" aria-current={isHome ? 'page' : undefined}>
+          Головна
+        </a>
+        <a href={projectsPath} class="mobile-menu-link" aria-current={isProjects ? 'page' : undefined}>
+          Проєкти
+        </a>
+        <a href={reportPath} class="mobile-menu-link" aria-current={isReport ? 'page' : undefined}>
+          Повідомити про помилку
+        </a>
+        <a href={teamPath} class="mobile-menu-link" aria-current={isTeam ? 'page' : undefined}>
+          Команда
+        </a>
+        <a href={supportPath} class="mobile-menu-link" aria-current={isSupport ? 'page' : undefined}>
+          Підтримка
+        </a>
+      </nav>
+
+      <div class="mobile-menu-actions">
+        <a href={projectsPath} class="btn btn-primary">
+          Обрати гру
         </a>
       </div>
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (function () {
+    // 1. Mobile navigation toggle
+    var toggle = document.getElementById('nav-toggle');
+    var menu = document.getElementById('mobile-menu');
+    if (toggle && menu) {
+      function setOpen(open) {
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Закрити меню навігації' : 'Відкрити меню навігації');
+        if (open) {
+          menu.removeAttribute('hidden');
+          menu.classList.add('is-open');
+        } else {
+          menu.setAttribute('hidden', '');
+          menu.classList.remove('is-open');
+        }
+      }
+
+      toggle.addEventListener('click', function () {
+        var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+    }
+
+    // 2. Light / Dark theme toggle (Android 7 safe ES5)
+    var themeBtn = document.getElementById('theme-toggle');
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function applyTheme(theme, save) {
+      document.documentElement.setAttribute('data-theme', theme);
+      if (themeMeta) {
+        themeMeta.setAttribute('content', theme === 'dark' ? '#121114' : '#faf8f5');
+      }
+      if (themeBtn) {
+        themeBtn.setAttribute(
+          'aria-label',
+          theme === 'dark' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему',
+        );
+      }
+      if (save) {
+        try {
+          window.localStorage.setItem('pb-theme', theme);
+        } catch (e) {}
+      }
+    }
+
+    if (themeBtn) {
+      var initial = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(initial, false);
+
+      themeBtn.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark', true);
+      });
+    }
+  })();
+</script>

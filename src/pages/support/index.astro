@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SUPPORT_METHODS, RECRUITMENT_FORM_URL } from '../../data/support';
 
-const RECRUITMENT_FORM_URL =
-  'https://docs.google.com/forms/d/1dRrCOLymqxliwr-zyjFdiChxqBTBs1NFSwCbKR0-grU/edit?pli=1';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout
@@ -12,82 +12,110 @@ const RECRUITMENT_FORM_URL =
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <div>
+        <div class="section-header-copy">
           <h1 class="section-title">Підтримати спілку</h1>
           <p class="section-subtitle">
-            Усі локалізації «Перекладацької Братви» створюються ентузіастами та поширюються безкоштовно.
-            Нижче зібрано всі способи підтримати нашу роботу.
+            Усі локалізації «Перекладацької Братви» створюються ентузіастами у вільний час та поширюються безкоштовно. Нижче зібрано способи підтримати нашу роботу.
           </p>
         </div>
       </div>
 
-      <div class="support-grid">
-        <article class="card support-card support-card-brand">
-          <h2 class="support-card-title">Фінансова підтримка</h2>
-          <p class="support-card-desc">
-            Ваша підтримка допомагає розвивати нові локалізації, купувати необхідні ігри для
-            тестування та тримати темп роботи команди. За бажанням ми додаємо імена меценатів у
-            секцію подяк на головній сторінці.
-          </p>
+      <div class="support-methods-grid">
+        {
+          SUPPORT_METHODS.map((method) => (
+            <article class="card support-card">
+              <div class="support-card-head">
+                <h2 class="support-card-title">{method.name}</h2>
+                <span class={`badge ${method.status === 'active' ? 'badge-completed' : 'badge-muted'}`}>
+                  {method.status === 'active' ? 'Доступно' : 'Невдовзі'}
+                </span>
+              </div>
 
-          <div class="support-actions">
-            <a
-              href="https://donatello.to/PerecladatskaBratva"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              Підтримати на Donatello ↗
-            </a>
-            <!-- Додаткові платіжні посилання (наприклад, Monobank) можна додати сюди -->
-          </div>
-        </article>
+              <div class={method.qrImage ? 'support-card-split' : 'support-card-body'}>
+                <div class="support-card-copy">
+                  <p class="support-card-desc">{method.description}</p>
 
-        <article class="card support-card">
-          <h2 class="support-card-title">Допомога без донату</h2>
-          <p class="support-card-desc">
-            Не менш важливою є активна участь спільноти:
+                  <div class="support-actions">
+                    {method.status === 'active' && method.url ? (
+                      <a
+                        href={method.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-primary"
+                      >
+                        {method.actionLabel}
+                      </a>
+                    ) : (
+                      <span class="support-planned-note">
+                        {method.actionLabel} - стежте за оновленнями в Telegram
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {method.qrImage && (
+                  <div class="support-qr-box">
+                    <img
+                      src={`${base}${method.qrImage}`}
+                      alt={method.qrAlt ?? `QR-код ${method.name}`}
+                      width="156"
+                      height="156"
+                      loading="lazy"
+                      class="support-qr-img"
+                    />
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="card help-card">
+        <div class="help-copy">
+          <h2 class="help-title">Допомога без донату</h2>
+          <p class="help-desc">
+            Не менш важливою є активна участь спільноти в розвитку українських перекладів:
           </p>
-          <ul class="support-list">
-            <li>Повідомляйте про одруківки та технічні помилки у GitHub Issues.</li>
+          <ul class="help-list">
+            <li>Повідомляйте про одруківки та технічні помилки через форму на сайті.</li>
             <li>Поширюйте наші релізи серед друзів та в ігрових спільнотах.</li>
             <li>Приєднуйтеся до команди перекладачів, редакторів, художників чи тестувальників.</li>
           </ul>
+        </div>
 
-          <div class="support-actions">
-            <a
-              href={RECRUITMENT_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              Заповнити анкету
-            </a>
-            <a
-              href="https://github.com/Perekladatska-Bratva"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              GitHub ↗
-            </a>
-            <a
-              href="https://t.me/PerekladatskaBratva"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              Telegram ↗
-            </a>
-          </div>
-        </article>
+        <div class="help-actions">
+          <a
+            href={RECRUITMENT_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            Заповнити анкету
+          </a>
+          <a href={`${base}/report/`} class="btn btn-secondary">
+            Повідомити про помилку
+          </a>
+          <a
+            href="https://t.me/PerekladatskaBratva"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            Telegram
+          </a>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .support-grid {
+  .support-methods-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-gap: 24px;
@@ -100,59 +128,139 @@ const RECRUITMENT_FORM_URL =
     flex-direction: column;
   }
 
-  .support-card-brand {
-    background-color: var(--bg-brand);
-    border-color: var(--border-strong);
+  .support-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
   }
 
   .support-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 12px;
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+
+  .support-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .support-card-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 156px;
+    grid-gap: 20px;
+    gap: 20px;
+    align-items: start;
+    flex: 1 0 auto;
+  }
+
+  .support-card-copy {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   .support-card-desc {
     font-size: 0.9375rem;
     color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .support-actions {
+    margin-top: auto;
+  }
+
+  .support-qr-box {
+    background-color: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+  }
+
+  .support-qr-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .support-planned-note {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-alt);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .help-card {
+    padding: 32px;
+  }
+
+  .help-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .help-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
     margin-bottom: 16px;
   }
 
-  .support-list {
+  .help-list {
     margin: 0 0 24px;
     padding-left: 20px;
     color: var(--text-secondary);
     font-size: 0.9375rem;
   }
 
-  .support-list li {
+  .help-list li {
     margin-bottom: 8px;
   }
 
-  .support-list li:last-child {
+  .help-list li:last-child {
     margin-bottom: 0;
   }
 
-  .support-actions {
-    margin-top: auto;
+  .help-actions {
     display: flex;
     flex-wrap: wrap;
     margin-bottom: -10px;
   }
 
-  .support-actions .btn {
-    margin-right: 10px;
+  .help-actions .btn {
+    margin-right: 12px;
     margin-bottom: 10px;
   }
 
   @media (max-width: 960px) {
-    .support-grid {
+    .support-methods-grid {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 640px) {
-    .support-card {
+    .support-card,
+    .help-card {
       padding: 20px;
+    }
+
+    .support-card-split {
+      grid-template-columns: 1fr;
+    }
+
+    .support-qr-box {
+      max-width: 180px;
+    }
+
+    .help-actions .btn {
+      width: 100%;
+      margin-right: 0;
     }
   }
 </style>

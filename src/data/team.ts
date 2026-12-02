@@ -49,6 +49,11 @@ export interface TeamMember {
   gender: Gender;
   primaryRole: string;
   bio?: string;
+  /** Розгорнутий опис для окремої сторінки профілю /team/<id>/ (масив абзаців) */
+  about?: string[];
+  /** Опційні теги спеціалізації або інструментів */
+  skills?: string[];
+  avatar?: string;
   showInTeam: boolean;
   links?: MemberLink[];
 }
