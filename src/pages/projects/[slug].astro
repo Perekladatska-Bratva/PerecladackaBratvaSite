@@ -237,8 +237,8 @@ const contributors = project.contributors
               </div>
               <div class="contributor-info">
                 <h3 class="contributor-name">
-                  {member.link ? (
-                    <a href={member.link} target="_blank" rel="noopener noreferrer" class="contributor-link">
+                  {member.links && member.links.length > 0 ? (
+                    <a href={member.links[0].url} target="_blank" rel="noopener noreferrer" class="contributor-link">
                       {member.name}
                     </a>
                   ) : (

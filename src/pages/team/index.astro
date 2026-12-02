@@ -8,7 +8,7 @@ const RECRUITMENT_FORM_URL =
 
 <BaseLayout
   title="Склад команди | Перекладацька Братва"
-  description="Учасники перекладацької спілки «Перекладацька Братва» та форма для вступу до команди."
+  description="Учасники перекладацької спілки «Перекладацька Братва», їхні ролі, портфоліо та анкета для вступу до команди."
 >
   <section class="section">
     <div class="container">
@@ -16,34 +16,46 @@ const RECRUITMENT_FORM_URL =
         <div>
           <h1 class="section-title">Склад команди</h1>
           <p class="section-subtitle">
-            Учасники спілки «Перекладацька Братва», які працюють над українськими локалізаціями відеоігор.
+            Учасники спілки «Перекладацька Братва», їхні основні напрями та посилання на профілі й портфоліо.
           </p>
         </div>
       </div>
 
       <div class="team-grid">
         {
-          PUBLIC_TEAM.map((member) => (
-            <article class="card member-card">
-              <div class="member-head">
-                <div class="member-avatar" aria-hidden="true">
-                  {member.name.slice(0, 2).toUpperCase()}
+          PUBLIC_TEAM.map((member) => {
+            const links = member.links ?? [];
+            return (
+              <article class="card member-card">
+                <div class="member-head">
+                  <div class="member-avatar" aria-hidden="true">
+                    {member.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div class="member-info">
+                    <h2 class="member-name">{member.name}</h2>
+                    <p class="member-role">{member.primaryRole}</p>
+                  </div>
                 </div>
-                <div class="member-info">
-                  <h2 class="member-name">
-                    {member.link ? (
-                      <a href={member.link} target="_blank" rel="noopener noreferrer" class="member-name-link">
-                        {member.name}
+
+                {member.bio && <p class="member-bio">{member.bio}</p>}
+
+                {links.length > 0 && (
+                  <div class="member-links">
+                    {links.map((item) => (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="member-link-chip"
+                      >
+                        {item.label} ↗
                       </a>
-                    ) : (
-                      member.name
-                    )}
-                  </h2>
-                  <p class="member-roles">{member.primaryRole}</p>
-                </div>
-              </div>
-            </article>
-          ))
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })
         }
       </div>
 
@@ -78,6 +90,7 @@ const RECRUITMENT_FORM_URL =
   .member-head {
     display: flex;
     align-items: center;
+    margin-bottom: 12px;
   }
 
   .member-avatar {
@@ -105,17 +118,47 @@ const RECRUITMENT_FORM_URL =
   .member-name {
     font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
-  .member-name-link:hover {
+  .member-role {
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--accent);
   }
 
-  .member-roles {
+  .member-bio {
     font-size: 0.875rem;
     color: var(--text-secondary);
-    line-height: 1.45;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .member-links {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: -6px;
+  }
+
+  .member-link-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background-color: var(--bg-brand);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .member-link-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .join-banner {

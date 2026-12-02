@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const RECRUITMENT_FORM_URL =
+  'https://docs.google.com/forms/d/1dRrCOLymqxliwr-zyjFdiChxqBTBs1NFSwCbKR0-grU/edit?pli=1';
+---
+
+<BaseLayout
+  title="Підтримка | Перекладацька Братва"
+  description="Як підтримати українську перекладацьку спілку «Перекладацька Братва» фінансово або участю в проєктах."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Підтримати спілку</h1>
+          <p class="section-subtitle">
+            Усі локалізації «Перекладацької Братви» створюються ентузіастами та поширюються безкоштовно.
+            Нижче зібрано всі способи підтримати нашу роботу.
+          </p>
+        </div>
+      </div>
+
+      <div class="support-grid">
+        <article class="card support-card support-card-brand">
+          <h2 class="support-card-title">Фінансова підтримка</h2>
+          <p class="support-card-desc">
+            Ваша підтримка допомагає розвивати нові локалізації, купувати необхідні ігри для
+            тестування та тримати темп роботи команди. За бажанням ми додаємо імена меценатів у
+            секцію подяк на головній сторінці.
+          </p>
+
+          <div class="support-actions">
+            <a
+              href="https://donatello.to/PerecladatskaBratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Підтримати на Donatello ↗
+            </a>
+            <!-- Додаткові платіжні посилання (наприклад, Monobank) можна додати сюди -->
+          </div>
+        </article>
+
+        <article class="card support-card">
+          <h2 class="support-card-title">Допомога без донату</h2>
+          <p class="support-card-desc">
+            Не менш важливою є активна участь спільноти:
+          </p>
+          <ul class="support-list">
+            <li>Повідомляйте про одруківки та технічні помилки у GitHub Issues.</li>
+            <li>Поширюйте наші релізи серед друзів та в ігрових спільнотах.</li>
+            <li>Приєднуйтеся до команди перекладачів, редакторів, художників чи тестувальників.</li>
+          </ul>
+
+          <div class="support-actions">
+            <a
+              href={RECRUITMENT_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Заповнити анкету
+            </a>
+            <a
+              href="https://github.com/Perekladatska-Bratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href="https://t.me/PerekladatskaBratva"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Telegram ↗
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .support-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 24px;
+    gap: 24px;
+  }
+
+  .support-card {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .support-card-brand {
+    background-color: var(--bg-brand);
+    border-color: var(--border-strong);
+  }
+
+  .support-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .support-card-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .support-list {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .support-list li {
+    margin-bottom: 8px;
+  }
+
+  .support-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .support-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: -10px;
+  }
+
+  .support-actions .btn {
+    margin-right: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .support-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .support-card {
+      padding: 20px;
+    }
+  }
+</style>

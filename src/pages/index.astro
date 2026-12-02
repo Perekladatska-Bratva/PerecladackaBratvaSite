@@ -1,117 +1,275 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PROJECTS } from '../data/projects';
+import {
+  PROJECTS,
+  MYSTERY_PROJECTS,
+  getSteamHeaderUrl,
+  getProjectProgress,
+} from '../data/projects';
 import { PUBLIC_TEAM } from '../data/team';
+import { FINANCIAL_SUPPORTERS, CONTRIBUTION_SUPPORTERS } from '../data/supporters';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
 const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
-const RECRUITMENT_FORM_URL =
-  'https://docs.google.com/forms/d/1dRrCOLymqxliwr-zyjFdiChxqBTBs1NFSwCbKR0-grU/edit?pli=1';
+const upcomingCount = MYSTERY_PROJECTS.length;
+const totalCount = PROJECTS.length + upcomingCount;
+
+const featuredProject = PROJECTS.find((p) => p.slug === 'cassette-beasts') ?? PROJECTS[0];
+const featuredProgress = getProjectProgress(featuredProject);
+
+// Repeat items enough times for seamless infinite marquee loop
+const financialTrack = [...FINANCIAL_SUPPORTERS, ...FINANCIAL_SUPPORTERS, ...FINANCIAL_SUPPORTERS, ...FINANCIAL_SUPPORTERS];
+const contributionTrack = [...CONTRIBUTION_SUPPORTERS, ...CONTRIBUTION_SUPPORTERS];
 ---
 
 <BaseLayout title="Перекладацька Братва | Українські локалізації відеоігор">
+  <!-- Split Hero: Info on the LEFT, Big Logo on the RIGHT -->
   <section class="section hero-section">
-    <div class="container hero-inner">
-      <h1 class="hero-title">
-        <span class="hero-line-primary">Локалізації</span>
-        <span class="hero-line-accent">Відеоігор</span>
-      </h1>
-      <p class="hero-description">
-        Спілка «Перекладацька Братва» створює фанатські українські локалізації: перекладаємо текст,
-        адаптуємо кириличні шрифти, перемальовуємо текстури та розробляємо власні технічні інструменти.
-      </p>
+    <div class="container hero-split">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span class="hero-line-primary">Перекладацька</span>
+          <span class="hero-line-accent">Братва</span>
+        </h1>
+        <p class="hero-description">
+          Незалежна українська перекладацька спілка. Створюємо фанатські локалізації відеоігор:
+          перекладаємо текст, адаптуємо кириличні шрифти, перемальовуємо текстури та розробляємо
+          власні технічні інструменти.
+        </p>
 
-      <div class="hero-actions">
-        <a href={`${base}/projects/`} class="btn btn-primary">Переглянути проєкти</a>
-        <a
-          href="https://donatello.to/PerecladatskaBratva"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-secondary"
-        >
-          Підтримати команду
-        </a>
+        <div class="hero-actions">
+          <a href={`${base}/projects/`} class="btn btn-primary">Переглянути проєкти</a>
+          <a href={`${base}/support/`} class="btn btn-secondary">Підтримати команду</a>
+        </div>
+
+        <div class="hero-stats" aria-label="Кількість проєктів спілки">
+          <div class="stat-item">
+            <span class="stat-value">{completedCount}</span>
+            <span class="stat-label">Завершений проєкт</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value stat-accent">{activeCount}</span>
+            <span class="stat-label">У розробці</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{upcomingCount}+</span>
+            <span class="stat-label">У планах</span>
+          </div>
+        </div>
       </div>
 
-      <div class="hero-stats" aria-label="Статистика спілки">
-        <div class="stat-item">
-          <span class="stat-value">{completedCount + activeCount}</span>
-          <span class="stat-label">активних та завершених проєктів</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-value">{PUBLIC_TEAM.length}</span>
-          <span class="stat-label">учасників у команді</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-value">100%</span>
-          <span class="stat-label">українською</span>
+      <div class="hero-logo-col">
+        <div class="hero-logo-card">
+          <img
+            src={`${base}/images/logo.png`}
+            alt="Логотип спілки «Перекладацька Братва»"
+            width="220"
+            height="220"
+            class="hero-logo-img"
+          />
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Featured Project Section -->
   <section class="section">
     <div class="container">
-      <div class="overview-grid">
-        <a href={`${base}/projects/`} class="card card-interactive overview-card">
-          <h2 class="overview-title">Проєкти</h2>
-          <p class="overview-desc">
-            Портфоліо завершених і поточних локалізацій, відсотки поступу, інструкції встановлення та
-            майбутні плани спілки.
-          </p>
-          <span class="overview-link">Перейти до проєктів ↗</span>
-        </a>
-
-        <a href={`${base}/team/`} class="card card-interactive overview-card">
-          <h2 class="overview-title">Склад команди</h2>
-          <p class="overview-desc">
-            Познайомтеся з учасниками «Перекладацької Братви» та дізнайтеся, як долучитися до наших
-            перекладів.
-          </p>
-          <span class="overview-link">Перейти до команди ↗</span>
-        </a>
-      </div>
-
-      <div class="card join-banner">
-        <div class="join-banner-text">
-          <h3 class="join-title">Хочеш перекладати ігри разом із нами?</h3>
-          <p class="join-desc">
-            Шукаємо перекладачів, редакторів, художників текстур та тестувальників. Заповни загальну
-            анкету для вступу в команду та обери свій напрям.
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Відібраний проєкт</h2>
+          <p class="section-subtitle">
+            Завершена українська локалізація спілки, доступна для завантаження вже зараз.
           </p>
         </div>
-        <a
-          href={RECRUITMENT_FORM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-primary join-btn"
-        >
-          Заповнити анкету
-        </a>
+        <a href={`${base}/projects/`} class="section-more-link">Усі проєкти ({totalCount}) ↗</a>
+      </div>
+
+      <a href={`${base}/projects/${featuredProject.slug}/`} class="card featured-card">
+        <div class="featured-cover-col">
+          <div class="ratio-header featured-cover-wrap">
+            <img
+              src={getSteamHeaderUrl(featuredProject.steamAppId)}
+              alt={`Обкладинка гри ${featuredProject.title}`}
+              width="460"
+              height="215"
+              loading="lazy"
+              class="featured-cover"
+            />
+          </div>
+        </div>
+
+        <div class="featured-body">
+          <div class="featured-head">
+            <h3 class="featured-title">{featuredProject.title}</h3>
+            <span class="featured-year">{featuredProject.dateValue}</span>
+          </div>
+          <p class="featured-genre">{featuredProject.genre}</p>
+          <p class="featured-desc">{featuredProject.shortDescription}</p>
+
+          <div class="featured-footer">
+            <div class="progress-block">
+              <div class="progress-row">
+                <span>Прогрес перекладу</span>
+                <span class="progress-value">{featuredProgress.translation}%</span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class={`progress-fill ${featuredProject.status === 'completed' ? 'completed' : ''}`}
+                  style={`width: ${featuredProgress.translation}%`}
+                />
+              </div>
+            </div>
+
+            <span class="featured-open-link">Перейти до проєкту ↗</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Compact Team Preview -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Склад команди</h2>
+          <p class="section-subtitle">
+            Люди, які працюють над українськими локалізаціями у спілці «Перекладацька Братва».
+          </p>
+        </div>
+        <a href={`${base}/team/`} class="section-more-link">Детальніше про команду ↗</a>
+      </div>
+
+      <div class="team-grid">
+        {
+          PUBLIC_TEAM.map((member) => (
+            <div class="card mini-member-card">
+              <div class="mini-avatar" aria-hidden="true">
+                {member.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div class="mini-info">
+                <h3 class="mini-name">{member.name}</h3>
+                <p class="mini-role">{member.primaryRole}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Support Teaser -->
+  <section class="section">
+    <div class="container">
+      <div class="card support-teaser">
+        <div class="support-teaser-text">
+          <h2 class="support-teaser-title">Підтримка спілки</h2>
+          <p class="support-teaser-desc">
+            Усі наші переклади безкоштовні для гравців. Ви можете підтримати команду фінансово або
+            допомогти з тестуванням, редакцією чи поширенням локалізацій.
+          </p>
+        </div>
+        <a href={`${base}/support/`} class="btn btn-primary">Перейти до підтримки</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Supporters & Contributors Marquee -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Подяки та підтримка</h2>
+          <p class="section-subtitle">
+            Усі, хто підтримав нашу спілку грошима або допоміг із розвитком проєктів. Наведіть мишку,
+            щоб зупинити прокрутку.
+          </p>
+        </div>
+      </div>
+
+      <div class="marquee-group">
+        <h3 class="marquee-label marquee-label-accent">Фінансова підтримка</h3>
+        <div class="marquee-wrap card">
+          <div class="marquee-track">
+            {
+              financialTrack.map((item) =>
+                item.link ? (
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="supporter-pill supporter-pill-link"
+                  >
+                    <span class="supporter-name">{item.name}</span>
+                    {item.note && <span class="supporter-note">· {item.note}</span>}
+                  </a>
+                ) : (
+                  <span class="supporter-pill">
+                    <span class="supporter-name">{item.name}</span>
+                    {item.note && <span class="supporter-note">· {item.note}</span>}
+                  </span>
+                ),
+              )
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="marquee-group">
+        <h3 class="marquee-label marquee-label-green">Внесок та допомога проєктам</h3>
+        <div class="marquee-wrap card">
+          <div class="marquee-track marquee-track-slow">
+            {
+              contributionTrack.map((item) =>
+                item.link ? (
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="supporter-pill supporter-pill-link"
+                  >
+                    <span class="supporter-name">{item.name}</span>
+                    {item.note && <span class="supporter-note">· {item.note}</span>}
+                  </a>
+                ) : (
+                  <span class="supporter-pill">
+                    <span class="supporter-name">{item.name}</span>
+                    {item.note && <span class="supporter-note">· {item.note}</span>}
+                  </span>
+                ),
+              )
+            }
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  /* Split Hero: info left, big logo right */
   .hero-section {
     background-color: var(--bg-brand);
-    background-image: radial-gradient(circle at 50% 0%, rgba(253, 128, 46, 0.14), transparent 62%);
-    padding: 88px 0 72px;
+    background-image: radial-gradient(circle at 82% 45%, rgba(253, 128, 46, 0.14), transparent 55%);
+    padding: 72px 0;
   }
 
-  .hero-inner {
-    text-align: center;
-    max-width: 780px;
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    grid-gap: 48px;
+    gap: 48px;
+    align-items: center;
   }
 
   .hero-title {
-    font-size: 3.5rem;
+    font-size: 3rem;
     font-weight: 700;
     text-transform: uppercase;
     line-height: 1.08;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   .hero-line-primary {
@@ -125,27 +283,26 @@ const RECRUITMENT_FORM_URL =
   }
 
   .hero-description {
-    font-size: 1.0625rem;
+    font-size: 1rem;
     color: var(--text-secondary);
-    max-width: 620px;
-    margin: 0 auto 32px;
+    max-width: 580px;
+    margin-bottom: 28px;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 40px;
+    margin-bottom: 28px;
   }
 
   .hero-actions .btn {
-    margin: 6px 8px;
+    margin-right: 12px;
+    margin-bottom: 12px;
   }
 
   .hero-stats {
     border-top: 1px solid var(--border-subtle);
-    padding-top: 32px;
+    padding-top: 24px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-gap: 16px;
@@ -155,15 +312,18 @@ const RECRUITMENT_FORM_URL =
   .stat-item {
     display: flex;
     flex-direction: column;
-    align-items: center;
   }
 
   .stat-value {
     font-family: var(--font-heading);
-    font-size: 1.75rem;
+    font-size: 1.625rem;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 4px;
+  }
+
+  .stat-accent {
+    color: var(--accent);
   }
 
   .stat-label {
@@ -171,41 +331,160 @@ const RECRUITMENT_FORM_URL =
     color: var(--text-muted);
   }
 
-  .overview-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-gap: 24px;
-    gap: 24px;
+  .hero-logo-col {
+    display: flex;
+    justify-content: center;
   }
 
-  .overview-card {
+  .hero-logo-card {
+    width: 280px;
+    height: 280px;
+    border-radius: 20px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+
+  .hero-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .section-more-link {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 16px;
+    transition: color var(--transition);
+  }
+
+  .section-more-link:hover {
+    color: var(--accent-hover);
+  }
+
+  /* Featured project card */
+  .featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .featured-card:hover {
+    border-color: var(--status-completed);
+    box-shadow: 0 0 0 1px rgba(52, 199, 123, 0.35), 0 10px 28px rgba(52, 199, 123, 0.16);
+  }
+
+  .featured-cover-col {
+    background-color: var(--bg-brand);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+  }
+
+  .featured-cover-wrap {
+    width: 100%;
+  }
+
+  .featured-cover {
+    object-fit: cover;
+  }
+
+  .featured-body {
     padding: 28px;
     display: flex;
     flex-direction: column;
   }
 
-  .overview-title {
-    font-size: 1.375rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 10px;
+  .featured-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
   }
 
-  .overview-desc {
+  .featured-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+
+  .featured-year {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .featured-genre {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .featured-desc {
     font-size: 0.9375rem;
     color: var(--text-secondary);
     margin-bottom: 20px;
   }
 
-  .overview-link {
+  .featured-footer {
     margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .featured-open-link {
+    display: inline-block;
+    margin-top: 14px;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--accent);
   }
 
-  .join-banner {
-    margin-top: 32px;
+  /* Compact team preview cards */
+  .mini-member-card {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+  }
+
+  .mini-avatar {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-brand);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mini-info {
+    min-width: 0;
+  }
+
+  .mini-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .mini-role {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Support teaser */
+  .support-teaser {
     padding: 28px 32px;
     background-color: var(--bg-brand);
     border-color: var(--border-strong);
@@ -215,65 +494,185 @@ const RECRUITMENT_FORM_URL =
     justify-content: space-between;
   }
 
-  .join-banner-text {
+  .support-teaser-text {
     max-width: 620px;
     margin-right: 24px;
     margin-bottom: 12px;
   }
 
-  .join-title {
-    font-size: 1.25rem;
-    font-weight: 600;
+  .support-teaser-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    text-transform: uppercase;
     margin-bottom: 8px;
   }
 
-  .join-desc {
+  .support-teaser-desc {
     font-size: 0.9375rem;
     color: var(--text-secondary);
   }
 
+  /* Supporters Marquee (Android 7 compatible CSS animation) */
+  .marquee-group {
+    margin-bottom: 24px;
+  }
+
+  .marquee-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .marquee-label {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .marquee-label-accent {
+    color: var(--accent);
+  }
+
+  .marquee-label-green {
+    color: var(--status-completed);
+  }
+
+  .marquee-wrap {
+    overflow: hidden;
+    padding: 14px 0;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: -webkit-max-content;
+    width: max-content;
+    -webkit-animation: pb-marquee 28s linear infinite;
+    animation: pb-marquee 28s linear infinite;
+  }
+
+  .marquee-track-slow {
+    -webkit-animation-duration: 34s;
+    animation-duration: 34s;
+  }
+
+  .marquee-wrap:hover .marquee-track {
+    -webkit-animation-play-state: paused;
+    animation-play-state: paused;
+  }
+
+  .supporter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    margin-right: 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-brand);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .supporter-pill-link:hover {
+    border-color: var(--accent);
+  }
+
+  .supporter-name {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .supporter-note {
+    color: var(--text-secondary);
+    margin-left: 6px;
+  }
+
+  @-webkit-keyframes pb-marquee {
+    0% {
+      -webkit-transform: translateX(0);
+      transform: translateX(0);
+    }
+    100% {
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes pb-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      -webkit-animation: none;
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      padding: 0 14px;
+    }
+
+    .supporter-pill {
+      margin-bottom: 8px;
+    }
+  }
+
   @media (max-width: 960px) {
+    .hero-split {
+      grid-template-columns: 1fr;
+      grid-gap: 32px;
+      gap: 32px;
+    }
+
     .hero-title {
-      font-size: 2.5rem;
+      font-size: 2.25rem;
+    }
+
+    .hero-logo-card {
+      width: 200px;
+      height: 200px;
+      padding: 20px;
+    }
+
+    .featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-cover-col {
+      border-right: none;
+      border-bottom: 1px solid var(--border-subtle);
     }
   }
 
   @media (max-width: 640px) {
     .hero-section {
-      padding: 56px 0 48px;
+      padding: 48px 0;
     }
 
     .hero-title {
-      font-size: 1.875rem;
+      font-size: 1.75rem;
     }
 
-    .hero-description {
-      font-size: 0.9375rem;
+    .hero-logo-card {
+      width: 160px;
+      height: 160px;
+      padding: 16px;
     }
 
-    .stat-value {
-      font-size: 1.375rem;
+    .featured-body {
+      padding: 18px;
     }
 
-    .stat-label {
-      font-size: 0.75rem;
-    }
-
-    .overview-grid {
-      grid-template-columns: 1fr;
-      grid-gap: 16px;
-      gap: 16px;
-    }
-
-    .overview-card {
+    .support-teaser {
       padding: 20px;
     }
 
-    .join-banner {
-      padding: 20px;
-    }
-
-    .join-banner-text {
+    .support-teaser-text {
       margin-right: 0;
     }
   }

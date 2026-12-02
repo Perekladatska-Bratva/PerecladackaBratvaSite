@@ -10,10 +10,12 @@ const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
 const homePath = `${base}/`;
 const projectsPath = `${base}/projects/`;
 const teamPath = `${base}/team/`;
+const supportPath = `${base}/support/`;
 
 const isHome = normalized === homePath;
 const isProjects = normalized.startsWith(projectsPath);
 const isTeam = normalized.startsWith(teamPath);
+const isSupport = normalized.startsWith(supportPath);
 ---
 
 <header class="site-header">
@@ -42,6 +44,9 @@ const isTeam = normalized.startsWith(teamPath);
         </a>
         <a href={teamPath} class="nav-link" aria-current={isTeam ? 'page' : undefined}>
           Команда
+        </a>
+        <a href={supportPath} class="nav-link" aria-current={isSupport ? 'page' : undefined}>
+          Підтримка
         </a>
       </nav>
 
