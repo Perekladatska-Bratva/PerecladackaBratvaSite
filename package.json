@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "fetch:crowdin": "node scripts/fetch-crowdin-progress.mjs",
-    "build": "node scripts/fetch-crowdin-progress.mjs && astro build",
+    "fetch:telegram": "node scripts/fetch-telegram-news.mjs",
+    "build": "node scripts/fetch-crowdin-progress.mjs && node scripts/fetch-telegram-news.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check"
   },

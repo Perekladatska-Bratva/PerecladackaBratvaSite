@@ -722,6 +722,12 @@ html[data-theme='dark'] .card-link:hover {
   align-items: flex-start;
 }
 
+.news-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .news-date {
   font-size: 0.875rem;
   font-weight: 500;

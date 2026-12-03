@@ -8,6 +8,22 @@
     "googleSheets": {
       "spreadsheetId": "1gXsf2ZaUjUBJMoZf115Cv1QxsImZrPyhsfoVbUao--g",
       "range": "'Текстури'!B1"
+    },
+    "telegram": {
+      "label": "Persona 3 Reload",
+      "tags": ["#p3r", "#persona3reload"]
+    }
+  },
+  "cassette-beasts": {
+    "telegram": {
+      "label": "Cassette Beasts",
+      "tags": ["#cassettebeasts", "#cb"]
+    }
+  },
+  "catherine-classic": {
+    "telegram": {
+      "label": "Catherine Classic",
+      "tags": ["#catherineclassic", "#catherine"]
     }
   }
 }

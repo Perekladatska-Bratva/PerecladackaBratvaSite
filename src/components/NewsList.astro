@@ -25,7 +25,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <time class="news-date" datetime={item.date}>
               {item.date}
             </time>
-            {showTag && <span class="badge badge-muted">{item.tag}</span>}
+            {showTag && (
+              <div class="news-tags">
+                {(item.tags && item.tags.length > 0 ? item.tags : [item.tag]).map((tagLabel) => (
+                  <span class="badge badge-muted">{tagLabel}</span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div class="news-content">
