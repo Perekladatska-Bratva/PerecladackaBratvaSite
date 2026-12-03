@@ -22,7 +22,7 @@ const isTeam = normalized.startsWith(teamPath);
 const isSupport = normalized.startsWith(supportPath);
 ---
 
-<header class="site-header">
+<header class={`site-header ${isHome ? 'is-home-header' : ''}`} id="site-header">
   <div class="container header-inner">
     <a href="#main-content" class="skip-link" data-i18n="a11y.skipLink">{tUk('a11y.skipLink')}</a>
 

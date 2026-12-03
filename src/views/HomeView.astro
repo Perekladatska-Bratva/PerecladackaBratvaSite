@@ -40,7 +40,7 @@ const contributionTrack = [...contributionList, ...contributionList];
   description={tUk('meta.defaultDesc')}
 >
   <!-- Clean Editorial Hero -->
-  <section class="hero-section">
+  <section class="hero-section" id="hero-section">
     <div class="container hero-grid">
       <div class="hero-copy hero-enter">
         <p class="hero-kicker" data-i18n="home.kicker">{tUk('home.kicker')}</p>
@@ -78,13 +78,14 @@ const contributionTrack = [...contributionList, ...contributionList];
         </dl>
       </div>
 
-      <div class="hero-mark hero-enter-delay">
+      <div class="hero-mark hero-enter-delay" id="hero-logo-wrap">
         <img
           src={`${base}/images/logo.png`}
           alt={tUk('brand.logoAlt')}
           data-i18n-alt="brand.logoAlt"
           width="420"
           height="463"
+          id="hero-logo"
           class="hero-logo-img"
         />
       </div>
@@ -457,32 +458,132 @@ const contributionTrack = [...contributionList, ...contributionList];
 
 <script is:inline>
   (function () {
+    // 1. Marquee pause/resume button
     var block = document.getElementById('supporters-block');
     var btn = document.getElementById('marquee-toggle');
     var labelEl = document.getElementById('marquee-toggle-label');
-    if (!block || !btn || !labelEl) return;
 
     function tr(key, fallback) {
       return window.pbI18n ? window.pbI18n.t(key) : fallback;
     }
 
-    function syncLabel() {
-      var paused = block.classList.contains('is-paused');
-      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      btn.setAttribute(
-        'aria-label',
-        paused ? tr('home.marqueePlayAria', 'Resume') : tr('home.marqueePauseAria', 'Pause'),
-      );
-      labelEl.setAttribute('data-i18n', paused ? 'home.marqueePlay' : 'home.marqueePause');
-      labelEl.textContent = paused ? tr('home.marqueePlay', 'Resume') : tr('home.marqueePause', 'Pause');
+    if (block && btn && labelEl) {
+      function syncLabel() {
+        var paused = block.classList.contains('is-paused');
+        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        btn.setAttribute(
+          'aria-label',
+          paused ? tr('home.marqueePlayAria', 'Resume') : tr('home.marqueePauseAria', 'Pause'),
+        );
+        labelEl.setAttribute('data-i18n', paused ? 'home.marqueePlay' : 'home.marqueePause');
+        labelEl.textContent = paused ? tr('home.marqueePlay', 'Resume') : tr('home.marqueePause', 'Pause');
+      }
+
+      btn.addEventListener('click', function () {
+        block.classList.toggle('is-paused');
+        syncLabel();
+      });
+
+      window.addEventListener('pb:langchange', syncLabel);
     }
 
-    btn.addEventListener('click', function () {
-      block.classList.toggle('is-paused');
-      syncLabel();
-    });
+    // 2. Reveal small header logo once big hero logo scrolls out of view
+    var header = document.getElementById('site-header');
+    var heroLogo = document.getElementById('hero-logo');
+    if (header && heroLogo && 'IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          var entry = entries[0];
+          if (!entry) return;
+          header.classList.toggle('is-logo-visible', !entry.isIntersecting);
+        },
+        {
+          rootMargin: '-72px 0px 0px 0px',
+          threshold: 0.08,
+        },
+      );
+      observer.observe(heroLogo);
+    } else if (header) {
+      header.classList.add('is-logo-visible');
+    }
 
-    window.addEventListener('pb:langchange', syncLabel);
+    // 3. Subtle 3D cube cursor tilt with smooth inertia on hero logo
+    var heroSection = document.getElementById('hero-section');
+    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (heroSection && heroLogo && finePointer && !reducedMotion) {
+      var targetX = 0;
+      var targetY = 0;
+      var currentX = 0;
+      var currentY = 0;
+      var rafId = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function tick() {
+        currentX += (targetX - currentX) * 0.09;
+        currentY += (targetY - currentY) * 0.09;
+
+        var rotY = currentX * 11;
+        var rotX = -currentY * 11;
+        var moveX = currentX * 8;
+        var moveY = currentY * 8;
+        var shadowX = -currentX * 14;
+        var shadowY = 12 - currentY * 10;
+
+        heroLogo.style.transform =
+          'perspective(900px) translate3d(' +
+          moveX.toFixed(2) +
+          'px, ' +
+          moveY.toFixed(2) +
+          'px, 0) rotateX(' +
+          rotX.toFixed(2) +
+          'deg) rotateY(' +
+          rotY.toFixed(2) +
+          'deg)';
+        heroLogo.style.filter =
+          'drop-shadow(' +
+          shadowX.toFixed(1) +
+          'px ' +
+          shadowY.toFixed(1) +
+          'px 24px rgba(23, 20, 25, 0.16))';
+
+        if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          rafId = 0;
+          if (targetX === 0 && targetY === 0) {
+            heroLogo.style.transform = '';
+            heroLogo.style.filter = '';
+          }
+        }
+      }
+
+      function scheduleTick() {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      heroSection.addEventListener('pointermove', function (e) {
+        var rect = heroLogo.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        var radius = Math.max(rect.width, 320);
+        targetX = clamp((e.clientX - cx) / radius, -1, 1);
+        targetY = clamp((e.clientY - cy) / radius, -1, 1);
+        scheduleTick();
+      });
+
+      heroSection.addEventListener('pointerleave', function () {
+        targetX = 0;
+        targetY = 0;
+        scheduleTick();
+      });
+    }
   })();
 </script>
 
@@ -574,6 +675,7 @@ const contributionTrack = [...contributionList, ...contributionList];
     display: flex;
     align-items: center;
     justify-content: center;
+    perspective: 900px;
   }
 
   .hero-logo-img {
@@ -581,6 +683,7 @@ const contributionTrack = [...contributionList, ...contributionList];
     max-width: 440px;
     height: auto;
     object-fit: contain;
+    will-change: transform, filter;
   }
 
   .featured-card {

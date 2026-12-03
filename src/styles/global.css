@@ -214,6 +214,15 @@ p {
   margin-right: 12px;
   object-fit: contain;
   flex-shrink: 0;
+  transition: width 280ms var(--ease), margin-right 280ms var(--ease), opacity 240ms var(--ease), transform 280ms var(--ease);
+}
+
+.site-header.is-home-header:not(.is-logo-visible) .brand-logo-img {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
 }
 
 .brand-name {
@@ -920,7 +929,7 @@ html[data-theme='dark'] .card-link:hover {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 750px) {
   .site-nav {
     display: none;
   }
