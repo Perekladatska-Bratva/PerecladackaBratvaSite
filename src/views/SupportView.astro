@@ -1,43 +1,44 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SUPPORT_METHODS, RECRUITMENT_FORM_URL } from '../data/support';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeSupportMethods } from '../i18n/content';
+import { SITE_LINKS } from '../data/links';
+import { tUk } from '../i18n/dictionary';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
-const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
 ---
 
-<BaseLayout title={t.meta.supportTitle} description={t.meta.supportDesc} lang={lang}>
+<BaseLayout
+  title={tUk('meta.supportTitle')}
+  titleKey="meta.supportTitle"
+  description={tUk('meta.supportDesc')}
+>
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h1 class="section-title">{t.support.title}</h1>
-          <p class="section-subtitle">{t.support.subtitle}</p>
+          <h1 class="section-title" data-i18n="support.title">{tUk('support.title')}</h1>
+          <p class="section-subtitle" data-i18n="support.subtitle">{tUk('support.subtitle')}</p>
         </div>
       </div>
 
       <div class="support-methods-grid">
         {
-          methods.map((method) => (
+          SUPPORT_METHODS.map((method) => (
             <article class="card support-card">
               <div class="support-card-head">
                 <h2 class="support-card-title">{method.name}</h2>
                 {method.status === 'planned' && (
-                  <span class="badge badge-muted">{t.support.plannedBadge}</span>
+                  <span class="badge badge-muted" data-i18n="support.plannedBadge">
+                    {tUk('support.plannedBadge')}
+                  </span>
                 )}
               </div>
 
               <div class={method.qrImage ? 'support-card-split' : 'support-card-body'}>
                 <div class="support-card-copy">
-                  <p class="support-card-desc">{method.description}</p>
+                  <p class="support-card-desc" data-i18n={`support.${method.id}.desc`}>
+                    {method.description}
+                  </p>
 
                   <div class="support-actions">
                     {method.status === 'active' && method.url ? (
@@ -46,11 +47,14 @@ const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
                         target="_blank"
                         rel="noopener noreferrer"
                         class="btn btn-primary"
+                        data-i18n={`support.${method.id}.action`}
                       >
                         {method.actionLabel}
                       </a>
                     ) : (
-                      <span class="support-planned-note">{method.actionLabel}</span>
+                      <span class="support-planned-note" data-i18n={`support.${method.id}.action`}>
+                        {method.actionLabel}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -60,6 +64,7 @@ const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
                     <img
                       src={`${base}${method.qrImage}`}
                       alt={method.qrAlt ?? `QR ${method.name}`}
+                      data-i18n-alt={method.qrAlt ? `support.${method.id}.qrAlt` : undefined}
                       width="156"
                       height="156"
                       loading="lazy"
@@ -79,10 +84,12 @@ const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
     <div class="container">
       <div class="card help-card">
         <div class="help-copy">
-          <h2 class="help-title">{t.support.helpTitle}</h2>
-          <p class="help-desc">{t.support.helpDesc}</p>
+          <h2 class="help-title" data-i18n="support.helpTitle">{tUk('support.helpTitle')}</h2>
+          <p class="help-desc" data-i18n="support.helpDesc">{tUk('support.helpDesc')}</p>
           <ul class="help-list">
-            {t.support.helpItems.map((line) => <li>{line}</li>)}
+            <li data-i18n="support.helpItem1">{tUk('support.helpItem1')}</li>
+            <li data-i18n="support.helpItem2">{tUk('support.helpItem2')}</li>
+            <li data-i18n="support.helpItem3">{tUk('support.helpItem3')}</li>
           </ul>
         </div>
 
@@ -92,14 +99,15 @@ const methods = localizeSupportMethods(SUPPORT_METHODS, lang);
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-primary"
+            data-i18n="support.fillForm"
           >
-            {t.support.fillForm}
+            {tUk('support.fillForm')}
           </a>
-          <a href={withLang(base, lang, '/report/')} class="btn btn-secondary">
-            {t.support.reportBug}
+          <a href={`${base}/report/`} class="btn btn-secondary" data-i18n="support.reportBug">
+            {tUk('support.reportBug')}
           </a>
           <a
-            href="https://t.me/PerekladatskaBratva"
+            href={SITE_LINKS.telegram}
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-secondary"

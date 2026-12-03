@@ -2,33 +2,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-/**
- * Crowdin projects mapped by site project slug.
- * Uses Crowdin project slug (identifier) to resolve numeric projectId automatically,
- * or an explicit numeric projectId if provided.
- */
-const CROWDIN_PROJECTS = {
-  'persona-3-reload': {
-    identifier: 'persona-3-reload-ua',
-    projectId: process.env.CROWDIN_P3R_PROJECT_ID
-      ? Number(process.env.CROWDIN_P3R_PROJECT_ID)
-      : undefined,
-    languageId: 'uk',
-  },
-};
-
-/**
- * Google Sheets cells mapped by site project slug for texture localization progress.
- */
-const GOOGLE_SHEETS_TEXTURES = {
-  'persona-3-reload': {
-    spreadsheetId: '1gXsf2ZaUjUBJMoZf115Cv1QxsImZrPyhsfoVbUao--g',
-    range: "'Текстури'!B1",
-  },
-};
-
+const SYNC_CONFIG_PATH = path.resolve('src/data/project-sync.json');
 const OUTPUT_PATH = path.resolve('src/data/crowdin-progress.json');
 const TODAY = new Date().toISOString().slice(0, 10);
+
+async function loadSyncConfig() {
+  const raw = await fs.readFile(SYNC_CONFIG_PATH, 'utf-8');
+  return JSON.parse(raw);
+}
 
 function clampPercent(value) {
   return Math.max(0, Math.min(100, value));
@@ -206,11 +187,30 @@ function mergeEntry(snapshot, slug, patch) {
 }
 
 async function main() {
+  const syncConfig = await loadSyncConfig();
   const snapshot = {};
+
+  const crowdinEntries = Object.entries(syncConfig)
+    .filter(([, cfg]) => cfg && cfg.crowdin)
+    .map(([slug, cfg]) => {
+      const envKey = cfg.crowdin.projectIdEnv;
+      const envId = envKey && process.env[envKey] ? Number(process.env[envKey]) : undefined;
+      return [
+        slug,
+        {
+          identifier: cfg.crowdin.identifier,
+          projectId: cfg.crowdin.projectId ?? envId,
+          languageId: cfg.crowdin.languageId || 'uk',
+        },
+      ];
+    });
+
+  const sheetEntries = Object.entries(syncConfig)
+    .filter(([, cfg]) => cfg && cfg.googleSheets)
+    .map(([slug, cfg]) => [slug, cfg.googleSheets]);
 
   // 1. Crowdin sync (translation & approval)
   const crowdinToken = process.env.CROWDIN_API_TOKEN;
-  const crowdinEntries = Object.entries(CROWDIN_PROJECTS);
 
   if (!crowdinToken || crowdinEntries.length === 0) {
     console.log('Crowdin sync skipped (no CROWDIN_API_TOKEN); using manual translation/approval.');
@@ -234,7 +234,7 @@ async function main() {
           );
           continue;
         }
-        const progress = await fetchCrowdinProgress(projectId, cfg.languageId || 'uk', crowdinToken);
+        const progress = await fetchCrowdinProgress(projectId, cfg.languageId, crowdinToken);
         if (progress) {
           mergeEntry(snapshot, slug, progress);
           console.log(
@@ -249,7 +249,6 @@ async function main() {
 
   // 2. Google Sheets sync (textures via Service Account)
   const googleSaRaw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  const sheetEntries = Object.entries(GOOGLE_SHEETS_TEXTURES);
 
   if (!googleSaRaw || sheetEntries.length === 0) {
     console.log('Google Sheets sync skipped (no GOOGLE_SERVICE_ACCOUNT_JSON); using manual textures.');

@@ -1,0 +1,79 @@
+---
+import type { NewsItem } from '../data/news';
+
+interface Props {
+  items: NewsItem[];
+  showTag?: boolean;
+}
+
+const { items, showTag = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="news-list">
+  {
+    items.map((item) => {
+      const resolvedHref = item.url
+        ? item.isExternal
+          ? item.url
+          : `${base}${item.url}`
+        : undefined;
+
+      return (
+        <article class={`news-row ${item.image ? 'news-row-with-media' : ''}`}>
+          <div class="news-meta">
+            <time class="news-date" datetime={item.date}>
+              {item.date}
+            </time>
+            {showTag && <span class="badge badge-muted">{item.tag}</span>}
+          </div>
+
+          <div class="news-content">
+            <h3 class="news-title">
+              {resolvedHref ? (
+                <a
+                  href={resolvedHref}
+                  target={item.isExternal ? '_blank' : undefined}
+                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                  class="news-title-link"
+                >
+                  {item.title}
+                </a>
+              ) : (
+                item.title
+              )}
+            </h3>
+            <p class="news-summary">{item.summary}</p>
+            {resolvedHref && item.urlLabel && (
+              <div class="news-action">
+                <a
+                  href={resolvedHref}
+                  target={item.isExternal ? '_blank' : undefined}
+                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                  class="text-link"
+                >
+                  {item.urlLabel}
+                </a>
+              </div>
+            )}
+          </div>
+
+          {item.image && (
+            <div class="news-thumb-wrap">
+              <div class="ratio-16x9 news-thumb-box">
+                <img
+                  src={`${base}${item.image}`}
+                  alt={item.imageAlt ?? item.title}
+                  width="320"
+                  height="180"
+                  loading="lazy"
+                  class="news-thumb-img"
+                />
+              </div>
+            </div>
+          )}
+        </article>
+      );
+    })
+  }
+</div>

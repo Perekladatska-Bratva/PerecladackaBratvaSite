@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
+import ProgressBar from '../components/ProgressBar.astro';
+import NewsList from '../components/NewsList.astro';
 import {
   PROJECTS,
   MYSTERY_PROJECTS,
@@ -10,69 +12,67 @@ import {
 import { NEWS_ITEMS } from '../data/news';
 import { MOD_FAQ } from '../data/faq';
 import { RECRUITMENT_FORM_URL } from '../data/support';
-import { FINANCIAL_SUPPORTERS, CONTRIBUTION_SUPPORTERS } from '../data/supporters';
-import { REPORT_CONFIG } from '../data/report';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeProject, localizeFaq, localizeSupporters } from '../i18n/content';
+import { SUPPORTERS } from '../data/supporters';
+import { SITE_LINKS } from '../data/links';
+import { tUk } from '../i18n/dictionary';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
 
-const localizedProjects = PROJECTS.map((p) => localizeProject(p, lang));
-const completedCount = localizedProjects.filter((p) => p.status === 'completed').length;
-const activeCount = localizedProjects.filter((p) => p.status === 'in-progress').length;
+const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
+const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
 const upcomingCount = MYSTERY_PROJECTS.length;
-const totalCount = localizedProjects.length + upcomingCount;
+const totalCount = PROJECTS.length + upcomingCount;
 
-const featuredProject =
-  localizedProjects.find((p) => p.status === 'completed') ?? localizedProjects[0];
+const featuredProject = PROJECTS.find((p) => p.status === 'completed') ?? PROJECTS[0];
 const featuredProgress = getProjectProgress(featuredProject);
-const otherProjects = localizedProjects.filter((p) => p.slug !== featuredProject.slug);
+const otherProjects = PROJECTS.filter((p) => p.slug !== featuredProject.slug);
 
-const faqItems = localizeFaq(MOD_FAQ, lang);
-const financialList = localizeSupporters(FINANCIAL_SUPPORTERS, lang);
-const contributionList = localizeSupporters(CONTRIBUTION_SUPPORTERS, lang);
+const indexedSupporters = SUPPORTERS.map((item, idx) => ({ item, idx }));
+const financialList = indexedSupporters.filter((x) => x.item.category === 'financial');
+const contributionList = indexedSupporters.filter((x) => x.item.category === 'contribution');
 const financialTrack = [...financialList, ...financialList];
 const contributionTrack = [...contributionList, ...contributionList];
 ---
 
-<BaseLayout title={t.meta.homeTitle} lang={lang}>
+<BaseLayout
+  title={tUk('meta.homeTitle')}
+  titleKey="meta.homeTitle"
+  description={tUk('meta.defaultDesc')}
+>
   <!-- Clean Editorial Hero -->
   <section class="hero-section">
     <div class="container hero-grid">
       <div class="hero-copy hero-enter">
-        <p class="hero-kicker">{t.home.kicker}</p>
-        <h1 class="hero-title">{t.home.h1}</h1>
-        <p class="hero-lead">{t.home.lead}</p>
+        <p class="hero-kicker" data-i18n="home.kicker">{tUk('home.kicker')}</p>
+        <h1 class="hero-title" data-i18n="home.h1">{tUk('home.h1')}</h1>
+        <p class="hero-lead" data-i18n="home.lead">{tUk('home.lead')}</p>
 
         <div class="hero-actions">
-          <a href={withLang(base, lang, '/projects/')} class="btn btn-primary">
-            {t.home.ctaPrimary}
+          <a href={`${base}/projects/`} class="btn btn-primary" data-i18n="home.ctaPrimary">
+            {tUk('home.ctaPrimary')}
           </a>
           <a
-            href={lang === 'en' ? '#partner' : withLang(base, lang, '/support/')}
+            href={`${base}/support/`}
+            data-lang-href-uk={`${base}/support/`}
+            data-lang-href-en="#partner"
             class="btn btn-secondary"
+            data-i18n="home.ctaSecondary"
           >
-            {t.home.ctaSecondary}
+            {tUk('home.ctaSecondary')}
           </a>
         </div>
 
-        <dl class="hero-facts" aria-label={t.home.projectsTitle}>
+        <dl class="hero-facts" aria-label={tUk('home.projectsTitle')} data-i18n-aria="home.projectsTitle">
           <div class="hero-fact">
-            <dt>{t.home.statCompleted}</dt>
+            <dt data-i18n="home.statCompleted">{tUk('home.statCompleted')}</dt>
             <dd>{completedCount}</dd>
           </div>
           <div class="hero-fact">
-            <dt>{t.home.statActive}</dt>
+            <dt data-i18n="home.statActive">{tUk('home.statActive')}</dt>
             <dd>{activeCount}</dd>
           </div>
           <div class="hero-fact">
-            <dt>{t.home.statUpcoming}</dt>
+            <dt data-i18n="home.statUpcoming">{tUk('home.statUpcoming')}</dt>
             <dd>{upcomingCount}+</dd>
           </div>
         </dl>
@@ -81,7 +81,8 @@ const contributionTrack = [...contributionList, ...contributionList];
       <div class="hero-mark hero-enter-delay">
         <img
           src={`${base}/images/logo.png`}
-          alt={`${t.brandFull} logo`}
+          alt={tUk('brand.logoAlt')}
+          data-i18n-alt="brand.logoAlt"
           width="420"
           height="463"
           class="hero-logo-img"
@@ -90,22 +91,26 @@ const contributionTrack = [...contributionList, ...contributionList];
     </div>
   </section>
 
-  <!-- Projects Showcase (Steam Header Covers) -->
+  <!-- Projects Showcase -->
   <section class="section section-alt" id="projects">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h2 class="section-title">{t.home.projectsTitle}</h2>
-          <p class="section-subtitle">{t.home.projectsSubtitle}</p>
+          <h2 class="section-title" data-i18n="home.projectsTitle">{tUk('home.projectsTitle')}</h2>
+          <p class="section-subtitle" data-i18n="home.projectsSubtitle">{tUk('home.projectsSubtitle')}</p>
         </div>
-        <a href={withLang(base, lang, '/projects/')} class="text-link">
-          {t.home.allProjects} ({totalCount})
+        <a
+          href={`${base}/projects/`}
+          class="text-link"
+          data-i18n="home.allProjects"
+          data-i18n-suffix={` (${totalCount})`}
+        >
+          {tUk('home.allProjects')} ({totalCount})
         </a>
       </div>
 
-      <!-- Featured Completed Release -->
       <a
-        href={withLang(base, lang, `/projects/${featuredProject.slug}/`)}
+        href={`${base}/projects/${featuredProject.slug}/`}
         class="card card-link featured-card"
       >
         <div class="featured-media">
@@ -122,36 +127,33 @@ const contributionTrack = [...contributionList, ...contributionList];
 
         <div class="featured-body">
           <div class="featured-meta-row">
-            <StatusBadge status={featuredProject.status} lang={lang} />
+            <StatusBadge status={featuredProject.status} />
             <span class="featured-year">{featuredProject.dateValue}</span>
           </div>
 
           <h3 class="featured-title">{featuredProject.title}</h3>
-          <p class="featured-genre">{featuredProject.genre}</p>
-          <p class="featured-desc">{featuredProject.shortDescription}</p>
+          <p class="featured-genre" data-i18n={`project.${featuredProject.slug}.genre`}>
+            {featuredProject.genre}
+          </p>
+          <p class="featured-desc" data-i18n={`project.${featuredProject.slug}.shortDesc`}>
+            {featuredProject.shortDescription}
+          </p>
 
           <div class="featured-footer">
-            <div class="progress-block">
-              <div class="progress-row">
-                <span>{t.home.readinessLabel}</span>
-                <span class="progress-value">{featuredProgress.translation}%</span>
-              </div>
-              <div class="progress-track">
-                <div
-                  class="progress-fill completed"
-                  style={`width: ${featuredProgress.translation}%`}
-                />
-              </div>
-            </div>
-
+            <ProgressBar
+              labelKey="home.readinessLabel"
+              value={featuredProgress.translation}
+              completed={true}
+            />
             <div class="featured-cta-row">
-              <span class="card-cta-label">{t.home.downloadCta}</span>
+              <span class="card-cta-label" data-i18n="home.downloadCta">
+                {tUk('home.downloadCta')}
+              </span>
             </div>
           </div>
         </div>
       </a>
 
-      <!-- Active Projects in Development -->
       <div class="projects-grid active-projects-grid">
         {
           otherProjects.map((project) => {
@@ -159,7 +161,7 @@ const contributionTrack = [...contributionList, ...contributionList];
 
             return (
               <a
-                href={withLang(base, lang, `/projects/${project.slug}/`)}
+                href={`${base}/projects/${project.slug}/`}
                 class="card card-link home-project-card"
               >
                 <div class="ratio-header home-card-media">
@@ -175,30 +177,24 @@ const contributionTrack = [...contributionList, ...contributionList];
 
                 <div class="home-card-body">
                   <div class="featured-meta-row">
-                    <StatusBadge status={project.status} lang={lang} />
+                    <StatusBadge status={project.status} />
                     <span class="featured-year">{project.dateValue}</span>
                   </div>
 
                   <h3 class="home-card-title">{project.title}</h3>
-                  <p class="featured-genre">{project.genre}</p>
-                  <p class="home-card-desc">{project.shortDescription}</p>
+                  <p class="featured-genre" data-i18n={`project.${project.slug}.genre`}>
+                    {project.genre}
+                  </p>
+                  <p class="home-card-desc" data-i18n={`project.${project.slug}.shortDesc`}>
+                    {project.shortDescription}
+                  </p>
 
                   <div class="featured-footer">
-                    <div class="progress-block">
-                      <div class="progress-row">
-                        <span>{t.home.progressLabel}</span>
-                        <span class="progress-value">{progress.translation}%</span>
-                      </div>
-                      <div class="progress-track">
-                        <div
-                          class="progress-fill"
-                          style={`width: ${progress.translation}%`}
-                        />
-                      </div>
-                    </div>
-
+                    <ProgressBar labelKey="home.progressLabel" value={progress.translation} />
                     <div class="featured-cta-row">
-                      <span class="card-cta-label">{t.home.openProjectCta}</span>
+                      <span class="card-cta-label" data-i18n="home.openProjectCta">
+                        {tUk('home.openProjectCta')}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -210,143 +206,86 @@ const contributionTrack = [...contributionList, ...contributionList];
     </div>
   </section>
 
-  <!-- Ukrainian: Telegram News | English: Partner / Developer Inquiry (no news on EN) -->
-  {
-    lang === 'uk' ? (
-      <section class="section" id="news">
-        <div class="container">
-          <div class="section-header">
-            <div class="section-header-copy">
-              <h2 class="section-title">{t.home.newsTitle}</h2>
-              <p class="section-subtitle">{t.home.newsSubtitle}</p>
-            </div>
-            <a
-              href="https://t.me/PerekladatskaBratva"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-link"
-            >
-              {t.home.newsMore}
-            </a>
-          </div>
-
-          <div class="news-list">
-            {
-              NEWS_ITEMS.slice(0, 6).map((item) => {
-                const resolvedHref = item.url
-                  ? item.isExternal
-                    ? item.url
-                    : `${base}${item.url}`
-                  : undefined;
-
-                return (
-                  <article class={`news-row ${item.image ? 'news-row-with-media' : ''}`}>
-                    <div class="news-meta">
-                      <time class="news-date" datetime={item.date}>{item.date}</time>
-                      <span class="badge badge-muted">{item.tag}</span>
-                    </div>
-
-                    <div class="news-content">
-                      <h3 class="news-title">
-                        {resolvedHref ? (
-                          <a
-                            href={resolvedHref}
-                            target={item.isExternal ? '_blank' : undefined}
-                            rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                            class="news-title-link"
-                          >
-                            {item.title}
-                          </a>
-                        ) : (
-                          item.title
-                        )}
-                      </h3>
-                      <p class="news-summary">{item.summary}</p>
-                      {resolvedHref && item.urlLabel && (
-                        <div class="news-action">
-                          <a
-                            href={resolvedHref}
-                            target={item.isExternal ? '_blank' : undefined}
-                            rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                            class="text-link"
-                          >
-                            {item.urlLabel}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    {item.image && (
-                      <div class="news-thumb-wrap">
-                        <div class="ratio-16x9 news-thumb-box">
-                          <img
-                            src={`${base}${item.image}`}
-                            alt={item.imageAlt ?? item.title}
-                            width="320"
-                            height="180"
-                            loading="lazy"
-                            class="news-thumb-img"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                );
-              })
-            }
-          </div>
+  <!-- Ukrainian: Telegram News -->
+  <section class="section" id="news" data-lang-only="uk">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-header-copy">
+          <h2 class="section-title" data-i18n="home.newsTitle">{tUk('home.newsTitle')}</h2>
+          <p class="section-subtitle" data-i18n="home.newsSubtitle">{tUk('home.newsSubtitle')}</p>
         </div>
-      </section>
-    ) : (
-      <section class="section" id="partner">
-        <div class="container">
-          <div class="card partner-card">
-            <div class="partner-copy">
-              <p class="hero-kicker">For developers & publishers</p>
-              <h2 class="partner-title">{UI.en.home.partnerTitle}</h2>
-              <p class="partner-desc">{UI.en.home.partnerDesc}</p>
-            </div>
+        <a
+          href={SITE_LINKS.telegram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-link"
+          data-i18n="home.newsMore"
+        >
+          {tUk('home.newsMore')}
+        </a>
+      </div>
 
-            <div class="partner-actions">
-              <a
-                href={`mailto:${REPORT_CONFIG.email}?subject=Ukrainian%20Localization%20Inquiry`}
-                class="btn btn-primary"
-              >
-                {UI.en.home.partnerEmailCta}
-              </a>
-              <a href={withLang(base, lang, '/projects/')} class="btn btn-secondary">
-                {UI.en.home.partnerProjectsCta}
-              </a>
-              <p class="partner-email-note">{REPORT_CONFIG.email}</p>
-            </div>
-          </div>
+      <NewsList items={NEWS_ITEMS.slice(0, 6)} showTag={true} />
+    </div>
+  </section>
+
+  <!-- English: Partner / Developer Inquiry -->
+  <section class="section" id="partner" data-lang-only="en">
+    <div class="container">
+      <div class="card partner-card">
+        <div class="partner-copy">
+          <p class="hero-kicker" data-i18n="home.partnerKicker">{tUk('home.partnerKicker')}</p>
+          <h2 class="partner-title" data-i18n="home.partnerTitle">{tUk('home.partnerTitle')}</h2>
+          <p class="partner-desc" data-i18n="home.partnerDesc">{tUk('home.partnerDesc')}</p>
         </div>
-      </section>
-    )
-  }
+
+        <div class="partner-actions">
+          <a
+            href={`mailto:${SITE_LINKS.email}?subject=Ukrainian%20Localization%20Inquiry`}
+            class="btn btn-primary"
+            data-i18n="home.partnerEmailCta"
+          >
+            {tUk('home.partnerEmailCta')}
+          </a>
+          <a href={`${base}/projects/`} class="btn btn-secondary" data-i18n="home.partnerProjectsCta">
+            {tUk('home.partnerProjectsCta')}
+          </a>
+          <p class="partner-email-note">{SITE_LINKS.email}</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- FAQ -->
   <section class="section section-alt" id="faq">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h2 class="section-title">{t.home.faqTitle}</h2>
-          <p class="section-subtitle">{t.home.faqSubtitle}</p>
+          <h2 class="section-title" data-i18n="home.faqTitle">{tUk('home.faqTitle')}</h2>
+          <p class="section-subtitle" data-i18n="home.faqSubtitle">{tUk('home.faqSubtitle')}</p>
         </div>
-        <a href={withLang(base, lang, '/report/')} class="text-link">
-          {t.home.faqReportLink}
+        <a href={`${base}/report/`} class="text-link" data-i18n="home.faqReportLink">
+          {tUk('home.faqReportLink')}
         </a>
       </div>
 
       <div class="faq-grid">
         {
-          faqItems.map((entry) => (
+          MOD_FAQ.map((entry) => (
             <article class="faq-item">
-              <h3 class="faq-question">{entry.question}</h3>
-              <p class="faq-answer">{entry.answer}</p>
+              <h3 class="faq-question" data-i18n={`faq.${entry.id}.q`}>
+                {entry.question}
+              </h3>
+              <p class="faq-answer" data-i18n={`faq.${entry.id}.a`}>
+                {entry.answer}
+              </p>
               {entry.linkHref && entry.linkLabel && (
                 <p class="faq-link-row">
-                  <a href={withLang(base, lang, entry.linkHref)} class="text-link">
+                  <a
+                    href={`${base}${entry.linkHref}`}
+                    class="text-link"
+                    data-i18n={`faq.${entry.id}.link`}
+                  >
                     {entry.linkLabel}
                   </a>
                 </p>
@@ -363,36 +302,57 @@ const contributionTrack = [...contributionList, ...contributionList];
     <div class="container">
       <div class="card support-banner">
         <div class="support-banner-copy">
-          <h2 class="support-banner-title">{t.home.supportTitle}</h2>
-          <p class="support-banner-desc">{t.home.supportDesc}</p>
+          <h2 class="support-banner-title" data-i18n="home.supportTitle">{tUk('home.supportTitle')}</h2>
+          <p class="support-banner-desc" data-i18n="home.supportDesc">{tUk('home.supportDesc')}</p>
         </div>
         <div class="support-banner-actions">
-          <a href={withLang(base, lang, '/support/')} class="btn btn-primary">
-            {t.home.supportCta}
+          <a href={`${base}/support/`} class="btn btn-primary" data-i18n="home.supportCta">
+            {tUk('home.supportCta')}
           </a>
           <a
             href={RECRUITMENT_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-secondary"
+            data-i18n="home.joinCta"
           >
-            {t.home.joinCta}
+            {tUk('home.joinCta')}
           </a>
         </div>
       </div>
 
-      <div class="supporters-block">
+      <div class="supporters-block" id="supporters-block">
         <div class="supporters-head">
-          <h2 class="supporters-title">{t.home.thanksTitle}</h2>
-          <p class="supporters-subtitle">{t.home.thanksSubtitle}</p>
+          <div class="supporters-head-copy">
+            <h2 class="supporters-title" data-i18n="home.thanksTitle">{tUk('home.thanksTitle')}</h2>
+            <p class="supporters-subtitle" data-i18n="home.thanksSubtitle">{tUk('home.thanksSubtitle')}</p>
+          </div>
+          <button
+            type="button"
+            class="marquee-toggle-btn"
+            id="marquee-toggle"
+            aria-pressed="false"
+            aria-label={tUk('home.marqueePauseAria')}
+          >
+            <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="marquee-toggle-label" data-i18n="home.marqueePause">
+              {tUk('home.marqueePause')}
+            </span>
+          </button>
         </div>
 
         <div class="marquee-group">
-          <h3 class="marquee-label">{t.home.thanksFinancial}</h3>
+          <h3 class="marquee-label" data-i18n="home.thanksFinancial">{tUk('home.thanksFinancial')}</h3>
           <div class="marquee-wrap card">
             <div class="marquee-track">
               {
-                financialTrack.map((item) =>
+                financialTrack.map(({ item, idx }) =>
                   item.link ? (
                     <a
                       href={item.link}
@@ -400,13 +360,25 @@ const contributionTrack = [...contributionList, ...contributionList];
                       rel="noopener noreferrer"
                       class="supporter-pill supporter-pill-link"
                     >
-                      <span class="supporter-name">{item.name}</span>
-                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-name" data-i18n={`supporter.${idx}.name`}>
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span class="supporter-note" data-i18n={`supporter.${idx}.note`}>
+                          - {item.note}
+                        </span>
+                      )}
                     </a>
                   ) : (
                     <span class="supporter-pill">
-                      <span class="supporter-name">{item.name}</span>
-                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-name" data-i18n={`supporter.${idx}.name`}>
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span class="supporter-note" data-i18n={`supporter.${idx}.note`}>
+                          - {item.note}
+                        </span>
+                      )}
                     </span>
                   ),
                 )
@@ -416,22 +388,29 @@ const contributionTrack = [...contributionList, ...contributionList];
         </div>
 
         <div class="marquee-group">
-          <h3 class="marquee-label">{t.home.thanksContribution}</h3>
+          <h3 class="marquee-label" data-i18n="home.thanksContribution">{tUk('home.thanksContribution')}</h3>
           <div class="marquee-wrap card">
             <div class="marquee-track marquee-track-slow">
               {
-                contributionTrack.map((item) =>
+                contributionTrack.map(({ item, idx }) =>
                   item.extraLinks && item.extraLinks.length > 0 ? (
                     <span class="supporter-pill">
-                      <span class="supporter-name">{item.name}</span>
-                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-name" data-i18n={`supporter.${idx}.name`}>
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span class="supporter-note" data-i18n={`supporter.${idx}.note`}>
+                          - {item.note}
+                        </span>
+                      )}
                       <span class="supporter-links-inline">
-                        {item.extraLinks.map((extra) => (
+                        {item.extraLinks.map((extra, eIdx) => (
                           <a
                             href={extra.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="supporter-inline-link"
+                            data-i18n={`supporter.${idx}.extra.${eIdx}`}
                           >
                             {extra.label}
                           </a>
@@ -445,13 +424,25 @@ const contributionTrack = [...contributionList, ...contributionList];
                       rel="noopener noreferrer"
                       class="supporter-pill supporter-pill-link"
                     >
-                      <span class="supporter-name">{item.name}</span>
-                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-name" data-i18n={`supporter.${idx}.name`}>
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span class="supporter-note" data-i18n={`supporter.${idx}.note`}>
+                          - {item.note}
+                        </span>
+                      )}
                     </a>
                   ) : (
                     <span class="supporter-pill">
-                      <span class="supporter-name">{item.name}</span>
-                      {item.note && <span class="supporter-note">- {item.note}</span>}
+                      <span class="supporter-name" data-i18n={`supporter.${idx}.name`}>
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span class="supporter-note" data-i18n={`supporter.${idx}.note`}>
+                          - {item.note}
+                        </span>
+                      )}
                     </span>
                   ),
                 )
@@ -463,6 +454,37 @@ const contributionTrack = [...contributionList, ...contributionList];
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var block = document.getElementById('supporters-block');
+    var btn = document.getElementById('marquee-toggle');
+    var labelEl = document.getElementById('marquee-toggle-label');
+    if (!block || !btn || !labelEl) return;
+
+    function tr(key, fallback) {
+      return window.pbI18n ? window.pbI18n.t(key) : fallback;
+    }
+
+    function syncLabel() {
+      var paused = block.classList.contains('is-paused');
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.setAttribute(
+        'aria-label',
+        paused ? tr('home.marqueePlayAria', 'Resume') : tr('home.marqueePauseAria', 'Pause'),
+      );
+      labelEl.setAttribute('data-i18n', paused ? 'home.marqueePlay' : 'home.marqueePause');
+      labelEl.textContent = paused ? tr('home.marqueePlay', 'Resume') : tr('home.marqueePause', 'Pause');
+    }
+
+    btn.addEventListener('click', function () {
+      block.classList.toggle('is-paused');
+      syncLabel();
+    });
+
+    window.addEventListener('pb:langchange', syncLabel);
+  })();
+</script>
 
 <style>
   .hero-section {
@@ -489,7 +511,7 @@ const contributionTrack = [...contributionList, ...contributionList];
   }
 
   .hero-title {
-    font-size: 3.125rem;
+    font-size: clamp(1.875rem, 4.2vw, 3.125rem);
     font-weight: 600;
     line-height: 1.08;
     letter-spacing: -0.03em;
@@ -580,8 +602,7 @@ const contributionTrack = [...contributionList, ...contributionList];
   }
 
   .featured-img,
-  .home-card-img,
-  .news-thumb-img {
+  .home-card-img {
     object-fit: cover;
   }
 
@@ -669,7 +690,6 @@ const contributionTrack = [...contributionList, ...contributionList];
     margin-bottom: 20px;
   }
 
-  /* English Partner Inquiry Card */
   .partner-card {
     padding: 36px;
     display: grid;
@@ -680,7 +700,7 @@ const contributionTrack = [...contributionList, ...contributionList];
   }
 
   .partner-title {
-    font-size: 1.75rem;
+    font-size: 1.625rem;
     font-weight: 500;
     margin-bottom: 12px;
   }
@@ -708,70 +728,6 @@ const contributionTrack = [...contributionList, ...contributionList];
     margin-top: 4px;
   }
 
-  /* Editorial News List */
-  .news-list {
-    border-top: 1px solid var(--border-strong);
-  }
-
-  .news-row {
-    display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
-    grid-gap: 24px;
-    gap: 24px;
-    align-items: start;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .news-row-with-media {
-    grid-template-columns: 160px minmax(0, 1fr) 240px;
-  }
-
-  .news-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .news-date {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 8px;
-  }
-
-  .news-title {
-    font-size: 1.125rem;
-    font-weight: 500;
-    line-height: 1.35;
-    margin-bottom: 8px;
-  }
-
-  .news-title-link {
-    transition: color var(--transition);
-  }
-
-  .news-title-link:hover {
-    color: var(--accent-ink);
-  }
-
-  .news-summary {
-    font-size: 0.9375rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
-
-  .news-action {
-    margin-top: 12px;
-  }
-
-  .news-thumb-box {
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
-  }
-
-  /* Open FAQ Grid */
   .faq-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -802,20 +758,18 @@ const contributionTrack = [...contributionList, ...contributionList];
     margin-top: 10px;
   }
 
-  /* Support Callout & Supporters Marquee */
   .support-banner {
-    padding: 32px 36px;
+    padding: 36px;
+    background-color: var(--bg-alt);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 48px;
+    gap: 24px;
   }
 
   .support-banner-copy {
     max-width: 620px;
-    margin-right: 24px;
-    margin-bottom: 12px;
   }
 
   .support-banner-title {
@@ -832,30 +786,71 @@ const contributionTrack = [...contributionList, ...contributionList];
   .support-banner-actions {
     display: flex;
     flex-wrap: wrap;
+    gap: 10px;
   }
 
-  .support-banner-actions .btn {
-    margin-right: 12px;
-    margin-bottom: 8px;
-  }
-
-  .support-banner-actions .btn:last-child {
-    margin-right: 0;
+  /* Supporters Marquee + Pause Control */
+  .supporters-block {
+    margin-top: 56px;
   }
 
   .supporters-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
     margin-bottom: 24px;
   }
 
+  .supporters-head-copy {
+    max-width: 680px;
+  }
+
   .supporters-title {
-    font-size: 1.375rem;
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
     font-weight: 500;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
 
   .supporters-subtitle {
     font-size: 0.9375rem;
     color: var(--text-secondary);
+  }
+
+  .marquee-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .marquee-toggle-btn:hover {
+    background-color: var(--bg-alt);
+    border-color: var(--text-primary);
+  }
+
+  .marquee-toggle-btn .icon-play {
+    display: none;
+  }
+
+  .supporters-block.is-paused .marquee-toggle-btn .icon-pause {
+    display: none;
+  }
+
+  .supporters-block.is-paused .marquee-toggle-btn .icon-play {
+    display: block;
   }
 
   .marquee-group {
@@ -870,49 +865,55 @@ const contributionTrack = [...contributionList, ...contributionList];
     font-family: var(--font-body);
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 8px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
   }
 
   .marquee-wrap {
     overflow: hidden;
-    padding: 12px 0;
+    padding: 14px 0;
   }
 
   .marquee-track {
     display: flex;
-    width: -webkit-max-content;
     width: max-content;
-    -webkit-animation: pb-marquee 28s linear infinite;
-    animation: pb-marquee 28s linear infinite;
+    animation: pb-marquee 34s linear infinite;
   }
 
   .marquee-track-slow {
-    -webkit-animation-duration: 34s;
-    animation-duration: 34s;
+    animation-duration: 42s;
   }
 
-  .marquee-wrap:hover .marquee-track {
-    -webkit-animation-play-state: paused;
+  .marquee-wrap:hover .marquee-track,
+  .supporters-block.is-paused .marquee-track {
     animation-play-state: paused;
+  }
+
+  @keyframes pb-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   .supporter-pill {
     display: inline-flex;
     align-items: center;
-    padding: 8px 16px;
-    margin-right: 10px;
+    gap: 6px;
+    padding: 8px 14px;
+    margin-right: 12px;
     border-radius: var(--radius-sm);
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-alt);
     border: 1px solid var(--border-subtle);
     font-size: 0.875rem;
     white-space: nowrap;
-    flex-shrink: 0;
   }
 
   .supporter-pill-link:hover {
     border-color: var(--accent);
-    background-color: var(--accent-tint);
+    color: var(--accent-ink);
   }
 
   .supporter-name {
@@ -922,160 +923,76 @@ const contributionTrack = [...contributionList, ...contributionList];
 
   .supporter-note {
     color: var(--text-secondary);
-    margin-left: 6px;
   }
 
   .supporter-links-inline {
     display: inline-flex;
-    align-items: center;
-    margin-left: 10px;
-    padding-left: 10px;
-    border-left: 1px solid var(--border-subtle);
+    gap: 8px;
+    margin-left: 4px;
   }
 
   .supporter-inline-link {
-    font-size: 0.8125rem;
-    font-weight: 600;
     color: var(--accent-ink);
-    margin-right: 8px;
-  }
-
-  .supporter-inline-link:last-child {
-    margin-right: 0;
-  }
-
-  .supporter-inline-link:hover {
+    font-weight: 600;
     text-decoration: underline;
-  }
-
-  @-webkit-keyframes pb-marquee {
-    0% {
-      -webkit-transform: translateX(0);
-      transform: translateX(0);
-    }
-    100% {
-      -webkit-transform: translateX(-50%);
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes pb-marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
+    text-underline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .marquee-track {
-      -webkit-animation: none;
       animation: none;
       flex-wrap: wrap;
       width: auto;
-      padding: 0 12px;
+      padding: 0 14px;
+      gap: 8px;
     }
 
-    .supporter-pill {
-      margin-bottom: 8px;
+    .marquee-toggle-btn {
+      display: none;
     }
   }
 
   @media (max-width: 960px) {
-    .hero-section {
-      min-height: 0;
-      display: block;
-    }
-
     .hero-grid,
-    .partner-card {
-      grid-template-columns: 1fr;
-      grid-gap: 28px;
-      gap: 28px;
-    }
-
-    .hero-title {
-      font-size: 2.375rem;
-    }
-
-    .hero-logo-img {
-      max-width: 280px;
-    }
-
-    .featured-card {
-      grid-template-columns: 1fr;
-    }
-
-    .featured-media {
-      border-right: none;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .news-row,
-    .news-row-with-media {
-      grid-template-columns: 1fr;
-      grid-gap: 14px;
-      gap: 14px;
-    }
-
-    .news-meta {
-      flex-direction: row;
-      align-items: center;
-    }
-
-    .news-date {
-      margin-bottom: 0;
-      margin-right: 12px;
-    }
-
-    .news-thumb-wrap {
-      max-width: 340px;
-    }
-
+    .featured-card,
+    .partner-card,
     .faq-grid {
       grid-template-columns: 1fr;
-      grid-gap: 24px;
-      gap: 24px;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero-section {
-      padding: 40px 0 48px;
     }
 
-    .hero-title {
-      font-size: 1.875rem;
+    .hero-mark {
+      order: -1;
     }
 
     .hero-logo-img {
       max-width: 240px;
     }
 
-    .hero-actions .btn {
-      width: 100%;
-      margin-right: 0;
+    .featured-media {
+      border-right: none;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-section {
+      min-height: auto;
+      padding: 36px 0 48px;
     }
 
     .featured-body,
     .home-card-body,
-    .partner-card {
+    .partner-card,
+    .support-banner {
       padding: 20px;
     }
 
-    .support-banner {
-      padding: 22px;
+    .hero-facts {
+      grid-gap: 12px;
+      gap: 12px;
     }
 
-    .support-banner-copy {
-      margin-right: 0;
-    }
-
-    .support-banner-actions {
-      width: 100%;
-    }
-
+    .hero-actions .btn,
     .support-banner-actions .btn {
       width: 100%;
       margin-right: 0;

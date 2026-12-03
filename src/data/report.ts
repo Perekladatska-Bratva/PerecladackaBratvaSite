@@ -1,12 +1,8 @@
+import { SITE_LINKS } from './links';
+
 export const REPORT_CONFIG = {
-  email: 'perekladatskabratva@gmail.com',
-  /**
-   * За замовчуванням використано FormSubmit (підтримує завантаження фото на пошту
-   * після одноразового підтвердження адреси в першому листі).
-   * За бажанням замініть на ваш Formspree endpoint (https://formspree.io/f/XXXXXXXX)
-   * або Web3Forms (https://api.web3forms.com/submit).
-   */
-  endpoint: 'https://formsubmit.co/perekladatskabratva@gmail.com',
+  email: SITE_LINKS.email,
+  endpoint: `https://formsubmit.co/${SITE_LINKS.email}`,
   maxFileSizeMb: 5,
 };
 

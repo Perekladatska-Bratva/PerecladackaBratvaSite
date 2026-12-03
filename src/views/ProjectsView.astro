@@ -1,65 +1,93 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
+import ProgressBar from '../components/ProgressBar.astro';
 import {
   PROJECTS,
   MYSTERY_PROJECTS,
   getSteamHeaderUrl,
   getProjectProgress,
 } from '../data/projects';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeProject, localizeMysteryProject } from '../i18n/content';
+import { SITE_LINKS } from '../data/links';
+import { tUk } from '../i18n/dictionary';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
-
-const localizedProjects = PROJECTS.map((p) => localizeProject(p, lang));
-const localizedMystery = MYSTERY_PROJECTS.map((m) => localizeMysteryProject(m, lang));
-const completedCount = localizedProjects.filter((p) => p.status === 'completed').length;
-const activeCount = localizedProjects.filter((p) => p.status === 'in-progress').length;
-const upcomingCount = localizedMystery.length;
-const totalCount = localizedProjects.length + upcomingCount;
+const completedCount = PROJECTS.filter((p) => p.status === 'completed').length;
+const activeCount = PROJECTS.filter((p) => p.status === 'in-progress').length;
+const upcomingCount = MYSTERY_PROJECTS.length;
+const totalCount = PROJECTS.length + upcomingCount;
 ---
 
-<BaseLayout title={t.meta.projectsTitle} description={t.meta.projectsDesc} lang={lang}>
+<BaseLayout
+  title={tUk('meta.projectsTitle')}
+  titleKey="meta.projectsTitle"
+  description={tUk('meta.projectsDesc')}
+>
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h1 class="section-title">{t.projects.title}</h1>
-          <p class="section-subtitle">{t.projects.subtitle}</p>
+          <h1 class="section-title" data-i18n="projects.title">{tUk('projects.title')}</h1>
+          <p class="section-subtitle" data-i18n="projects.subtitle">{tUk('projects.subtitle')}</p>
         </div>
 
-        <div class="filter-bar" role="tablist" aria-label={t.projects.title}>
-          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">
-            {t.projects.filterAll} ({totalCount})
+        <div class="filter-bar" role="tablist" aria-label={tUk('projects.title')} data-i18n-aria="projects.title">
+          <button
+            type="button"
+            class="filter-btn is-active"
+            data-filter="all"
+            role="tab"
+            aria-selected="true"
+            data-i18n="projects.filterAll"
+            data-i18n-suffix={` (${totalCount})`}
+          >
+            {tUk('projects.filterAll')} ({totalCount})
           </button>
-          <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
-            {t.projects.filterCompleted} ({completedCount})
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="completed"
+            role="tab"
+            aria-selected="false"
+            data-i18n="projects.filterCompleted"
+            data-i18n-suffix={` (${completedCount})`}
+          >
+            {tUk('projects.filterCompleted')} ({completedCount})
           </button>
-          <button type="button" class="filter-btn" data-filter="in-progress" role="tab" aria-selected="false">
-            {t.projects.filterActive} ({activeCount})
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="in-progress"
+            role="tab"
+            aria-selected="false"
+            data-i18n="projects.filterActive"
+            data-i18n-suffix={` (${activeCount})`}
+          >
+            {tUk('projects.filterActive')} ({activeCount})
           </button>
-          <button type="button" class="filter-btn" data-filter="upcoming" role="tab" aria-selected="false">
-            {t.projects.filterUpcoming} ({upcomingCount})
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter="upcoming"
+            role="tab"
+            aria-selected="false"
+            data-i18n="projects.filterUpcoming"
+            data-i18n-suffix={` (${upcomingCount})`}
+          >
+            {tUk('projects.filterUpcoming')} ({upcomingCount})
           </button>
         </div>
       </div>
 
       <div class="projects-grid" id="projects-grid">
         {
-          localizedProjects.map((project) => {
+          PROJECTS.map((project) => {
             const progress = getProjectProgress(project);
             const isCompleted = project.status === 'completed';
 
             return (
               <a
-                href={withLang(base, lang, `/projects/${project.slug}/`)}
+                href={`${base}/projects/${project.slug}/`}
                 class="card card-link project-card"
                 data-status={project.status}
               >
@@ -76,29 +104,27 @@ const totalCount = localizedProjects.length + upcomingCount;
 
                 <div class="project-body">
                   <div class="project-meta-row">
-                    <StatusBadge status={project.status} lang={lang} />
+                    <StatusBadge status={project.status} />
                     <span class="project-date">{project.dateValue}</span>
                   </div>
 
                   <h2 class="project-title">{project.title}</h2>
-                  <p class="project-genre">{project.genre}</p>
-                  <p class="project-summary">{project.shortDescription}</p>
+                  <p class="project-genre" data-i18n={`project.${project.slug}.genre`}>
+                    {project.genre}
+                  </p>
+                  <p class="project-summary" data-i18n={`project.${project.slug}.shortDesc`}>
+                    {project.shortDescription}
+                  </p>
 
                   <div class="project-footer">
-                    <div class="progress-block">
-                      <div class="progress-row">
-                        <span>{t.home.progressLabel}</span>
-                        <span class="progress-value">{progress.translation}%</span>
-                      </div>
-                      <div class="progress-track">
-                        <div
-                          class={`progress-fill ${isCompleted ? 'completed' : ''}`}
-                          style={`width: ${progress.translation}%`}
-                        />
-                      </div>
-                    </div>
-
-                    <span class="project-open-link">{t.projects.openCard}</span>
+                    <ProgressBar
+                      labelKey="home.progressLabel"
+                      value={progress.translation}
+                      completed={isCompleted}
+                    />
+                    <span class="project-open-link" data-i18n="projects.openCard">
+                      {tUk('projects.openCard')}
+                    </span>
                   </div>
                 </div>
               </a>
@@ -107,14 +133,15 @@ const totalCount = localizedProjects.length + upcomingCount;
         }
 
         {
-          localizedMystery.map((item) => (
+          MYSTERY_PROJECTS.map((item) => (
             <a
-              href="https://t.me/PerekladatskaBratva"
+              href={SITE_LINKS.telegram}
               target="_blank"
               rel="noopener noreferrer"
               class="card card-link mystery-card project-card"
               data-status="upcoming"
               aria-label={item.label}
+              data-i18n-aria={`mystery.${item.id}.label`}
             >
               <div class="ratio-header mystery-square" aria-hidden="true">
                 <div class="ratio-inner mystery-square-inner">
@@ -123,12 +150,20 @@ const totalCount = localizedProjects.length + upcomingCount;
               </div>
               <div class="project-body">
                 <div class="project-meta-row">
-                  <span class="badge badge-muted">{t.status.upcoming}</span>
+                  <span class="badge badge-muted" data-i18n="status.upcoming">
+                    {tUk('status.upcoming')}
+                  </span>
                 </div>
-                <h2 class="project-title">{item.label}</h2>
-                <p class="project-summary">{item.note}</p>
+                <h2 class="project-title" data-i18n={`mystery.${item.id}.label`}>
+                  {item.label}
+                </h2>
+                <p class="project-summary" data-i18n={`mystery.${item.id}.note`}>
+                  {item.note}
+                </p>
                 <div class="project-footer">
-                  <span class="project-open-link">{t.projects.followTg}</span>
+                  <span class="project-open-link" data-i18n="projects.followTg">
+                    {tUk('projects.followTg')}
+                  </span>
                 </div>
               </div>
             </a>
@@ -151,18 +186,13 @@ const totalCount = localizedProjects.length + upcomingCount;
 
         for (var j = 0; j < buttons.length; j++) {
           var isActive = buttons[j] === activeBtn;
-          if (isActive) {
-            buttons[j].classList.add('is-active');
-          } else {
-            buttons[j].classList.remove('is-active');
-          }
+          buttons[j].classList.toggle('is-active', isActive);
           buttons[j].setAttribute('aria-selected', isActive ? 'true' : 'false');
         }
 
         for (var k = 0; k < cards.length; k++) {
           var status = cards[k].getAttribute('data-status');
-          var visible = filter === 'all' || status === filter;
-          cards[k].style.display = visible ? '' : 'none';
+          cards[k].style.display = filter === 'all' || status === filter ? '' : 'none';
         }
       });
     }
@@ -293,7 +323,7 @@ const totalCount = localizedProjects.length + upcomingCount;
   .mystery-mark {
     width: 60px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
     background-color: var(--bg-surface);
     color: var(--text-primary);

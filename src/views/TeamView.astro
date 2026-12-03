@@ -3,41 +3,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PUBLIC_TEAM } from '../data/team';
 import { getProjectsForMember } from '../data/projects';
 import { RECRUITMENT_FORM_URL } from '../data/support';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeMember } from '../i18n/content';
+import { tUk } from '../i18n/dictionary';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
-const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
 ---
 
-<BaseLayout title={t.meta.teamTitle} description={t.meta.teamDesc} lang={lang}>
+<BaseLayout
+  title={tUk('meta.teamTitle')}
+  titleKey="meta.teamTitle"
+  description={tUk('meta.teamDesc')}
+>
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h1 class="section-title">{t.team.title}</h1>
-          <p class="section-subtitle">{t.team.subtitle}</p>
+          <h1 class="section-title" data-i18n="team.title">{tUk('team.title')}</h1>
+          <p class="section-subtitle" data-i18n="team.subtitle">{tUk('team.subtitle')}</p>
         </div>
       </div>
 
       <div class="team-grid">
         {
-          teamList.map((member) => {
+          PUBLIC_TEAM.map((member) => {
             const memberProjects = getProjectsForMember(member.id);
-            const rawExcerpt =
-              member.about && member.about.length > 0 ? member.about[0] : (member.bio ?? '');
-            const cardExcerpt =
-              rawExcerpt.length > 135 ? `${rawExcerpt.slice(0, 132).trim()}...` : rawExcerpt;
+            const excerpt = tUk(`team.${member.id}.excerpt`);
 
             return (
               <a
-                href={withLang(base, lang, `/team/${member.id}/`)}
+                href={`${base}/team/${member.id}/`}
                 class={`card card-link member-card ${member.accentColor ? 'member-card-themed' : ''}`}
                 style={member.accentColor ? `--member-accent: ${member.accentColor};` : undefined}
               >
@@ -57,18 +50,32 @@ const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
                   )}
 
                   <div class="member-info">
-                    <h2 class="member-name">{member.name}</h2>
-                    <p class="member-role">{member.primaryRole}</p>
+                    <h2 class="member-name" data-i18n={`team.${member.id}.name`}>
+                      {member.name}
+                    </h2>
+                    <p class="member-role" data-i18n={`team.${member.id}.primaryRole`}>
+                      {member.primaryRole}
+                    </p>
                   </div>
                 </div>
 
-                {cardExcerpt && <p class="member-bio">{cardExcerpt}</p>}
+                {excerpt && (
+                  <p class="member-bio" data-i18n={`team.${member.id}.excerpt`}>
+                    {excerpt}
+                  </p>
+                )}
 
                 <div class="member-footer">
-                  <span class="member-projects-count">
-                    {t.team.projectsCount}: {memberProjects.length}
+                  <span
+                    class="member-projects-count"
+                    data-i18n="team.projectsCount"
+                    data-i18n-suffix={`: ${memberProjects.length}`}
+                  >
+                    {tUk('team.projectsCount')}: {memberProjects.length}
                   </span>
-                  <span class="member-open-label">{t.team.profileLink}</span>
+                  <span class="member-open-label" data-i18n="team.profileLink">
+                    {tUk('team.profileLink')}
+                  </span>
                 </div>
               </a>
             );
@@ -78,16 +85,17 @@ const teamList = PUBLIC_TEAM.map((m) => localizeMember(m, lang));
 
       <div class="card join-banner">
         <div class="join-banner-text">
-          <h2 class="join-title">{t.team.joinTitle}</h2>
-          <p class="join-desc">{t.team.joinDesc}</p>
+          <h2 class="join-title" data-i18n="team.joinTitle">{tUk('team.joinTitle')}</h2>
+          <p class="join-desc" data-i18n="team.joinDesc">{tUk('team.joinDesc')}</p>
         </div>
         <a
           href={RECRUITMENT_FORM_URL}
           target="_blank"
           rel="noopener noreferrer"
           class="btn btn-primary join-btn"
+          data-i18n="team.joinBtn"
         >
-          {t.team.joinBtn}
+          {tUk('team.joinBtn')}
         </a>
       </div>
     </div>

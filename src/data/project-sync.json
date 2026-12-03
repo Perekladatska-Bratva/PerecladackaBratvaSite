@@ -1,0 +1,13 @@
+{
+  "persona-3-reload": {
+    "crowdin": {
+      "identifier": "persona-3-reload-ua",
+      "projectIdEnv": "CROWDIN_P3R_PROJECT_ID",
+      "languageId": "uk"
+    },
+    "googleSheets": {
+      "spreadsheetId": "1gXsf2ZaUjUBJMoZf115Cv1QxsImZrPyhsfoVbUao--g",
+      "range": "'Текстури'!B1"
+    }
+  }
+}

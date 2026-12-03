@@ -7,31 +7,29 @@ import {
   getSteamHeaderUrl,
   getMemberAggregatedRoles,
 } from '../data/projects';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeMember, formatRoleLocalized } from '../i18n/content';
+import { tUk } from '../i18n/dictionary';
 
 interface Props {
   member: TeamMember;
-  lang: Lang;
 }
 
-const { member: rawMember, lang } = Astro.props;
-const member = localizeMember(rawMember, lang);
+const { member } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
 
-const aggregatedRoles = getMemberAggregatedRoles(member.id).map((role) =>
-  formatRoleLocalized(role, rawMember.gender, lang, formatRole),
-);
+const aggregatedRoleKeys = getMemberAggregatedRoles(member.id);
+const aggregatedRolesUk = aggregatedRoleKeys.map((r) => formatRole(r, member.gender));
+const aggregatedRoleI18nList = aggregatedRoleKeys.map((r) => `role.${r}.${member.gender}`).join(',');
 
 const memberProjects = PROJECTS.filter((project) =>
   project.contributors.some((c) => c.memberId === member.id),
 ).map((project) => {
   const entry = project.contributors.find((c) => c.memberId === member.id)!;
-  const projectRoles = sortRoles(entry.roles).map((role) =>
-    formatRoleLocalized(role, rawMember.gender, lang, formatRole),
-  );
-  return { project, projectRoles };
+  const sorted = sortRoles(entry.roles);
+  return {
+    project,
+    rolesUk: sorted.map((r) => formatRole(r, member.gender)),
+    rolesListAttr: sorted.map((r) => `role.${r}.${member.gender}`).join(','),
+  };
 });
 
 const aboutParagraphs =
@@ -46,19 +44,15 @@ const skills = member.skills ?? [];
 ---
 
 <BaseLayout
-  title={`${member.name} | ${t.brandFull}`}
-  description={`${member.name} - ${member.primaryRole} | ${t.brandFull}`}
-  lang={lang}
-  memberTheme={member.accentColor ? member.id : undefined}
+  title={`${member.name} | ${tUk('brand.full')}`}
+  titlePrefix={member.name}
+  description={`${member.name} - ${member.primaryRole} | ${tUk('brand.full')}`}
+  accentColor={member.accentColor}
 >
   <section class="section">
     <div class="container">
-      <a href={withLang(base, lang, '/team/')} class="back-link">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M19 12H5" />
-          <path d="m12 19-7-7 7-7" />
-        </svg>
-        <span>{t.team.back}</span>
+      <a href={`${base}/team/`} class="back-link" data-i18n="team.back">
+        {tUk('team.back')}
       </a>
 
       <div class="card profile-hero">
@@ -78,26 +72,43 @@ const skills = member.skills ?? [];
           )}
 
           <div class="profile-identity">
-            <p class="profile-role">{member.primaryRole}</p>
-            <h1 class="profile-name">{member.name}</h1>
-            {aggregatedRoles.length > 0 && (
-              <p class="profile-all-roles">{t.team.allRolesPrefix}: {aggregatedRoles.join(', ')}</p>
+            <p class="profile-role" data-i18n={`team.${member.id}.primaryRole`}>
+              {member.primaryRole}
+            </p>
+            <h1 class="profile-name" data-i18n={`team.${member.id}.name`}>
+              {member.name}
+            </h1>
+            {aggregatedRolesUk.length > 0 && (
+              <p
+                class="profile-all-roles"
+                data-i18n-list={aggregatedRoleI18nList}
+                data-i18n-sep=", "
+                data-i18n-list-prefix-key="team.allRolesPrefix"
+              >
+                {tUk('team.allRolesPrefix')}: {aggregatedRolesUk.join(', ')}
+              </p>
             )}
           </div>
         </div>
 
         {aboutParagraphs.length > 0 && (
           <div class="profile-about">
-            <h2 class="profile-subhead">{t.team.aboutHeading}</h2>
-            {aboutParagraphs.map((paragraph) => (
-              <p class="profile-about-text">{paragraph}</p>
+            <h2 class="profile-subhead" data-i18n="team.aboutHeading">
+              {tUk('team.aboutHeading')}
+            </h2>
+            {aboutParagraphs.map((paragraph, idx) => (
+              <p class="profile-about-text" data-i18n={`team.${member.id}.about.${idx}`}>
+                {paragraph}
+              </p>
             ))}
           </div>
         )}
 
         {skills.length > 0 && (
           <div class="profile-skills">
-            <h2 class="profile-subhead">{t.team.skillsHeading}</h2>
+            <h2 class="profile-subhead" data-i18n="team.skillsHeading">
+              {tUk('team.skillsHeading')}
+            </h2>
             <div class="skill-list">
               {skills.map((skill) => (
                 <span class="badge badge-muted skill-tag">{skill}</span>
@@ -108,7 +119,9 @@ const skills = member.skills ?? [];
 
         {links.length > 0 && (
           <div class="profile-links-section">
-            <h2 class="profile-subhead">{t.team.linksHeading}</h2>
+            <h2 class="profile-subhead" data-i18n="team.linksHeading">
+              {tUk('team.linksHeading')}
+            </h2>
             <div class="profile-links">
               {links.map((item) => (
                 <a
@@ -117,7 +130,7 @@ const skills = member.skills ?? [];
                   rel="noopener noreferrer"
                   class="btn btn-secondary profile-link-btn"
                 >
-                  {item.label} ↗
+                  {item.label}
                 </a>
               ))}
             </div>
@@ -133,17 +146,21 @@ const skills = member.skills ?? [];
         <div class="container">
           <div class="section-header">
             <div class="section-header-copy">
-              <h2 class="section-title">{t.team.projectsHeading}</h2>
+              <h2 class="section-title" data-i18n="team.projectsHeading">
+                {tUk('team.projectsHeading')}
+              </h2>
               <p class="section-subtitle">
-                {t.team.projectsSubPrefix} {member.name}.
+                <span data-i18n="team.projectsSubPrefix">{tUk('team.projectsSubPrefix')}</span>
+                {' '}
+                <span data-i18n={`team.${member.id}.name`}>{member.name}</span>.
               </p>
             </div>
           </div>
 
           <div class="projects-grid">
             {
-              memberProjects.map(({ project, projectRoles }) => (
-                <a href={withLang(base, lang, `/projects/${project.slug}/`)} class="card card-link member-project-card">
+              memberProjects.map(({ project, rolesUk, rolesListAttr }) => (
+                <a href={`${base}/projects/${project.slug}/`} class="card card-link member-project-card">
                   <div class="ratio-header member-project-media">
                     <img
                       src={getSteamHeaderUrl(project.steamAppId)}
@@ -156,12 +173,15 @@ const skills = member.skills ?? [];
                   </div>
                   <div class="member-project-body">
                     <div class="member-project-meta">
-                      <StatusBadge status={project.status} lang={lang} />
+                      <StatusBadge status={project.status} />
                       <span class="member-project-year">{project.dateValue}</span>
                     </div>
                     <h3 class="member-project-title">{project.title}</h3>
                     <p class="member-project-roles">
-                      {t.team.rolesLabel}: <strong>{projectRoles.join(', ')}</strong>
+                      <span data-i18n="team.rolesLabel">{tUk('team.rolesLabel')}</span>:{' '}
+                      <strong data-i18n-list={rolesListAttr} data-i18n-sep=", ">
+                        {rolesUk.join(', ')}
+                      </strong>
                     </p>
                   </div>
                 </a>
@@ -175,25 +195,6 @@ const skills = member.skills ?? [];
 </BaseLayout>
 
 <style>
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-bottom: 24px;
-    padding: 4px 0;
-    transition: color var(--transition);
-  }
-
-  .back-link svg {
-    margin-right: 8px;
-  }
-
-  .back-link:hover {
-    color: var(--accent-ink);
-  }
-
   .profile-hero {
     padding: 36px;
   }
@@ -242,7 +243,7 @@ const skills = member.skills ?? [];
   }
 
   .profile-name {
-    font-size: 2.25rem;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
     font-weight: 600;
     margin-bottom: 8px;
   }
@@ -346,7 +347,7 @@ const skills = member.skills ?? [];
 
   .member-project-roles strong {
     color: var(--text-primary);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   @media (max-width: 640px) {
@@ -366,10 +367,6 @@ const skills = member.skills ?? [];
       margin-right: 0;
       margin-bottom: 14px;
       font-size: 1.375rem;
-    }
-
-    .profile-name {
-      font-size: 1.625rem;
     }
 
     .profile-link-btn {

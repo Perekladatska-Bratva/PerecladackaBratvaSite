@@ -3,33 +3,37 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { FOOTER_LINKS } from '../data/links';
 import { PROJECTS } from '../data/projects';
-import { UI, withLang, type Lang } from '../i18n/ui';
+import { buildClientTables, tUk } from '../i18n/dictionary';
+import { buildScopedThemeCss } from '../utils/accentTheme';
 
 interface Props {
   title: string;
+  titleKey?: string;
+  titlePrefix?: string;
+  titleSuffixKey?: string;
   description?: string;
   ogImage?: string;
-  lang?: Lang;
-  projectTheme?: string;
-  memberTheme?: string;
+  accentColor?: string;
 }
 
 const {
   title,
-  lang = 'uk',
-  description = UI[lang].meta.defaultDesc,
+  titleKey,
+  titlePrefix,
+  titleSuffixKey,
+  description = tUk('meta.defaultDesc'),
   ogImage,
-  projectTheme,
-  memberTheme,
+  accentColor,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
 const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro.site).toString();
+const scopedThemeCss = buildScopedThemeCss(accentColor);
+const clientTablesJson = JSON.stringify(buildClientTables());
 ---
 
 <!doctype html>
-<html lang={lang} data-project-theme={projectTheme} data-member-theme={memberTheme}>
+<html lang="uk" data-lang="uk" data-accent-scope={scopedThemeCss ? 'true' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,9 +45,9 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
       (function () {
         var theme = 'light';
         try {
-          var saved = window.localStorage.getItem('pb-theme');
-          if (saved === 'dark' || saved === 'light') {
-            theme = saved;
+          var savedTheme = window.localStorage.getItem('pb-theme');
+          if (savedTheme === 'dark' || savedTheme === 'light') {
+            theme = savedTheme;
           } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             theme = 'dark';
           }
@@ -51,6 +55,23 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#121114' : '#faf8f5');
+
+        var lang = 'uk';
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qLang = params.get('lang');
+          if (qLang === 'en' || qLang === 'uk') {
+            lang = qLang;
+            window.localStorage.setItem('pb-lang', lang);
+          } else {
+            var savedLang = window.localStorage.getItem('pb-lang');
+            if (savedLang === 'en' || savedLang === 'uk') {
+              lang = savedLang;
+            }
+          }
+        } catch (e) {}
+        document.documentElement.lang = lang;
+        document.documentElement.setAttribute('data-lang', lang);
       })();
     </script>
 
@@ -58,19 +79,25 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap"
       rel="stylesheet"
     />
+
+    {scopedThemeCss && <style is:inline set:html={scopedThemeCss} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'uk_UA'} />
+    <meta property="og:locale" content="uk_UA" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
-    <Header pathname={Astro.url.pathname} lang={lang} />
+  <body
+    data-title-key={titleKey}
+    data-title-prefix={titlePrefix}
+    data-title-suffix-key={titleSuffixKey}
+  >
+    <Header pathname={Astro.url.pathname} />
 
     <main id="main-content">
       <slot />
@@ -79,7 +106,7 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-identity">
-          <a href={withLang(base, lang, '/')} class="footer-brand-row">
+          <a href={`${base}/`} class="footer-brand-row">
             <img
               src={`${base}/images/logo.png`}
               alt=""
@@ -88,29 +115,29 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
               class="footer-logo"
               aria-hidden="true"
             />
-            <span class="footer-brand-name">{t.brandFull}</span>
+            <span class="footer-brand-name" data-i18n="brand.full">{tUk('brand.full')}</span>
           </a>
-          <p class="footer-about">{t.footer.about}</p>
+          <p class="footer-about" data-i18n="footer.about">{tUk('footer.about')}</p>
         </div>
 
         <div>
-          <h3 class="footer-col-title">{t.footer.colSections}</h3>
+          <h3 class="footer-col-title" data-i18n="footer.colSections">{tUk('footer.colSections')}</h3>
           <ul class="footer-list">
-            <li><a href={withLang(base, lang, '/')}>{t.nav.home}</a></li>
-            <li><a href={withLang(base, lang, '/projects/')}>{t.nav.projects}</a></li>
-            <li><a href={withLang(base, lang, '/report/')}>{t.nav.reportFull}</a></li>
-            <li><a href={withLang(base, lang, '/team/')}>{t.nav.team}</a></li>
-            <li><a href={withLang(base, lang, '/support/')}>{t.nav.support}</a></li>
+            <li><a href={`${base}/`} data-i18n="nav.home">{tUk('nav.home')}</a></li>
+            <li><a href={`${base}/projects/`} data-i18n="nav.projects">{tUk('nav.projects')}</a></li>
+            <li><a href={`${base}/report/`} data-i18n="nav.reportFull">{tUk('nav.reportFull')}</a></li>
+            <li><a href={`${base}/team/`} data-i18n="nav.team">{tUk('nav.team')}</a></li>
+            <li><a href={`${base}/support/`} data-i18n="nav.support">{tUk('nav.support')}</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-col-title">{t.footer.colGames}</h3>
+          <h3 class="footer-col-title" data-i18n="footer.colGames">{tUk('footer.colGames')}</h3>
           <ul class="footer-list">
             {
               PROJECTS.map((project) => (
                 <li>
-                  <a href={withLang(base, lang, `/projects/${project.slug}/`)}>{project.title}</a>
+                  <a href={`${base}/projects/${project.slug}/`}>{project.title}</a>
                 </li>
               ))
             }
@@ -118,7 +145,7 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
         </div>
 
         <div>
-          <h3 class="footer-col-title">{t.footer.colCommunity}</h3>
+          <h3 class="footer-col-title" data-i18n="footer.colCommunity">{tUk('footer.colCommunity')}</h3>
           <ul class="footer-list">
             {
               FOOTER_LINKS.map((link) => (
@@ -133,5 +160,8 @@ const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro
         </div>
       </div>
     </footer>
+
+    <script id="pb-i18n-data" type="application/json" set:html={clientTablesJson} />
+    <script is:inline src={`${base}/scripts/i18n.js`}></script>
   </body>
 </html>

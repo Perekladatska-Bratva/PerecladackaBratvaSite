@@ -2,35 +2,30 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../data/projects';
 import { REPORT_CONFIG, ISSUE_TYPES } from '../data/report';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeIssueTypes } from '../i18n/content';
+import { tUk } from '../i18n/dictionary';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
-const issueTypes = localizeIssueTypes(ISSUE_TYPES, lang);
-const customValue = lang === 'en' ? 'Other' : 'Своє';
-const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.site).toString();
+const returnUrl = new URL(`${base}/report/?sent=1`, Astro.site).toString();
 ---
 
-<BaseLayout title={t.meta.reportTitle} description={t.meta.reportDesc} lang={lang}>
+<BaseLayout
+  title={tUk('meta.reportTitle')}
+  titleKey="meta.reportTitle"
+  description={tUk('meta.reportDesc')}
+>
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h1 class="section-title">{t.report.title}</h1>
-          <p class="section-subtitle">{t.report.subtitle}</p>
+          <h1 class="section-title" data-i18n="report.title">{tUk('report.title')}</h1>
+          <p class="section-subtitle" data-i18n="report.subtitle">{tUk('report.subtitle')}</p>
         </div>
       </div>
 
       <div class="report-layout">
         <div class="card report-card">
-          <div class="report-sent-banner" id="report-sent-banner" role="status" hidden>
-            {t.report.sentBanner}
+          <div class="report-sent-banner" id="report-sent-banner" role="status" hidden data-i18n="report.sentBanner">
+            {tUk('report.sentBanner')}
           </div>
 
           <form
@@ -38,16 +33,7 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
             action={REPORT_CONFIG.endpoint}
             method="POST"
             enctype="multipart/form-data"
-            data-custom-value={customValue}
-            data-err-game={t.report.errGame}
-            data-err-version={t.report.errVersion}
-            data-err-type={t.report.errType}
-            data-err-custom={t.report.errCustomType}
-            data-err-desc={t.report.errDesc}
-            data-err-file={t.report.errFile}
-            data-err-summary={t.report.errSummary}
-            data-submitting-btn={t.report.submittingBtn}
-            data-submitting-status={t.report.submittingStatus}
+            data-max-mb={REPORT_CONFIG.maxFileSizeMb}
             novalidate
           >
             <input type="hidden" name="_subject" value="New bug report - Perekladatska Bratva" />
@@ -58,9 +44,11 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
 
             <div class="form-row-2">
               <div class="form-field">
-                <label for="report-game" class="form-label">{t.report.labelGame}</label>
+                <label for="report-game" class="form-label" data-i18n="report.labelGame">
+                  {tUk('report.labelGame')}
+                </label>
                 <select id="report-game" name="game" class="form-control" required>
-                  <option value="">{t.report.chooseGame}</option>
+                  <option value="" data-i18n="report.chooseGame">{tUk('report.chooseGame')}</option>
                   {
                     PROJECTS.map((project) => (
                       <option value={project.title} data-slug={project.slug}>
@@ -68,19 +56,24 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
                       </option>
                     ))
                   }
-                  <option value={t.report.otherGame} data-slug="other">{t.report.otherGame}</option>
+                  <option value="Other" data-slug="other" data-i18n="report.otherGame">
+                    {tUk('report.otherGame')}
+                  </option>
                 </select>
                 <p class="field-error" id="err-game" role="alert"></p>
               </div>
 
               <div class="form-field">
-                <label for="report-version" class="form-label">{t.report.labelVersion}</label>
+                <label for="report-version" class="form-label" data-i18n="report.labelVersion">
+                  {tUk('report.labelVersion')}
+                </label>
                 <input
                   type="text"
                   id="report-version"
                   name="version"
                   class="form-control"
-                  placeholder={t.report.phVersion}
+                  placeholder={tUk('report.phVersion')}
+                  data-i18n-placeholder="report.phVersion"
                   required
                 />
                 <p class="field-error" id="err-version" role="alert"></p>
@@ -88,12 +81,20 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
             </div>
 
             <div class="form-field">
-              <label for="report-type" class="form-label">{t.report.labelType}</label>
+              <label for="report-type" class="form-label" data-i18n="report.labelType">
+                {tUk('report.labelType')}
+              </label>
               <select id="report-type" name="issue_type" class="form-control" required>
-                <option value="">{t.report.chooseType}</option>
+                <option value="" data-i18n="report.chooseType">{tUk('report.chooseType')}</option>
                 {
-                  issueTypes.map((item) => (
-                    <option value={item.value}>{item.label}</option>
+                  ISSUE_TYPES.map((item, idx) => (
+                    <option
+                      value={item.value}
+                      data-is-custom={item.value === 'Своє' ? 'true' : undefined}
+                      data-i18n={`issueType.${idx}`}
+                    >
+                      {item.label}
+                    </option>
                   ))
                 }
               </select>
@@ -101,60 +102,102 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
             </div>
 
             <div class="form-field" id="custom-type-wrap" hidden>
-              <label for="report-custom-type" class="form-label">{t.report.labelCustomType}</label>
+              <label for="report-custom-type" class="form-label" data-i18n="report.labelCustomType">
+                {tUk('report.labelCustomType')}
+              </label>
               <input
                 type="text"
                 id="report-custom-type"
                 name="custom_type"
                 class="form-control"
-                placeholder={t.report.phCustomType}
+                placeholder={tUk('report.phCustomType')}
+                data-i18n-placeholder="report.phCustomType"
               />
               <p class="field-error" id="err-custom-type" role="alert"></p>
             </div>
 
             <div class="form-field">
-              <label for="report-desc" class="form-label">{t.report.labelDesc}</label>
+              <label for="report-desc" class="form-label" data-i18n="report.labelDesc">
+                {tUk('report.labelDesc')}
+              </label>
               <textarea
                 id="report-desc"
                 name="description"
                 rows="5"
                 class="form-control form-textarea"
-                placeholder={t.report.phDesc}
+                placeholder={tUk('report.phDesc')}
+                data-i18n-placeholder="report.phDesc"
                 required
               ></textarea>
               <p class="field-error" id="err-desc" role="alert"></p>
             </div>
 
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="report-file" class="form-label">{t.report.labelFile}</label>
+            <!-- Custom Drag & Drop File Upload -->
+            <div class="form-field">
+              <label for="report-file" class="form-label" data-i18n="report.labelFile">
+                {tUk('report.labelFile')}
+              </label>
+
+              <div class="dropzone" id="file-dropzone">
                 <input
                   type="file"
                   id="report-file"
                   name="attachment"
                   accept="image/png,image/jpeg,image/webp,image/gif"
-                  class="form-control form-file"
+                  class="sr-only"
                 />
-                <p class="field-hint">{t.report.hintFile}</p>
-                <p class="field-error" id="err-file" role="alert"></p>
+
+                <div class="dropzone-empty" id="dropzone-empty">
+                  <svg class="dropzone-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <p class="dropzone-title" data-i18n="report.dropTitle">{tUk('report.dropTitle')}</p>
+                  <p class="dropzone-hint" data-i18n="report.dropHint">{tUk('report.dropHint')}</p>
+                  <button type="button" class="btn btn-secondary dropzone-pick-btn" id="file-pick-btn" data-i18n="report.dropBtn">
+                    {tUk('report.dropBtn')}
+                  </button>
+                </div>
+
+                <div class="dropzone-preview" id="dropzone-preview" hidden>
+                  <img src="" alt="" id="file-preview-img" class="dropzone-thumb" />
+                  <div class="dropzone-file-info">
+                    <p class="dropzone-file-name" id="file-preview-name"></p>
+                    <p class="dropzone-file-size" id="file-preview-size"></p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary dropzone-clear-btn"
+                    id="file-clear-btn"
+                    data-i18n="report.dropClear"
+                  >
+                    {tUk('report.dropClear')}
+                  </button>
+                </div>
               </div>
 
-              <div class="form-field">
-                <label for="report-contact" class="form-label">{t.report.labelContact}</label>
-                <input
-                  type="text"
-                  id="report-contact"
-                  name="contact"
-                  class="form-control"
-                  placeholder={t.report.phContact}
-                />
-                <p class="field-hint">{t.report.hintContact}</p>
-              </div>
+              <p class="field-error" id="err-file" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="report-contact" class="form-label" data-i18n="report.labelContact">
+                {tUk('report.labelContact')}
+              </label>
+              <input
+                type="text"
+                id="report-contact"
+                name="contact"
+                class="form-control"
+                placeholder={tUk('report.phContact')}
+                data-i18n-placeholder="report.phContact"
+              />
+              <p class="field-hint" data-i18n="report.hintContact">{tUk('report.hintContact')}</p>
             </div>
 
             <div class="form-submit-row">
-              <button type="submit" class="btn btn-primary" id="report-submit-btn">
-                {t.report.submitBtn}
+              <button type="submit" class="btn btn-primary" id="report-submit-btn" data-i18n="report.submitBtn">
+                {tUk('report.submitBtn')}
               </button>
               <p class="form-status" id="report-form-status" role="status"></p>
             </div>
@@ -163,13 +206,17 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
 
         <aside class="report-aside">
           <div class="card aside-card">
-            <h2 class="aside-title">{t.report.asideTitle}</h2>
+            <h2 class="aside-title" data-i18n="report.asideTitle">{tUk('report.asideTitle')}</h2>
             <ul class="aside-list">
-              {t.report.asideItems.map((item) => <li>{item}</li>)}
+              <li data-i18n="report.asideItem1">{tUk('report.asideItem1')}</li>
+              <li data-i18n="report.asideItem2">{tUk('report.asideItem2')}</li>
+              <li data-i18n="report.asideItem3">{tUk('report.asideItem3')}</li>
             </ul>
 
             <div class="aside-direct">
-              <p class="aside-direct-label">{t.report.asideEmailLabel}</p>
+              <p class="aside-direct-label" data-i18n="report.asideEmailLabel">
+                {tUk('report.asideEmailLabel')}
+              </p>
               <a href={`mailto:${REPORT_CONFIG.email}`} class="text-link">
                 {REPORT_CONFIG.email}
               </a>
@@ -186,6 +233,14 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
     var form = document.getElementById('bug-report-form');
     if (!form) return;
 
+    function tr(key, fallback) {
+      return window.pbI18n ? window.pbI18n.t(key) : fallback;
+    }
+
+    var maxMb = Number(form.getAttribute('data-max-mb') || '5');
+    var maxBytes = maxMb * 1024 * 1024;
+    var allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
     var gameSelect = document.getElementById('report-game');
     var versionInput = document.getElementById('report-version');
     var typeSelect = document.getElementById('report-type');
@@ -193,21 +248,25 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
     var customTypeInput = document.getElementById('report-custom-type');
     var descInput = document.getElementById('report-desc');
     var fileInput = document.getElementById('report-file');
+    var dropzone = document.getElementById('file-dropzone');
+    var dropEmpty = document.getElementById('dropzone-empty');
+    var dropPreview = document.getElementById('dropzone-preview');
+    var pickBtn = document.getElementById('file-pick-btn');
+    var clearBtn = document.getElementById('file-clear-btn');
+    var previewImg = document.getElementById('file-preview-img');
+    var previewName = document.getElementById('file-preview-name');
+    var previewSize = document.getElementById('file-preview-size');
     var statusEl = document.getElementById('report-form-status');
     var sentBanner = document.getElementById('report-sent-banner');
-    var customVal = form.getAttribute('data-custom-value') || 'Своє';
+
+    var previewUrl = null;
 
     function getQueryParam(name) {
-      var search = window.location.search;
-      if (!search || search.length < 2) return '';
-      var pairs = search.substring(1).split('&');
-      for (var i = 0; i < pairs.length; i++) {
-        var kv = pairs[i].split('=');
-        if (decodeURIComponent(kv[0] || '') === name) {
-          return decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
-        }
+      try {
+        return new URLSearchParams(window.location.search).get(name) || '';
+      } catch (e) {
+        return '';
       }
-      return '';
     }
 
     if (getQueryParam('sent') === '1' && sentBanner) {
@@ -239,9 +298,15 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
       }
     }
 
+    function isCustomSelected() {
+      if (!typeSelect) return false;
+      var opt = typeSelect.options[typeSelect.selectedIndex];
+      return Boolean(opt && opt.getAttribute('data-is-custom') === 'true');
+    }
+
     function syncCustomType() {
-      if (!typeSelect || !customTypeWrap || !customTypeInput) return;
-      if (typeSelect.value === customVal) {
+      if (!customTypeWrap || !customTypeInput) return;
+      if (isCustomSelected()) {
         customTypeWrap.removeAttribute('hidden');
         customTypeInput.setAttribute('required', '');
       } else {
@@ -257,6 +322,109 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
       syncCustomType();
     }
 
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function clearFile() {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (dropPreview) dropPreview.setAttribute('hidden', '');
+      if (dropEmpty) dropEmpty.removeAttribute('hidden');
+      setFieldError(fileInput, 'err-file', '');
+    }
+
+    function applySelectedFile(file) {
+      setFieldError(fileInput, 'err-file', '');
+      if (!file) {
+        clearFile();
+        return false;
+      }
+      if (allowedTypes.indexOf(file.type) === -1) {
+        clearFile();
+        setFieldError(fileInput, 'err-file', tr('report.errFileType', 'Unsupported file format.'));
+        return false;
+      }
+      if (file.size > maxBytes) {
+        clearFile();
+        setFieldError(fileInput, 'err-file', tr('report.errFileSize', 'File is too large.'));
+        return false;
+      }
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      if (previewImg) {
+        previewImg.src = previewUrl;
+        previewImg.alt = file.name;
+      }
+      if (previewName) previewName.textContent = file.name;
+      if (previewSize) previewSize.textContent = formatBytes(file.size);
+      if (dropEmpty) dropEmpty.setAttribute('hidden', '');
+      if (dropPreview) dropPreview.removeAttribute('hidden');
+      return true;
+    }
+
+    if (pickBtn && fileInput) {
+      pickBtn.addEventListener('click', function () {
+        fileInput.click();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', clearFile);
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (file) applySelectedFile(file);
+      });
+    }
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', function (e) {
+        if (e.target === pickBtn || e.target === clearBtn || (clearBtn && clearBtn.contains(e.target))) {
+          return;
+        }
+        if (dropPreview && !dropPreview.hasAttribute('hidden')) return;
+        fileInput.click();
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        var files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || files.length === 0) return;
+        var file = files[0];
+        if (applySelectedFile(file)) {
+          try {
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            fileInput.files = dt.files;
+          } catch (err) {}
+        }
+      });
+    }
+
     form.addEventListener('submit', function (event) {
       var firstInvalid = null;
       var errorCount = 0;
@@ -269,39 +437,39 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
       setFieldError(fileInput, 'err-file', '');
 
       if (!gameSelect.value) {
-        setFieldError(gameSelect, 'err-game', form.getAttribute('data-err-game') || '');
+        setFieldError(gameSelect, 'err-game', tr('report.errGame', 'Select a game.'));
         firstInvalid = firstInvalid || gameSelect;
         errorCount++;
       }
 
       if (!versionInput.value.replace(/\s+/g, '')) {
-        setFieldError(versionInput, 'err-version', form.getAttribute('data-err-version') || '');
+        setFieldError(versionInput, 'err-version', tr('report.errVersion', 'Enter version.'));
         firstInvalid = firstInvalid || versionInput;
         errorCount++;
       }
 
       if (!typeSelect.value) {
-        setFieldError(typeSelect, 'err-type', form.getAttribute('data-err-type') || '');
+        setFieldError(typeSelect, 'err-type', tr('report.errType', 'Select issue type.'));
         firstInvalid = firstInvalid || typeSelect;
         errorCount++;
       }
 
-      if (typeSelect.value === customVal && !customTypeInput.value.replace(/\s+/g, '')) {
-        setFieldError(customTypeInput, 'err-custom-type', form.getAttribute('data-err-custom') || '');
+      if (isCustomSelected() && !customTypeInput.value.replace(/\s+/g, '')) {
+        setFieldError(customTypeInput, 'err-custom-type', tr('report.errCustomType', 'Specify type.'));
         firstInvalid = firstInvalid || customTypeInput;
         errorCount++;
       }
 
       if (descInput.value.replace(/\s+/g, '').length < 8) {
-        setFieldError(descInput, 'err-desc', form.getAttribute('data-err-desc') || '');
+        setFieldError(descInput, 'err-desc', tr('report.errDesc', 'Describe the issue.'));
         firstInvalid = firstInvalid || descInput;
         errorCount++;
       }
 
       if (fileInput && fileInput.files && fileInput.files.length > 0) {
         var file = fileInput.files[0];
-        if (file.size > 5 * 1024 * 1024) {
-          setFieldError(fileInput, 'err-file', form.getAttribute('data-err-file') || '');
+        if (file.size > maxBytes) {
+          setFieldError(fileInput, 'err-file', tr('report.errFileSize', 'File too large.'));
           firstInvalid = firstInvalid || fileInput;
           errorCount++;
         }
@@ -310,18 +478,17 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
       if (errorCount > 0) {
         event.preventDefault();
         if (statusEl) {
-          statusEl.textContent =
-            (form.getAttribute('data-err-summary') || 'Check fields') + ' (' + errorCount + ').';
+          statusEl.textContent = tr('report.errSummary', 'Check fields') + ' (' + errorCount + ').';
         }
         if (firstInvalid) firstInvalid.focus();
       } else {
         var submitBtn = document.getElementById('report-submit-btn');
         if (submitBtn) {
           submitBtn.setAttribute('disabled', 'disabled');
-          submitBtn.textContent = form.getAttribute('data-submitting-btn') || 'Sending...';
+          submitBtn.textContent = tr('report.submittingBtn', 'Sending...');
         }
         if (statusEl) {
-          statusEl.textContent = form.getAttribute('data-submitting-status') || 'Sending...';
+          statusEl.textContent = tr('report.submittingStatus', 'Sending...');
         }
       }
     });
@@ -388,9 +555,14 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: clamp(0.875rem, 1.15vw, 0.96875rem);
     line-height: 1.4;
     transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .form-control::placeholder {
+    color: var(--text-muted);
+    font-size: clamp(0.8125rem, 1.05vw, 0.9375rem);
   }
 
   .form-control:focus {
@@ -408,9 +580,99 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
     resize: vertical;
   }
 
-  .form-file {
-    padding: 10px 12px;
+  /* Custom Drag & Drop Zone */
+  .dropzone {
+    position: relative;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-canvas);
+    padding: 20px;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .dropzone:hover,
+  .dropzone.is-dragover {
+    border-color: var(--accent);
+    background-color: var(--accent-tint);
+  }
+
+  .dropzone-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .dropzone-icon {
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+
+  .dropzone-title {
     font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .dropzone-hint {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .dropzone-pick-btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+  }
+
+  .dropzone-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dropzone-preview[hidden],
+  .dropzone-empty[hidden] {
+    display: none;
+  }
+
+  .dropzone-thumb {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .dropzone-file-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dropzone-file-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dropzone-file-size {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .dropzone-clear-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 0.875rem;
+    flex-shrink: 0;
   }
 
   .field-hint {
@@ -502,6 +764,11 @@ const returnUrl = new URL(`${withLang(base, lang, '/report/')}?sent=1`, Astro.si
       gap: 0;
     }
 
+    .dropzone-preview {
+      flex-wrap: wrap;
+    }
+
+    .dropzone-clear-btn,
     .form-submit-row .btn {
       width: 100%;
       margin-right: 0;

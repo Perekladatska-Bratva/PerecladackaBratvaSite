@@ -1,4 +1,5 @@
 import crowdinSnapshot from './crowdin-progress.json';
+import { SITE_LINKS } from './links';
 import { PUBLIC_TEAM, sortRoles, type RoleKey, type TeamMember } from './team';
 
 export type ProjectStatus = 'completed' | 'in-progress';
@@ -63,7 +64,7 @@ export interface Project {
   platforms: string[];
   shortDescription: string;
   description: string;
-  crowdinProjectId?: number;
+  accentColor?: string;
   manualProgress: {
     translation: number;
     approval?: number;
@@ -143,6 +144,7 @@ export const PROJECTS: Project[] = [
     title: 'Cassette Beasts',
     status: 'completed',
     translationType: 'fan',
+    accentColor: '#8a6ad4',
     developer: 'Bytten Studio',
     publisher: 'Raw Fury',
     releaseYear: 2023,
@@ -303,6 +305,7 @@ export const PROJECTS: Project[] = [
     title: 'Persona 3 Reload',
     status: 'in-progress',
     translationType: 'fan',
+    accentColor: '#1e78ff',
     developer: 'P-Studio, ATLUS',
     publisher: 'SEGA',
     releaseYear: 2024,
@@ -369,7 +372,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Новини в Telegram',
-        url: 'https://t.me/PerekladatskaBratva',
+        url: SITE_LINKS.telegram,
       },
     ],
     installGuides: [
@@ -389,6 +392,7 @@ export const PROJECTS: Project[] = [
     title: 'Catherine Classic',
     status: 'in-progress',
     translationType: 'fan',
+    accentColor: '#d92b4b',
     developer: 'ATLUS',
     publisher: 'SEGA',
     releaseYear: 2019,
@@ -419,7 +423,7 @@ export const PROJECTS: Project[] = [
     links: [
       {
         label: 'Новини в Telegram',
-        url: 'https://t.me/PerekladatskaBratva',
+        url: SITE_LINKS.telegram,
         primary: true,
       },
     ],

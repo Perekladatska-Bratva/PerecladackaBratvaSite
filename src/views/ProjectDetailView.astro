@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
+import ProgressBar from '../components/ProgressBar.astro';
+import NewsList from '../components/NewsList.astro';
 import {
   getSteamHeaderUrl,
   getProjectProgress,
@@ -8,13 +10,11 @@ import {
 } from '../data/projects';
 import { TEAM_BY_ID, formatRole, sortRoles } from '../data/team';
 import { getNewsForProject } from '../data/news';
-import { FOOTER_LINKS } from '../data/links';
-import { UI, withLang, type Lang } from '../i18n/ui';
-import { localizeProject, localizeMember, formatRoleLocalized } from '../i18n/content';
+import { SITE_LINKS } from '../data/links';
+import { tUk } from '../i18n/dictionary';
 
 interface Props {
   project: Project;
-  lang: Lang;
 }
 
 interface MediaSlide {
@@ -25,21 +25,22 @@ interface MediaSlide {
   youtubeId?: string;
 }
 
-const { project: rawProject, lang } = Astro.props;
-const project = localizeProject(rawProject, lang);
+const { project } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
 
 const coverUrl = getSteamHeaderUrl(project.steamAppId);
 const progress = getProjectProgress(project);
 const isCompleted = project.status === 'completed';
 const screenshots = project.screenshots ?? [];
-const projectNews = lang === 'uk' ? getNewsForProject(project.slug) : [];
-const telegramUrl = FOOTER_LINKS.find((link) => link.id === 'telegram')?.url ?? 'https://t.me/PerekladatskaBratva';
-const translationTypeLabel =
-  project.translationType === 'official' ? t.detail.translationTypeOfficial : t.detail.translationTypeFan;
-const translationBadgeLabel =
-  project.translationType === 'official' ? t.detail.translationBadgeOfficial : t.detail.translationBadgeFan;
+const projectNews = getNewsForProject(project.slug);
+const translationTypeKey =
+  project.translationType === 'official'
+    ? 'detail.translationTypeOfficial'
+    : 'detail.translationTypeFan';
+const translationBadgeKey =
+  project.translationType === 'official'
+    ? 'detail.translationBadgeOfficial'
+    : 'detail.translationBadgeFan';
 
 const mediaSlides: MediaSlide[] = [];
 if (project.video) {
@@ -65,78 +66,82 @@ const imageOnlySlides = mediaSlides.filter((s) => s.kind === 'image');
 
 const contributors = project.contributors
   .map((entry) => {
-    const rawMember = TEAM_BY_ID[entry.memberId];
-    if (!rawMember) return null;
-    const member = localizeMember(rawMember, lang);
-    const orderedRoles = sortRoles(entry.roles).map((role) =>
-      formatRoleLocalized(role, rawMember.gender, lang, formatRole),
-    );
-    return { member, orderedRoles };
+    const member = TEAM_BY_ID[entry.memberId];
+    if (!member) return null;
+    const sorted = sortRoles(entry.roles);
+    return {
+      member,
+      rolesUk: sorted.map((r) => formatRole(r, member.gender)),
+      rolesListAttr: sorted.map((r) => `role.${r}.${member.gender}`).join(','),
+    };
   })
   .filter((item): item is NonNullable<typeof item> => item !== null);
 ---
 
 <BaseLayout
-  title={`${project.title} ${t.detail.titleSuffix} | ${t.brandFull}`}
+  title={`${project.title} ${tUk('detail.titleSuffix')} | ${tUk('brand.full')}`}
+  titlePrefix={project.title}
+  titleSuffixKey="detail.titleSuffix"
   description={project.shortDescription}
   ogImage={coverUrl}
-  lang={lang}
-  projectTheme={project.slug}
+  accentColor={project.accentColor}
 >
-  <!-- Project Hero with Per-Project Atmospheric Palette & Steam-style Media Viewer -->
   <section class="section project-hero-section">
     <div class="container">
-      <a href={withLang(base, lang, '/projects/')} class="back-link">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M19 12H5" />
-          <path d="m12 19-7-7 7-7" />
-        </svg>
-        <span>{t.detail.back}</span>
+      <a href={`${base}/projects/`} class="back-link" data-i18n="detail.back">
+        {tUk('detail.back')}
       </a>
 
       <div class="project-hero-grid">
         <div class="project-hero-info hero-enter">
           <div class="detail-badge-row">
-            <StatusBadge status={project.status} lang={lang} />
-            <span class="badge badge-muted detail-type-badge">{translationBadgeLabel}</span>
+            <StatusBadge status={project.status} />
+            <span class="badge badge-muted detail-type-badge" data-i18n={translationBadgeKey}>
+              {tUk(translationBadgeKey)}
+            </span>
           </div>
 
-          <h1 class="detail-title">{project.title} {t.detail.titleSuffix}</h1>
-          <p class="detail-description">{project.description}</p>
+          <h1 class="detail-title">
+            {project.title}{' '}
+            <span data-i18n="detail.titleSuffix">{tUk('detail.titleSuffix')}</span>
+          </h1>
+          <p class="detail-description" data-i18n={`project.${project.slug}.desc`}>
+            {project.description}
+          </p>
 
           <dl class="hero-meta-grid">
             <div class="hero-meta-cell">
-              <dt>{t.detail.developer}</dt>
+              <dt data-i18n="detail.developer">{tUk('detail.developer')}</dt>
               <dd>{project.developer}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>{t.detail.publisher}</dt>
+              <dt data-i18n="detail.publisher">{tUk('detail.publisher')}</dt>
               <dd>{project.publisher}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>{t.detail.releaseYear}</dt>
+              <dt data-i18n="detail.releaseYear">{tUk('detail.releaseYear')}</dt>
               <dd>{project.releaseYear}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>{t.detail.translationType}</dt>
-              <dd>{translationTypeLabel}</dd>
+              <dt data-i18n="detail.translationType">{tUk('detail.translationType')}</dt>
+              <dd data-i18n={translationTypeKey}>{tUk(translationTypeKey)}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>{t.detail.startDate}</dt>
+              <dt data-i18n="detail.startDate">{tUk('detail.startDate')}</dt>
               <dd>{project.startDate}</dd>
             </div>
             {project.releaseDate && (
               <div class="hero-meta-cell">
-                <dt>{t.detail.releaseDate}</dt>
+                <dt data-i18n="detail.releaseDate">{tUk('detail.releaseDate')}</dt>
                 <dd>{project.releaseDate}</dd>
               </div>
             )}
             <div class="hero-meta-cell">
-              <dt>{t.detail.genre}</dt>
-              <dd>{project.genre}</dd>
+              <dt data-i18n="detail.genre">{tUk('detail.genre')}</dt>
+              <dd data-i18n={`project.${project.slug}.genre`}>{project.genre}</dd>
             </div>
             <div class="hero-meta-cell">
-              <dt>{t.detail.platforms}</dt>
+              <dt data-i18n="detail.platforms">{tUk('detail.platforms')}</dt>
               <dd>{project.platforms.join(', ')}</dd>
             </div>
           </dl>
@@ -146,19 +151,24 @@ const contributors = project.contributors
               isCompleted ? (
                 <>
                   {project.installGuides.length > 0 && (
-                    <a href="#install" class="btn btn-primary">
-                      {t.detail.downloadBtn}
+                    <a href="#install" class="btn btn-primary" data-i18n="detail.downloadBtn">
+                      {tUk('detail.downloadBtn')}
                     </a>
                   )}
-                  <a href={`${withLang(base, lang, '/report/')}?game=${project.slug}`} class="btn btn-secondary">
-                    {t.detail.reportBtn}
+                  <a
+                    href={`${base}/report/?game=${project.slug}`}
+                    class="btn btn-secondary"
+                    data-i18n="detail.reportBtn"
+                  >
+                    {tUk('detail.reportBtn')}
                   </a>
-                  {project.links.map((item) => (
+                  {project.links.map((item, idx) => (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       class="btn btn-secondary"
+                      data-i18n={`project.${project.slug}.link.${idx}`}
                     >
                       {item.label}
                     </a>
@@ -167,15 +177,20 @@ const contributors = project.contributors
               ) : (
                 <>
                   <a
-                    href="https://t.me/PerekladatskaBratva"
+                    href={SITE_LINKS.telegram}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-primary"
+                    data-i18n="detail.tgNewsBtn"
                   >
-                    {t.detail.tgNewsBtn}
+                    {tUk('detail.tgNewsBtn')}
                   </a>
-                  <a href={`${withLang(base, lang, '/report/')}?game=${project.slug}`} class="btn btn-secondary">
-                    {t.detail.reportBtn}
+                  <a
+                    href={`${base}/report/?game=${project.slug}`}
+                    class="btn btn-secondary"
+                    data-i18n="detail.reportBtn"
+                  >
+                    {tUk('detail.reportBtn')}
                   </a>
                 </>
               )
@@ -217,7 +232,7 @@ const contributors = project.contributors
                                     <path d="M8 5v14l11-7z" />
                                   </svg>
                                 </span>
-                                <span>{t.detail.watchVideo}</span>
+                                <span data-i18n="detail.watchVideo">{tUk('detail.watchVideo')}</span>
                               </button>
                             </div>
                             <div class="media-video-iframe-slot" hidden></div>
@@ -241,41 +256,6 @@ const contributors = project.contributors
                       )
                     }
                   </div>
-
-                  <div class="media-toolbar">
-                    <div class="media-nav-btns">
-                      <button
-                        type="button"
-                        class="media-ctrl-btn"
-                        id="media-prev"
-                        aria-label="Previous slide"
-                      >
-                        ←
-                      </button>
-                      <button
-                        type="button"
-                        class="media-ctrl-btn"
-                        id="media-next"
-                        aria-label="Next slide"
-                      >
-                        →
-                      </button>
-                      <span class="media-counter" id="media-counter">
-                        1 / {mediaSlides.length}
-                      </span>
-                    </div>
-
-                    {imageOnlySlides.length > 0 && (
-                      <button
-                        type="button"
-                        class="media-expand-btn"
-                        id="media-expand"
-                        aria-label={t.detail.expandBtn}
-                      >
-                        {t.detail.expandBtn}
-                      </button>
-                    )}
-                  </div>
                 </div>
 
                 <div class="media-thumbs" role="tablist" aria-label={project.title}>
@@ -288,7 +268,6 @@ const contributors = project.contributors
                         data-slide-kind={slide.kind}
                         data-slide-src={slide.src}
                         data-slide-alt={slide.alt}
-                        data-slide-yt={slide.youtubeId ?? ''}
                         role="tab"
                         aria-selected={index === 0 ? 'true' : 'false'}
                         aria-label={slide.alt}
@@ -351,9 +330,11 @@ const contributors = project.contributors
                 type="button"
                 class="lightbox-btn"
                 id="project-lb-close"
-                aria-label={t.detail.closeBtn}
+                aria-label={tUk('detail.closeBtn')}
+                data-i18n="detail.closeBtn"
+                data-i18n-aria="detail.closeBtn"
               >
-                {t.detail.closeBtn}
+                {tUk('detail.closeBtn')}
               </button>
             </div>
 
@@ -362,9 +343,10 @@ const contributors = project.contributors
                 type="button"
                 class="lightbox-arrow lightbox-arrow-prev"
                 id="project-lb-prev"
-                aria-label="Previous screenshot"
+                aria-label={tUk('detail.prevShotAria')}
+                data-i18n-aria="detail.prevShotAria"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
@@ -377,9 +359,10 @@ const contributors = project.contributors
                 type="button"
                 class="lightbox-arrow lightbox-arrow-next"
                 id="project-lb-next"
-                aria-label="Next screenshot"
+                aria-label={tUk('detail.nextShotAria')}
+                data-i18n-aria="detail.nextShotAria"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M9 18l6-6-6-6" />
                 </svg>
               </button>
@@ -390,101 +373,78 @@ const contributors = project.contributors
     }
   </section>
 
-  <!-- Translation Progress -->
   <section class="section section-alt">
     <div class="container">
       <div class="card progress-panel">
         <div class="progress-panel-head">
           <div>
-            <h2 class="section-title">{t.detail.progressTitle}</h2>
+            <h2 class="section-title" data-i18n="detail.progressTitle">
+              {tUk('detail.progressTitle')}
+            </h2>
           </div>
           <p class="progress-updated">
-            {t.detail.updated}: <strong>{progress.updatedAt}</strong> ({progress.source === 'crowdin' ? t.detail.sourceCrowdin : t.detail.sourceManual})
+            <span data-i18n="detail.updated">{tUk('detail.updated')}</span>:{' '}
+            <strong>{progress.updatedAt}</strong> (
+            <span data-i18n={progress.source === 'crowdin' ? 'detail.sourceCrowdin' : 'detail.sourceManual'}>
+              {progress.source === 'crowdin' ? tUk('detail.sourceCrowdin') : tUk('detail.sourceManual')}
+            </span>
+            )
           </p>
         </div>
 
         <div class="progress-grid">
-          <div class="progress-block">
-            <div class="progress-row">
-              <span>{t.detail.barTranslation}</span>
-              <span class="progress-value">{progress.translation}%</span>
-            </div>
-            <div class="progress-track">
-              <div
-                class={`progress-fill ${isCompleted ? 'completed' : ''}`}
-                style={`width: ${progress.translation}%`}
-              />
-            </div>
-          </div>
-
-          {
-            typeof progress.approval === 'number' && (
-              <div class="progress-block">
-                <div class="progress-row">
-                  <span>{t.detail.barApproval}</span>
-                  <span class="progress-value">{progress.approval}%</span>
-                </div>
-                <div class="progress-track">
-                  <div
-                    class={`progress-fill ${progress.approval === 100 ? 'completed' : ''}`}
-                    style={`width: ${progress.approval}%`}
-                  />
-                </div>
-              </div>
-            )
-          }
-
-          {
-            typeof progress.fonts === 'number' && (
-              <div class="progress-block">
-                <div class="progress-row">
-                  <span>{t.detail.barFonts}</span>
-                  <span class="progress-value">{progress.fonts}%</span>
-                </div>
-                <div class="progress-track">
-                  <div
-                    class={`progress-fill ${progress.fonts === 100 ? 'completed' : ''}`}
-                    style={`width: ${progress.fonts}%`}
-                  />
-                </div>
-              </div>
-            )
-          }
-
-          {
-            typeof progress.textures === 'number' && (
-              <div class="progress-block">
-                <div class="progress-row">
-                  <span>{t.detail.barTextures}</span>
-                  <span class="progress-value">{progress.textures}%</span>
-                </div>
-                <div class="progress-track">
-                  <div
-                    class={`progress-fill ${progress.textures === 100 ? 'completed' : ''}`}
-                    style={`width: ${progress.textures}%`}
-                  />
-                </div>
-              </div>
-            )
-          }
+          <ProgressBar
+            labelKey="detail.barTranslation"
+            value={progress.translation}
+            completed={isCompleted}
+          />
+          {typeof progress.approval === 'number' && (
+            <ProgressBar
+              labelKey="detail.barApproval"
+              value={progress.approval}
+              completed={progress.approval === 100}
+            />
+          )}
+          {typeof progress.fonts === 'number' && (
+            <ProgressBar
+              labelKey="detail.barFonts"
+              value={progress.fonts}
+              completed={progress.fonts === 100}
+            />
+          )}
+          {typeof progress.textures === 'number' && (
+            <ProgressBar
+              labelKey="detail.barTextures"
+              value={progress.textures}
+              completed={progress.textures === 100}
+            />
+          )}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Installation Guides -->
   {
     isCompleted && project.installGuides.length > 0 && (
       <section id="install" class="section">
         <div class="container">
           <div class="section-header">
             <div class="section-header-copy">
-              <h2 class="section-title">{t.detail.installTitle}</h2>
-              <p class="section-subtitle">{t.detail.installSubtitle}</p>
+              <h2 class="section-title" data-i18n="detail.installTitle">
+                {tUk('detail.installTitle')}
+              </h2>
+              <p class="section-subtitle" data-i18n="detail.installSubtitle">
+                {tUk('detail.installSubtitle')}
+              </p>
             </div>
           </div>
 
-          <div class="guide-tabs" role="tablist" aria-label={t.detail.installTitle}>
+          <div
+            class="guide-tabs"
+            role="tablist"
+            aria-label={tUk('detail.installTitle')}
+            data-i18n-aria="detail.installTitle"
+          >
             {project.installGuides.map((guide, index) => (
               <button
                 type="button"
@@ -493,8 +453,18 @@ const contributors = project.contributors
                 role="tab"
                 aria-selected={index === 0 ? 'true' : 'false'}
               >
-                <span class="guide-tab-platform">{guide.platform}</span>
-                <span class="guide-tab-store">{guide.store}</span>
+                <span
+                  class="guide-tab-platform"
+                  data-i18n={`project.${project.slug}.guide.${guide.id}.platform`}
+                >
+                  {guide.platform}
+                </span>
+                <span
+                  class="guide-tab-store"
+                  data-i18n={`project.${project.slug}.guide.${guide.id}.store`}
+                >
+                  {guide.store}
+                </span>
               </button>
             ))}
           </div>
@@ -508,7 +478,13 @@ const contributors = project.contributors
               >
                 <div class="guide-panel-head">
                   <h3 class="guide-panel-title">
-                    {guide.platform}: {guide.store}
+                    <span data-i18n={`project.${project.slug}.guide.${guide.id}.platform`}>
+                      {guide.platform}
+                    </span>
+                    :{' '}
+                    <span data-i18n={`project.${project.slug}.guide.${guide.id}.store`}>
+                      {guide.store}
+                    </span>
                   </h3>
 
                   {guide.actionUrl && guide.actionLabel && (
@@ -517,6 +493,7 @@ const contributors = project.contributors
                       target="_blank"
                       rel="noopener noreferrer"
                       class="btn btn-primary guide-action-btn"
+                      data-i18n={`project.${project.slug}.guide.${guide.id}.action`}
                     >
                       {guide.actionLabel}
                     </a>
@@ -524,12 +501,18 @@ const contributors = project.contributors
                 </div>
 
                 <ol class="guide-steps">
-                  {guide.steps.map((step) => (
-                    <li>{step}</li>
+                  {guide.steps.map((step, sIdx) => (
+                    <li data-i18n={`project.${project.slug}.guide.${guide.id}.step.${sIdx}`}>
+                      {step}
+                    </li>
                   ))}
                 </ol>
 
-                {guide.note && <p class="guide-note">{guide.note}</p>}
+                {guide.note && (
+                  <p class="guide-note" data-i18n={`project.${project.slug}.guide.${guide.id}.note`}>
+                    {guide.note}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -538,21 +521,23 @@ const contributors = project.contributors
     )
   }
 
-  <!-- Project Team -->
   <section class={`section ${isCompleted ? 'section-alt' : ''}`}>
     <div class="container">
       <div class="section-header">
         <div class="section-header-copy">
-          <h2 class="section-title">{t.detail.teamTitle}</h2>
+          <h2 class="section-title" data-i18n="detail.teamTitle">
+            {tUk('detail.teamTitle')}
+          </h2>
           <p class="section-subtitle">
-            {t.detail.teamSubtitlePrefix} {project.title}.
+            <span data-i18n="detail.teamSubtitlePrefix">{tUk('detail.teamSubtitlePrefix')}</span>{' '}
+            {project.title}.
           </p>
         </div>
       </div>
 
       <div class="team-grid">
         {
-          contributors.map(({ member, orderedRoles }) => (
+          contributors.map(({ member, rolesUk, rolesListAttr }) => (
             <article class="card contributor-card">
               {member.avatar ? (
                 <img
@@ -571,14 +556,24 @@ const contributors = project.contributors
               <div class="contributor-info">
                 <h3 class="contributor-name">
                   {member.showInTeam ? (
-                    <a href={withLang(base, lang, `/team/${member.id}/`)} class="contributor-link">
+                    <a
+                      href={`${base}/team/${member.id}/`}
+                      class="contributor-link"
+                      data-i18n={`team.${member.id}.name`}
+                    >
                       {member.name}
                     </a>
                   ) : (
-                    member.name
+                    <span data-i18n={`team.${member.id}.name`}>{member.name}</span>
                   )}
                 </h3>
-                <p class="contributor-roles">{orderedRoles.join(' · ')}</p>
+                <p
+                  class="contributor-roles"
+                  data-i18n-list={rolesListAttr}
+                  data-i18n-sep=" · "
+                >
+                  {rolesUk.join(' · ')}
+                </p>
               </div>
             </article>
           ))
@@ -587,92 +582,31 @@ const contributors = project.contributors
     </div>
   </section>
 
-  <!-- Project News (Ukrainian only, full chronological history without redundant tags) -->
   {
     projectNews.length > 0 && (
-      <section class={`section ${isCompleted ? '' : 'section-alt'}`} id="news">
+      <section class={`section ${isCompleted ? '' : 'section-alt'}`} id="news" data-lang-only="uk">
         <div class="container">
           <div class="section-header">
             <div class="section-header-copy">
-              <h2 class="section-title">Новини проєкту</h2>
+              <h2 class="section-title" data-i18n="detail.newsTitle">{tUk('detail.newsTitle')}</h2>
               <p class="section-subtitle">
-                Хроніка оновлень та етапів локалізації {project.title} із нашого Telegram-каналу.
+                <span data-i18n="detail.newsSubtitlePrefix">{tUk('detail.newsSubtitlePrefix')}</span>{' '}
+                {project.title}{' '}
+                <span data-i18n="detail.newsSubtitleSuffix">{tUk('detail.newsSubtitleSuffix')}</span>
               </p>
             </div>
             <a
-              href={telegramUrl}
+              href={SITE_LINKS.telegram}
               target="_blank"
               rel="noopener noreferrer"
               class="text-link"
+              data-i18n="detail.newsMore"
             >
-              Усі новини в Telegram
+              {tUk('detail.newsMore')}
             </a>
           </div>
 
-          <div class="news-list">
-            {projectNews.map((item) => {
-              const resolvedHref = item.url
-                ? item.isExternal
-                  ? item.url
-                  : `${base}${item.url}`
-                : undefined;
-
-              return (
-                <article class={`news-row ${item.image ? 'news-row-with-media' : ''}`}>
-                  <div class="news-meta">
-                    <time class="news-date" datetime={item.date}>
-                      {item.date}
-                    </time>
-                  </div>
-
-                  <div class="news-content">
-                    <h3 class="news-title">
-                      {resolvedHref ? (
-                        <a
-                          href={resolvedHref}
-                          target={item.isExternal ? '_blank' : undefined}
-                          rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                          class="news-title-link"
-                        >
-                          {item.title}
-                        </a>
-                      ) : (
-                        item.title
-                      )}
-                    </h3>
-                    <p class="news-summary">{item.summary}</p>
-                    {resolvedHref && item.urlLabel && (
-                      <div class="news-action">
-                        <a
-                          href={resolvedHref}
-                          target={item.isExternal ? '_blank' : undefined}
-                          rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                          class="text-link"
-                        >
-                          {item.urlLabel}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-
-                  {item.image && (
-                    <div class="news-thumb-wrap">
-                      <div class="ratio-16x9 news-thumb-box">
-                        <img
-                          src={`${base}${item.image}`}
-                          alt={item.imageAlt ?? item.title}
-                          width="320"
-                          height="180"
-                          loading="lazy"
-                          class="news-thumb-img"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+          <NewsList items={projectNews} showTag={false} />
         </div>
       </section>
     )
@@ -681,7 +615,7 @@ const contributors = project.contributors
 
 <script is:inline>
   (function () {
-    // 1. Install guide tabs (Android 7 safe ES5)
+    // 1. Install guide tabs
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.guide-tab'));
     var panels = Array.prototype.slice.call(document.querySelectorAll('.guide-panel'));
 
@@ -692,33 +626,21 @@ const contributors = project.contributors
 
         for (var j = 0; j < tabs.length; j++) {
           var isTabActive = tabs[j] === activeTab;
-          if (isTabActive) {
-            tabs[j].classList.add('is-active');
-          } else {
-            tabs[j].classList.remove('is-active');
-          }
+          tabs[j].classList.toggle('is-active', isTabActive);
           tabs[j].setAttribute('aria-selected', isTabActive ? 'true' : 'false');
         }
 
         for (var k = 0; k < panels.length; k++) {
           var isPanelActive = panels[k].getAttribute('data-guide-panel') === targetId;
-          if (isPanelActive) {
-            panels[k].classList.add('is-active');
-          } else {
-            panels[k].classList.remove('is-active');
-          }
+          panels[k].classList.toggle('is-active', isPanelActive);
         }
       });
     }
 
-    // 2. Steam-style Media Viewer + Fullscreen Lightbox
+    // 2. Thumbnail media switcher + fullscreen lightbox
     var viewer = document.getElementById('project-media-viewer');
     if (!viewer) return;
 
-    var counter = document.getElementById('media-counter');
-    var prevBtn = document.getElementById('media-prev');
-    var nextBtn = document.getElementById('media-next');
-    var expandBtn = document.getElementById('media-expand');
     var thumbBtns = Array.prototype.slice.call(viewer.querySelectorAll('.media-thumb'));
     var stageSlides = Array.prototype.slice.call(viewer.querySelectorAll('.media-slide'));
 
@@ -730,7 +652,6 @@ const contributors = project.contributors
     var lbNext = document.getElementById('project-lb-next');
     var lbBackdrop = document.querySelector('[data-project-lb-close]');
 
-    var currentSlide = 0;
     var imageSlides = [];
     for (var t = 0; t < thumbBtns.length; t++) {
       if (thumbBtns[t].getAttribute('data-slide-kind') === 'image') {
@@ -757,6 +678,56 @@ const contributors = project.contributors
           }
         }
       }
+    }
+
+    function selectSlide(idx) {
+      resetAllVideos();
+      for (var s = 0; s < stageSlides.length; s++) {
+        stageSlides[s].classList.toggle('is-active', s === idx);
+      }
+      for (var b = 0; b < thumbBtns.length; b++) {
+        var active = b === idx;
+        thumbBtns[b].classList.toggle('is-active', active);
+        thumbBtns[b].setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    }
+
+    function renderLightbox() {
+      if (!lb || !lbImg || imageSlides.length === 0) return;
+      var item = imageSlides[lbIndex];
+      lbImg.src = item.src;
+      lbImg.alt = item.alt;
+      if (lbCounter) {
+        lbCounter.textContent = lbIndex + 1 + ' / ' + imageSlides.length;
+      }
+    }
+
+    function openLightboxForSlide(slideIdx) {
+      if (!lb || imageSlides.length === 0) return;
+      var found = 0;
+      for (var m = 0; m < imageSlides.length; m++) {
+        if (imageSlides[m].slideIndex === slideIdx) {
+          found = m;
+          break;
+        }
+      }
+      lbIndex = found;
+      renderLightbox();
+      lb.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+      if (lbClose) lbClose.focus();
+    }
+
+    function closeLightbox() {
+      if (!lb) return;
+      lb.setAttribute('hidden', '');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(delta) {
+      if (imageSlides.length === 0) return;
+      lbIndex = (lbIndex + delta + imageSlides.length) % imageSlides.length;
+      renderLightbox();
     }
 
     for (var s = 0; s < stageSlides.length; s++) {
@@ -799,145 +770,36 @@ const contributors = project.contributors
       })(stageSlides[s], s);
     }
 
-    function renderSlide(index) {
-      if (!thumbBtns.length || !stageSlides.length) return;
-      var nextIndex = (index + thumbBtns.length) % thumbBtns.length;
-      if (nextIndex !== currentSlide) {
-        resetAllVideos();
-      }
-      currentSlide = nextIndex;
-
-      for (var n = 0; n < thumbBtns.length; n++) {
-        var isAct = n === currentSlide;
-        if (isAct) {
-          thumbBtns[n].classList.add('is-active');
-        } else {
-          thumbBtns[n].classList.remove('is-active');
-        }
-        thumbBtns[n].setAttribute('aria-selected', isAct ? 'true' : 'false');
-      }
-
-      for (var p = 0; p < stageSlides.length; p++) {
-        if (p === currentSlide) {
-          stageSlides[p].classList.add('is-active');
-        } else {
-          stageSlides[p].classList.remove('is-active');
-        }
-      }
-
-      if (counter) {
-        counter.textContent = currentSlide + 1 + ' / ' + thumbBtns.length;
-      }
-    }
-
-    function showLightboxImage(idx) {
-      if (!imageSlides.length || !lbImg || !lbCounter) return;
-      lbIndex = (idx + imageSlides.length) % imageSlides.length;
-      lbImg.setAttribute('src', imageSlides[lbIndex].src);
-      lbImg.setAttribute('alt', imageSlides[lbIndex].alt);
-      lbCounter.textContent = lbIndex + 1 + ' / ' + imageSlides.length;
-    }
-
-    function openLightboxForSlide(slideIdx) {
-      if (!lb || !imageSlides.length) return;
-      var found = 0;
-      for (var c = 0; c < imageSlides.length; c++) {
-        if (imageSlides[c].slideIndex === slideIdx) {
-          found = c;
-          break;
-        }
-      }
-      showLightboxImage(found);
-      lb.removeAttribute('hidden');
-      lb.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      if (lbClose) lbClose.focus();
-    }
-
-    function closeLightbox() {
-      if (!lb) return;
-      lb.setAttribute('hidden', '');
-      lb.classList.remove('is-open');
-      document.body.style.overflow = '';
-    }
-
-    for (var m = 0; m < thumbBtns.length; m++) {
-      (function (idx) {
-        thumbBtns[idx].addEventListener('click', function () {
-          renderSlide(idx);
+    for (var b = 0; b < thumbBtns.length; b++) {
+      (function (btn, idx) {
+        btn.addEventListener('click', function () {
+          selectSlide(idx);
         });
-      })(m);
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        renderSlide(currentSlide - 1);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        renderSlide(currentSlide + 1);
-      });
-    }
-    if (expandBtn) {
-      expandBtn.addEventListener('click', function () {
-        openLightboxForSlide(currentSlide);
-      });
+      })(thumbBtns[b], b);
     }
 
     if (lbClose) lbClose.addEventListener('click', closeLightbox);
     if (lbBackdrop) lbBackdrop.addEventListener('click', closeLightbox);
-    if (lbPrev) {
-      lbPrev.addEventListener('click', function () {
-        showLightboxImage(lbIndex - 1);
-      });
-    }
-    if (lbNext) {
-      lbNext.addEventListener('click', function () {
-        showLightboxImage(lbIndex + 1);
-      });
-    }
+    if (lbPrev) lbPrev.addEventListener('click', function () { stepLightbox(-1); });
+    if (lbNext) lbNext.addEventListener('click', function () { stepLightbox(1); });
 
     document.addEventListener('keydown', function (event) {
       if (!lb || lb.hasAttribute('hidden')) return;
-      if (event.key === 'Escape') {
-        closeLightbox();
-      } else if (event.key === 'ArrowLeft') {
-        showLightboxImage(lbIndex - 1);
-      } else if (event.key === 'ArrowRight') {
-        showLightboxImage(lbIndex + 1);
-      }
+      if (event.key === 'Escape') closeLightbox();
+      if (event.key === 'ArrowLeft') stepLightbox(-1);
+      if (event.key === 'ArrowRight') stepLightbox(1);
     });
   })();
 </script>
 
 <style>
   .project-hero-section {
-    background-color: var(--bg-canvas);
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-bottom: 24px;
-    padding: 4px 0;
-    transition: color var(--transition);
-  }
-
-  .back-link svg {
-    margin-right: 8px;
-  }
-
-  .back-link:hover {
-    color: var(--accent-ink);
+    padding-top: 40px;
   }
 
   .project-hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     grid-gap: 40px;
     gap: 40px;
     align-items: start;
@@ -947,50 +809,47 @@ const contributors = project.contributors
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 14px;
-  }
-
-  .detail-type-badge {
-    margin-left: 8px;
+    gap: 8px;
+    margin-bottom: 16px;
   }
 
   .detail-title {
-    font-size: 2.25rem;
+    font-size: clamp(1.625rem, 3vw, 2.375rem);
     font-weight: 600;
-    line-height: 1.12;
+    line-height: 1.14;
     margin-bottom: 16px;
   }
 
   .detail-description {
-    color: var(--text-secondary);
     font-size: 1rem;
+    color: var(--text-secondary);
     line-height: 1.65;
     margin-bottom: 24px;
   }
 
   .hero-meta-grid {
-    margin: 0 0 24px;
+    margin: 0 0 28px;
     padding: 18px 0;
     border-top: 1px solid var(--border-subtle);
     border-bottom: 1px solid var(--border-subtle);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-gap: 16px;
-    gap: 16px;
+    grid-gap: 14px 20px;
+    gap: 14px 20px;
   }
 
   .hero-meta-cell dt {
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--text-muted);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
   .hero-meta-cell dd {
     margin: 0;
     font-size: 0.9375rem;
-    font-weight: 600;
     color: var(--text-primary);
+    font-weight: 500;
   }
 
   .detail-actions {
@@ -1004,24 +863,14 @@ const contributors = project.contributors
     margin-bottom: 10px;
   }
 
-  .detail-cover-card {
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid var(--border-subtle);
-    background-color: var(--bg-surface);
-  }
-
-  .detail-cover-img {
-    object-fit: cover;
-  }
-
-  /* Steam-style Media Viewer */
+  /* Clean Media Viewer (no bottom arrow/expand toolbar) */
   .media-stage-card {
     overflow: hidden;
+    margin-bottom: 12px;
   }
 
   .media-stage {
-    background-color: #121114;
+    background-color: #0e0d10;
   }
 
   .media-slide {
@@ -1032,162 +881,94 @@ const contributors = project.contributors
     display: block;
   }
 
-  .media-video-facade,
-  .media-video-iframe-slot {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .media-video-iframe-slot :global(iframe) {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
   .media-stage-img {
-    object-fit: cover;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    transition: transform 350ms var(--ease);
   }
 
   .media-stage-clickable {
     cursor: zoom-in;
   }
 
-  .media-video-wrap {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+  .media-stage-clickable:hover {
+    transform: scale(1.02);
+  }
+
+  .media-video-facade {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-video-iframe-slot {
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-video-iframe-slot iframe {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
   .video-play-btn {
     position: absolute;
     left: 50%;
     top: 50%;
-    -webkit-transform: translate(-50%, -50%);
     transform: translate(-50%, -50%);
     display: inline-flex;
     align-items: center;
+    gap: 10px;
     min-height: 48px;
-    padding: 10px 22px;
-    border-radius: var(--radius-pill);
-    border: 2px solid #ffffff;
-    background-color: #171419;
-    color: #faf8f5;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: rgba(18, 17, 20, 0.86);
+    color: #ffffff;
     font-family: var(--font-body);
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+    transition: background-color var(--transition), transform var(--transition);
   }
 
   .video-play-btn:hover {
     background-color: var(--accent);
-    border-color: var(--accent);
-    color: #171419;
+    color: var(--btn-primary-text);
+    transform: translate(-50%, -50%) scale(1.03);
   }
 
   .video-play-icon {
     display: inline-flex;
-    margin-right: 8px;
-  }
-
-  .media-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-top: 1px solid var(--border-subtle);
-    background-color: var(--bg-surface);
-  }
-
-  .media-nav-btns {
-    display: flex;
-    align-items: center;
-  }
-
-  .media-ctrl-btn {
-    width: 38px;
-    height: 38px;
-    margin-right: 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color var(--transition), border-color var(--transition);
-  }
-
-  .media-ctrl-btn:hover {
-    background-color: var(--bg-alt);
-    border-color: var(--text-primary);
-  }
-
-  .media-counter {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    margin-left: 4px;
-  }
-
-  .media-expand-btn {
-    min-height: 38px;
-    padding: 6px 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color var(--transition), border-color var(--transition);
-  }
-
-  .media-expand-btn:hover {
-    background-color: var(--bg-alt);
-    border-color: var(--text-primary);
   }
 
   .media-thumbs {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     grid-gap: 8px;
     gap: 8px;
-    margin-top: 10px;
   }
 
   .media-thumb {
     position: relative;
     padding: 0;
     border-radius: var(--radius-sm);
-    border: 2px solid var(--border-subtle);
+    border: 2px solid transparent;
     background-color: var(--bg-alt);
     overflow: hidden;
     cursor: pointer;
     opacity: 0.72;
-    transition: opacity var(--transition), border-color var(--transition);
+    transition: opacity var(--transition), border-color var(--transition), transform var(--transition);
   }
 
-  .media-thumb:hover,
+  .media-thumb:hover {
+    opacity: 0.96;
+  }
+
   .media-thumb.is-active {
     opacity: 1;
     border-color: var(--accent);
@@ -1201,120 +982,70 @@ const contributors = project.contributors
     position: absolute;
     left: 50%;
     top: 50%;
-    -webkit-transform: translate(-50%, -50%);
     transform: translate(-50%, -50%);
     width: 26px;
     height: 26px;
-    border-radius: 50%;
-    background-color: rgba(23, 20, 25, 0.85);
-    color: #faf8f5;
-    font-size: 0.6875rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(18, 17, 20, 0.82);
+    color: #ffffff;
+    font-size: 0.75rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* Lightbox */
+  .detail-cover-card {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .detail-cover-img {
+    object-fit: cover;
+  }
+
+  /* Fullscreen Lightbox with square/rounded-rect controls */
   .lightbox {
     position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 200;
-    display: none;
+    inset: 0;
+    z-index: 300;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
   }
 
-  .lightbox.is-open {
-    display: flex;
+  .lightbox[hidden] {
+    display: none;
   }
 
   .lightbox-backdrop {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background-color: rgba(14, 12, 16, 0.9);
+    position: absolute;
+    inset: 0;
+    background-color: rgba(12, 11, 14, 0.92);
   }
 
   .lightbox-inner {
     position: relative;
-    z-index: 2;
+    z-index: 1;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1240px;
     display: flex;
     flex-direction: column;
+    gap: 14px;
   }
 
   .lightbox-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
   }
 
   .lightbox-counter {
-    color: #faf8f5;
+    color: #f5f2ee;
     font-size: 0.9375rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-
-  .lightbox-stage-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-frame {
-    flex: 1 1 auto;
-    min-width: 0;
-    background-color: #0e0c10;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-img {
-    max-height: 78vh;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-  }
-
-  .lightbox-arrow {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background-color: #171419;
-    color: #faf8f5;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-  }
-
-  .lightbox-arrow-prev {
-    margin-right: 16px;
-  }
-
-  .lightbox-arrow-next {
-    margin-left: 16px;
-  }
-
-  .lightbox-arrow:hover {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #171419;
   }
 
   .lightbox-btn {
@@ -1322,37 +1053,86 @@ const contributors = project.contributors
     padding: 8px 18px;
     border-radius: var(--radius-sm);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    background-color: #171419;
-    color: #faf8f5;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition);
   }
 
   .lightbox-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .lightbox-stage-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    grid-gap: 14px;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .lightbox-arrow {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+  }
+
+  .lightbox-arrow:hover {
     background-color: var(--accent);
     border-color: var(--accent);
-    color: #171419;
+    color: var(--btn-primary-text);
+  }
+
+  .lightbox-arrow:active {
+    transform: scale(0.96);
+  }
+
+  .lightbox-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: calc(100vh - 130px);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .lightbox-img {
+    max-width: 100%;
+    max-height: calc(100vh - 130px);
+    object-fit: contain;
+    border-radius: var(--radius-sm);
   }
 
   /* Progress panel */
   .progress-panel {
-    padding: 28px;
+    padding: 32px;
   }
 
   .progress-panel-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 24px;
   }
 
   .progress-updated {
     font-size: 0.875rem;
     color: var(--text-muted);
-    margin-top: 8px;
   }
 
   .progress-updated strong {
@@ -1362,11 +1142,11 @@ const contributors = project.contributors
   .progress-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-gap: 24px;
-    gap: 24px;
+    grid-gap: 20px 32px;
+    gap: 20px 32px;
   }
 
-  /* Installation guide tabs */
+  /* Install guide tabs */
   .guide-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -1374,8 +1154,8 @@ const contributors = project.contributors
   }
 
   .guide-tab {
-    min-height: 44px;
-    padding: 8px 14px;
+    min-height: 48px;
+    padding: 8px 16px;
     margin-right: 8px;
     margin-bottom: 8px;
     border-radius: var(--radius-sm);
@@ -1383,16 +1163,17 @@ const contributors = project.contributors
     background-color: var(--bg-surface);
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    text-align: left;
     cursor: pointer;
     display: inline-flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
     transition: background-color var(--transition), border-color var(--transition), color var(--transition);
   }
 
   .guide-tab:hover {
-    border-color: var(--text-primary);
     color: var(--text-primary);
+    border-color: var(--text-primary);
   }
 
   .guide-tab.is-active {
@@ -1403,21 +1184,14 @@ const contributors = project.contributors
 
   .guide-tab-platform {
     font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 6px;
-    margin-right: 8px;
-    border-radius: 4px;
-    background-color: var(--bg-alt);
-    color: var(--text-primary);
-  }
-
-  .guide-tab.is-active .guide-tab-platform {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: var(--text-on-ink);
+    opacity: 0.78;
+    line-height: 1.2;
   }
 
   .guide-tab-store {
+    font-size: 0.875rem;
     font-weight: 600;
+    line-height: 1.25;
   }
 
   .guide-panel {
@@ -1434,29 +1208,25 @@ const contributors = project.contributors
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    gap: 16px;
+    margin-bottom: 18px;
   }
 
   .guide-panel-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-right: 16px;
-  }
-
-  .guide-action-btn {
-    margin-top: 8px;
+    font-size: 1.25rem;
+    font-weight: 500;
   }
 
   .guide-steps {
     margin: 0;
-    padding-left: 22px;
+    padding-left: 20px;
     color: var(--text-secondary);
+    font-size: 0.9375rem;
   }
 
   .guide-steps li {
     margin-bottom: 10px;
     line-height: 1.6;
-    word-wrap: break-word;
   }
 
   .guide-steps li:last-child {
@@ -1464,7 +1234,7 @@ const contributors = project.contributors
   }
 
   .guide-note {
-    margin-top: 16px;
+    margin-top: 18px;
     padding: 12px 16px;
     border-radius: var(--radius-sm);
     background-color: var(--bg-alt);
@@ -1475,9 +1245,9 @@ const contributors = project.contributors
 
   /* Contributors */
   .contributor-card {
-    padding: 20px;
+    padding: 18px;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .contributor-avatar,
@@ -1494,7 +1264,7 @@ const contributors = project.contributors
     border: 1px solid var(--border-subtle);
     color: var(--accent-ink);
     font-family: var(--font-heading);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -1507,14 +1277,17 @@ const contributors = project.contributors
   }
 
   .contributor-info {
-    flex: 1 1 auto;
     min-width: 0;
   }
 
   .contributor-name {
     font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+  }
+
+  .contributor-link {
+    transition: color var(--transition);
   }
 
   .contributor-link:hover {
@@ -1524,129 +1297,39 @@ const contributors = project.contributors
   .contributor-roles {
     font-size: 0.875rem;
     color: var(--text-secondary);
-    line-height: 1.45;
   }
 
   @media (max-width: 960px) {
-    .project-hero-grid,
-    .progress-grid {
+    .project-hero-grid {
       grid-template-columns: 1fr;
-      grid-gap: 24px;
-      gap: 24px;
+      grid-gap: 28px;
+      gap: 28px;
     }
 
-    .detail-title {
-      font-size: 1.875rem;
+    .progress-grid {
+      grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 640px) {
-    .detail-title {
-      font-size: 1.5rem;
-    }
-
     .hero-meta-grid {
       grid-template-columns: 1fr;
-    }
-
-    .media-thumbs {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .lightbox-stage-row {
-      flex-wrap: wrap;
-    }
-
-    .lightbox-frame {
-      order: 1;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-
-    .lightbox-arrow-prev {
-      order: 2;
-      margin-right: 12px;
-    }
-
-    .lightbox-arrow-next {
-      order: 3;
-      margin-left: 12px;
     }
 
     .progress-panel,
     .guide-panel {
       padding: 20px;
     }
-  }
 
-  /* Project News List */
-  .news-list {
-    border-top: 1px solid var(--border-strong);
-  }
+    .lightbox-stage-row {
+      grid-template-columns: 40px minmax(0, 1fr) 40px;
+      grid-gap: 8px;
+      gap: 8px;
+    }
 
-  .news-row {
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
-    grid-gap: 24px;
-    gap: 24px;
-    align-items: start;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .news-row-with-media {
-    grid-template-columns: 132px minmax(0, 1fr) 240px;
-  }
-
-  .news-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .news-date {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .news-title {
-    font-size: 1.0625rem;
-    font-weight: 500;
-    line-height: 1.4;
-    margin-bottom: 8px;
-  }
-
-  .news-title-link {
-    transition: color var(--transition);
-  }
-
-  .news-title-link:hover {
-    color: var(--accent-ink);
-  }
-
-  .news-summary {
-    font-size: 0.9375rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
-  }
-
-  .news-action {
-    margin-top: 12px;
-  }
-
-  .news-thumb-box {
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
-  }
-
-  @media (max-width: 820px) {
-    .news-row,
-    .news-row-with-media {
-      grid-template-columns: 1fr;
-      grid-gap: 12px;
-      gap: 12px;
+    .lightbox-arrow {
+      width: 40px;
+      height: 44px;
     }
   }
 </style>

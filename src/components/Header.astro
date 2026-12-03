@@ -1,22 +1,19 @@
 ---
-import { UI, withLang, getAlternateLangUrl, type Lang } from '../i18n/ui';
+import { tUk } from '../i18n/dictionary';
 
 interface Props {
   pathname: string;
-  lang?: Lang;
 }
 
-const { pathname, lang = 'uk' } = Astro.props;
+const { pathname } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const t = UI[lang];
 
 const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-const homePath = withLang(base, lang, '/');
-const projectsPath = withLang(base, lang, '/projects/');
-const reportPath = withLang(base, lang, '/report/');
-const teamPath = withLang(base, lang, '/team/');
-const supportPath = withLang(base, lang, '/support/');
-const altLangUrl = getAlternateLangUrl(pathname, base, lang);
+const homePath = `${base}/`;
+const projectsPath = `${base}/projects/`;
+const reportPath = `${base}/report/`;
+const teamPath = `${base}/team/`;
+const supportPath = `${base}/support/`;
 
 const isHome = normalized === homePath;
 const isProjects = normalized.startsWith(projectsPath);
@@ -27,58 +24,67 @@ const isSupport = normalized.startsWith(supportPath);
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="#main-content" class="skip-link">{t.skipLink}</a>
+    <a href="#main-content" class="skip-link" data-i18n="a11y.skipLink">{tUk('a11y.skipLink')}</a>
 
-    <a href={homePath} class="brand-link" aria-label={`${t.brandFull} - ${t.nav.home}`}>
+    <a
+      href={homePath}
+      class="brand-link"
+      aria-label={tUk('brand.homeAria')}
+      data-i18n-aria="brand.homeAria"
+    >
       <img
         src={`${base}/images/logo.png`}
-        alt={`${t.brandFull} logo`}
+        alt={tUk('brand.logoAlt')}
+        data-i18n-alt="brand.logoAlt"
         width="40"
         height="44"
         class="brand-logo-img"
       />
       <span class="brand-name">
-        <span class="brand-word">{t.brandFirst}</span>
-        <span class="brand-word">{t.brandSecond}</span>
+        <span class="brand-word" data-i18n="brand.first">{tUk('brand.first')}</span>
+        {' '}
+        <span class="brand-word" data-i18n="brand.second">{tUk('brand.second')}</span>
       </span>
     </a>
 
     <div class="header-right">
-      <nav class="site-nav" aria-label={t.nav.ariaMain}>
-        <a href={homePath} class="nav-link" aria-current={isHome ? 'page' : undefined}>
-          {t.nav.home}
+      <nav class="site-nav" aria-label={tUk('nav.ariaMain')} data-i18n-aria="nav.ariaMain">
+        <a href={homePath} class="nav-link" aria-current={isHome ? 'page' : undefined} data-i18n="nav.home">
+          {tUk('nav.home')}
         </a>
-        <a href={projectsPath} class="nav-link" aria-current={isProjects ? 'page' : undefined}>
-          {t.nav.projects}
+        <a href={projectsPath} class="nav-link" aria-current={isProjects ? 'page' : undefined} data-i18n="nav.projects">
+          {tUk('nav.projects')}
         </a>
-        <a href={reportPath} class="nav-link" aria-current={isReport ? 'page' : undefined}>
-          {t.nav.report}
+        <a href={reportPath} class="nav-link" aria-current={isReport ? 'page' : undefined} data-i18n="nav.report">
+          {tUk('nav.report')}
         </a>
-        <a href={teamPath} class="nav-link" aria-current={isTeam ? 'page' : undefined}>
-          {t.nav.team}
+        <a href={teamPath} class="nav-link" aria-current={isTeam ? 'page' : undefined} data-i18n="nav.team">
+          {tUk('nav.team')}
         </a>
-        <a href={supportPath} class="nav-link" aria-current={isSupport ? 'page' : undefined}>
-          {t.nav.support}
+        <a href={supportPath} class="nav-link" aria-current={isSupport ? 'page' : undefined} data-i18n="nav.support">
+          {tUk('nav.support')}
         </a>
       </nav>
 
-      <a
-        href={altLangUrl}
+      <button
+        type="button"
+        id="lang-switch"
         class="lang-switch"
-        aria-label={t.nav.switchToOtherLang}
-        title={t.nav.switchToOtherLang}
+        aria-label={tUk('nav.switchLang')}
+        title={tUk('nav.switchLang')}
+        data-i18n="nav.otherLangCode"
+        data-i18n-aria="nav.switchLang"
+        data-i18n-title="nav.switchLang"
       >
-        {t.nav.otherLangCode}
-      </a>
+        {tUk('nav.otherLangCode')}
+      </button>
 
       <button
         type="button"
         class="theme-toggle"
         id="theme-toggle"
-        data-label-light={t.nav.themeLight}
-        data-label-dark={t.nav.themeDark}
-        aria-label={t.nav.themeDark}
-        title={t.nav.themeDark}
+        aria-label={tUk('nav.themeDark')}
+        title={tUk('nav.themeDark')}
       >
         <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -100,11 +106,9 @@ const isSupport = normalized.startsWith(supportPath);
         type="button"
         class="nav-toggle"
         id="nav-toggle"
-        data-label-open={t.nav.openMenu}
-        data-label-close={t.nav.closeMenu}
         aria-expanded="false"
         aria-controls="mobile-menu"
-        aria-label={t.nav.openMenu}
+        aria-label={tUk('nav.openMenu')}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M4 7h16" />
@@ -117,21 +121,21 @@ const isSupport = normalized.startsWith(supportPath);
 
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="container">
-      <nav class="mobile-menu-links" aria-label={t.nav.ariaMobile}>
-        <a href={homePath} class="mobile-menu-link" aria-current={isHome ? 'page' : undefined}>
-          {t.nav.home}
+      <nav class="mobile-menu-links" aria-label={tUk('nav.ariaMobile')} data-i18n-aria="nav.ariaMobile">
+        <a href={homePath} class="mobile-menu-link" aria-current={isHome ? 'page' : undefined} data-i18n="nav.home">
+          {tUk('nav.home')}
         </a>
-        <a href={projectsPath} class="mobile-menu-link" aria-current={isProjects ? 'page' : undefined}>
-          {t.nav.projects}
+        <a href={projectsPath} class="mobile-menu-link" aria-current={isProjects ? 'page' : undefined} data-i18n="nav.projects">
+          {tUk('nav.projects')}
         </a>
-        <a href={reportPath} class="mobile-menu-link" aria-current={isReport ? 'page' : undefined}>
-          {t.nav.reportFull}
+        <a href={reportPath} class="mobile-menu-link" aria-current={isReport ? 'page' : undefined} data-i18n="nav.reportFull">
+          {tUk('nav.reportFull')}
         </a>
-        <a href={teamPath} class="mobile-menu-link" aria-current={isTeam ? 'page' : undefined}>
-          {t.nav.team}
+        <a href={teamPath} class="mobile-menu-link" aria-current={isTeam ? 'page' : undefined} data-i18n="nav.team">
+          {tUk('nav.team')}
         </a>
-        <a href={supportPath} class="mobile-menu-link" aria-current={isSupport ? 'page' : undefined}>
-          {t.nav.support}
+        <a href={supportPath} class="mobile-menu-link" aria-current={isSupport ? 'page' : undefined} data-i18n="nav.support">
+          {tUk('nav.support')}
         </a>
       </nav>
     </div>
@@ -140,16 +144,16 @@ const isSupport = normalized.startsWith(supportPath);
 
 <script is:inline>
   (function () {
-    // 1. Mobile navigation toggle
+    function tr(key, fallback) {
+      return window.pbI18n ? window.pbI18n.t(key) : fallback;
+    }
+
     var toggle = document.getElementById('nav-toggle');
     var menu = document.getElementById('mobile-menu');
     if (toggle && menu) {
-      var labelOpen = toggle.getAttribute('data-label-open') || 'Open menu';
-      var labelClose = toggle.getAttribute('data-label-close') || 'Close menu';
-
       function setOpen(open) {
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? labelClose : labelOpen);
+        toggle.setAttribute('aria-label', open ? tr('nav.closeMenu', 'Close') : tr('nav.openMenu', 'Open'));
         if (open) {
           menu.removeAttribute('hidden');
           menu.classList.add('is-open');
@@ -160,8 +164,7 @@ const isSupport = normalized.startsWith(supportPath);
       }
 
       toggle.addEventListener('click', function () {
-        var isOpen = toggle.getAttribute('aria-expanded') === 'true';
-        setOpen(!isOpen);
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
       });
 
       document.addEventListener('keydown', function (event) {
@@ -170,24 +173,30 @@ const isSupport = normalized.startsWith(supportPath);
           toggle.focus();
         }
       });
+
+      window.addEventListener('pb:langchange', function () {
+        var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-label', isOpen ? tr('nav.closeMenu', 'Close') : tr('nav.openMenu', 'Open'));
+      });
     }
 
-    // 2. Light / Dark theme toggle (Android 7 safe ES5)
     var themeBtn = document.getElementById('theme-toggle');
     var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function syncThemeLabels() {
+      if (!themeBtn) return;
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      var nextLabel = current === 'dark' ? tr('nav.themeLight', 'Light theme') : tr('nav.themeDark', 'Dark theme');
+      themeBtn.setAttribute('aria-label', nextLabel);
+      themeBtn.setAttribute('title', nextLabel);
+    }
 
     function applyTheme(theme, save) {
       document.documentElement.setAttribute('data-theme', theme);
       if (themeMeta) {
         themeMeta.setAttribute('content', theme === 'dark' ? '#121114' : '#faf8f5');
       }
-      if (themeBtn) {
-        var lblLight = themeBtn.getAttribute('data-label-light') || 'Switch to light theme';
-        var lblDark = themeBtn.getAttribute('data-label-dark') || 'Switch to dark theme';
-        var nextLabel = theme === 'dark' ? lblLight : lblDark;
-        themeBtn.setAttribute('aria-label', nextLabel);
-        themeBtn.setAttribute('title', nextLabel);
-      }
+      syncThemeLabels();
       if (save) {
         try {
           window.localStorage.setItem('pb-theme', theme);
@@ -196,13 +205,12 @@ const isSupport = normalized.startsWith(supportPath);
     }
 
     if (themeBtn) {
-      var initial = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(initial, false);
-
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       themeBtn.addEventListener('click', function () {
         var current = document.documentElement.getAttribute('data-theme') || 'light';
         applyTheme(current === 'dark' ? 'light' : 'dark', true);
       });
+      window.addEventListener('pb:langchange', syncThemeLabels);
     }
   })();
 </script>
