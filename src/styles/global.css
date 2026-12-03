@@ -317,7 +317,8 @@ p {
   transform: translateY(1px);
 }
 
-.theme-toggle {
+.theme-toggle,
+.motion-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -334,13 +335,36 @@ p {
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.motion-toggle:hover {
   background-color: var(--bg-alt);
   border-color: var(--text-primary);
 }
 
-.theme-toggle:active {
+.theme-toggle:active,
+.motion-toggle:active {
   transform: translateY(1px);
+}
+
+.motion-toggle .icon-motion-off {
+  display: none;
+}
+
+.motion-toggle .icon-motion-on {
+  display: block;
+}
+
+html[data-reduced-motion='true'] .motion-toggle .icon-motion-off {
+  display: block;
+}
+
+html[data-reduced-motion='true'] .motion-toggle .icon-motion-on {
+  display: none;
+}
+
+html[data-reduced-motion='true'] .motion-toggle {
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .theme-toggle .icon-sun {
@@ -805,27 +829,6 @@ html[data-theme='dark'] .card-link:hover {
   line-height: 1.55;
 }
 
-.motion-toggle-btn {
-  align-self: flex-start;
-  margin-top: 16px;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
-}
-
-.motion-toggle-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
-}
-
 .footer-col-title {
   font-family: var(--font-body);
   font-size: 0.8125rem;
@@ -997,6 +1000,16 @@ html[data-reduced-motion='true'] .card-link:hover .media-zoom {
     width: 36px;
     height: 40px;
     margin-right: 10px;
+  }
+
+  .lang-switch {
+    margin-left: 8px;
+  }
+
+  .theme-toggle,
+  .motion-toggle,
+  .nav-toggle {
+    margin-left: 6px;
   }
 
   .projects-grid,

@@ -81,6 +81,26 @@ const isSupport = normalized.startsWith(supportPath);
 
       <button
         type="button"
+        class="motion-toggle"
+        id="motion-toggle"
+        aria-pressed="false"
+        aria-label={tUk('footer.motionAriaOn')}
+        title={tUk('footer.motionAriaOn')}
+      >
+        <svg class="icon-motion-on" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="15" cy="12" r="5" />
+          <path d="M2 8h5" />
+          <path d="M4 12h3" />
+          <path d="M2 16h5" />
+        </svg>
+        <svg class="icon-motion-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="6" />
+          <line x1="4" y1="4" x2="20" y2="20" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
         class="theme-toggle"
         id="theme-toggle"
         aria-label={tUk('nav.themeDark')}
@@ -211,6 +231,46 @@ const isSupport = normalized.startsWith(supportPath);
         applyTheme(current === 'dark' ? 'light' : 'dark', true);
       });
       window.addEventListener('pb:langchange', syncThemeLabels);
+    }
+
+    var motionBtn = document.getElementById('motion-toggle');
+
+    function isReduced() {
+      return (
+        document.documentElement.getAttribute('data-reduced-motion') === 'true' ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      );
+    }
+
+    function syncMotionLabels() {
+      if (!motionBtn) return;
+      var reduced = isReduced();
+      var label = reduced
+        ? tr('footer.motionAriaOff', 'Enable animations')
+        : tr('footer.motionAriaOn', 'Reduce motion');
+      motionBtn.setAttribute('aria-pressed', reduced ? 'true' : 'false');
+      motionBtn.setAttribute('aria-label', label);
+      motionBtn.setAttribute('title', label);
+    }
+
+    if (motionBtn) {
+      motionBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-reduced-motion') !== 'true';
+        if (next) {
+          document.documentElement.setAttribute('data-reduced-motion', 'true');
+        } else {
+          document.documentElement.removeAttribute('data-reduced-motion');
+        }
+        try {
+          window.localStorage.setItem('pb-reduced-motion', next ? 'true' : 'false');
+        } catch (e) {}
+        syncMotionLabels();
+        try {
+          window.dispatchEvent(new CustomEvent('pb:motionchange', { detail: { reduced: isReduced() } }));
+        } catch (e) {}
+      });
+      window.addEventListener('pb:langchange', syncMotionLabels);
+      syncMotionLabels();
     }
   })();
 </script>

@@ -145,17 +145,6 @@ const clientTablesJson = JSON.stringify(buildClientTables());
             <span class="footer-brand-name" data-i18n="brand.full">{tUk('brand.full')}</span>
           </a>
           <p class="footer-about" data-i18n="footer.about">{tUk('footer.about')}</p>
-          <button
-            type="button"
-            id="motion-toggle"
-            class="motion-toggle-btn"
-            aria-pressed="false"
-            aria-label={tUk('footer.motionAriaOn')}
-          >
-            <span id="motion-toggle-label" data-i18n="footer.motionOn">
-              {tUk('footer.motionOn')}
-            </span>
-          </button>
         </div>
 
         <div>
@@ -201,53 +190,5 @@ const clientTablesJson = JSON.stringify(buildClientTables());
 
     <script id="pb-i18n-data" type="application/json" set:html={clientTablesJson} />
     <script is:inline src={`${base}/scripts/i18n.js`}></script>
-    <script is:inline>
-      (function () {
-        var btn = document.getElementById('motion-toggle');
-        var label = document.getElementById('motion-toggle-label');
-        if (!btn || !label) return;
-
-        function tr(key, fallback) {
-          return window.pbI18n ? window.pbI18n.t(key) : fallback;
-        }
-
-        function isReduced() {
-          return (
-            document.documentElement.getAttribute('data-reduced-motion') === 'true' ||
-            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-          );
-        }
-
-        function sync() {
-          var reduced = isReduced();
-          btn.setAttribute('aria-pressed', reduced ? 'true' : 'false');
-          btn.setAttribute(
-            'aria-label',
-            reduced ? tr('footer.motionAriaOff', 'Enable animations') : tr('footer.motionAriaOn', 'Reduce motion'),
-          );
-          label.setAttribute('data-i18n', reduced ? 'footer.motionOff' : 'footer.motionOn');
-          label.textContent = reduced ? tr('footer.motionOff', 'Animations: Off') : tr('footer.motionOn', 'Animations: On');
-        }
-
-        btn.addEventListener('click', function () {
-          var next = document.documentElement.getAttribute('data-reduced-motion') !== 'true';
-          if (next) {
-            document.documentElement.setAttribute('data-reduced-motion', 'true');
-          } else {
-            document.documentElement.removeAttribute('data-reduced-motion');
-          }
-          try {
-            window.localStorage.setItem('pb-reduced-motion', next ? 'true' : 'false');
-          } catch (e) {}
-          sync();
-          try {
-            window.dispatchEvent(new CustomEvent('pb:motionchange', { detail: { reduced: isReduced() } }));
-          } catch (e) {}
-        });
-
-        window.addEventListener('pb:langchange', sync);
-        sync();
-      })();
-    </script>
   </body>
 </html>
