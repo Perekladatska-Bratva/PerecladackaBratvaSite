@@ -510,9 +510,15 @@ const contributionTrack = [...contributionList, ...contributionList];
     // 3. Subtle 3D cube cursor tilt with smooth inertia on hero logo
     var heroSection = document.getElementById('hero-section');
     var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (heroSection && heroLogo && finePointer && !reducedMotion) {
+    function isMotionReduced() {
+      return (
+        document.documentElement.getAttribute('data-reduced-motion') === 'true' ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      );
+    }
+
+    if (heroSection && heroLogo && finePointer) {
       var targetX = 0;
       var targetY = 0;
       var currentX = 0;
@@ -523,7 +529,25 @@ const contributionTrack = [...contributionList, ...contributionList];
         return Math.max(min, Math.min(max, val));
       }
 
+      function resetLogo() {
+        targetX = 0;
+        targetY = 0;
+        currentX = 0;
+        currentY = 0;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        heroLogo.style.transform = '';
+        heroLogo.style.filter = '';
+      }
+
       function tick() {
+        if (isMotionReduced()) {
+          resetLogo();
+          return;
+        }
+
         currentX += (targetX - currentX) * 0.09;
         currentY += (targetY - currentY) * 0.09;
 
@@ -563,12 +587,17 @@ const contributionTrack = [...contributionList, ...contributionList];
       }
 
       function scheduleTick() {
+        if (isMotionReduced()) {
+          resetLogo();
+          return;
+        }
         if (!rafId) {
           rafId = window.requestAnimationFrame(tick);
         }
       }
 
       heroSection.addEventListener('pointermove', function (e) {
+        if (isMotionReduced()) return;
         var rect = heroLogo.getBoundingClientRect();
         var cx = rect.left + rect.width / 2;
         var cy = rect.top + rect.height / 2;
@@ -582,6 +611,10 @@ const contributionTrack = [...contributionList, ...contributionList];
         targetX = 0;
         targetY = 0;
         scheduleTick();
+      });
+
+      window.addEventListener('pb:motionchange', function () {
+        if (isMotionReduced()) resetLogo();
       });
     }
   })();
@@ -1053,6 +1086,18 @@ const contributionTrack = [...contributionList, ...contributionList];
     .marquee-toggle-btn {
       display: none;
     }
+  }
+
+  :global(html[data-reduced-motion='true']) .marquee-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: auto;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  :global(html[data-reduced-motion='true']) .marquee-toggle-btn {
+    display: none;
   }
 
   @media (max-width: 960px) {

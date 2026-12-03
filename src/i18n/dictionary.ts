@@ -87,6 +87,10 @@ export const UI_DICT: Record<string, BiText> = {
   'footer.colSections': { uk: 'Розділи', en: 'Sections' },
   'footer.colGames': { uk: 'Ігри', en: 'Games' },
   'footer.colCommunity': { uk: 'Спільнота', en: 'Community' },
+  'footer.motionOn': { uk: 'Анімації: Увімк.', en: 'Animations: On' },
+  'footer.motionOff': { uk: 'Анімації: Вимк.', en: 'Animations: Off' },
+  'footer.motionAriaOn': { uk: 'Вимкнути анімації (зменшити рух)', en: 'Disable animations (reduce motion)' },
+  'footer.motionAriaOff': { uk: 'Увімкнути анімації', en: 'Enable animations' },
 
   'status.completed': { uk: 'Завершено', en: 'Completed' },
   'status.in-progress': { uk: 'У розробці', en: 'In progress' },
@@ -169,6 +173,10 @@ export const UI_DICT: Record<string, BiText> = {
 
   'detail.back': { uk: 'Усі проєкти', en: 'All projects' },
   'detail.titleSuffix': { uk: 'українською', en: 'in Ukrainian' },
+  'detail.seoTitleSuffix': {
+    uk: 'українізатор - переклад українською',
+    en: 'Ukrainian localization',
+  },
   'detail.developer': { uk: 'Розробник', en: 'Developer' },
   'detail.publisher': { uk: 'Видавець', en: 'Publisher' },
   'detail.releaseYear': { uk: 'Рік виходу гри', en: 'Game release year' },

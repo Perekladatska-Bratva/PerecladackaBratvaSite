@@ -805,6 +805,27 @@ html[data-theme='dark'] .card-link:hover {
   line-height: 1.55;
 }
 
+.motion-toggle-btn {
+  align-self: flex-start;
+  margin-top: 16px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.motion-toggle-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
 .footer-col-title {
   font-family: var(--font-body);
   font-size: 0.8125rem;
@@ -874,7 +895,8 @@ html[data-theme='dark'] .card-link:hover {
 
   .btn,
   .card,
-  .card-link .media-zoom {
+  .card-link .media-zoom,
+  .brand-logo-img {
     transition: color var(--transition), background-color var(--transition), border-color var(--transition);
   }
 
@@ -884,6 +906,25 @@ html[data-theme='dark'] .card-link:hover {
   .card-link:hover .media-zoom {
     transform: none;
   }
+}
+
+html[data-reduced-motion='true'] .hero-enter,
+html[data-reduced-motion='true'] .hero-enter-delay {
+  animation: none !important;
+}
+
+html[data-reduced-motion='true'] .btn,
+html[data-reduced-motion='true'] .card,
+html[data-reduced-motion='true'] .card-link .media-zoom,
+html[data-reduced-motion='true'] .brand-logo-img {
+  transition: none !important;
+}
+
+html[data-reduced-motion='true'] .btn:hover,
+html[data-reduced-motion='true'] .btn:active,
+html[data-reduced-motion='true'] .card-link:hover,
+html[data-reduced-motion='true'] .card-link:hover .media-zoom {
+  transform: none !important;
 }
 
 @media (max-width: 960px) {

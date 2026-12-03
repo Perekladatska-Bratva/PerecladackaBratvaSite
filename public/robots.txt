@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://perekladatska-bratva.github.io/PerekladatskaBratvaSite/sitemap.xml

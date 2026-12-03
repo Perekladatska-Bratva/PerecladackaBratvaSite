@@ -13,6 +13,9 @@ interface Props {
   titleSuffixKey?: string;
   description?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
   accentColor?: string;
 }
 
@@ -23,11 +26,17 @@ const {
   titleSuffixKey,
   description = tUk('meta.defaultDesc'),
   ogImage,
+  ogImageWidth = 1284,
+  ogImageHeight = 207,
+  ogImageAlt = title,
   accentColor,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
 const resolvedOgImage = ogImage ?? new URL(`${base}/images/og-banner.png`, Astro.site).toString();
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const scopedThemeCss = buildScopedThemeCss(accentColor);
 const clientTablesJson = JSON.stringify(buildClientTables());
 ---
@@ -72,6 +81,13 @@ const clientTablesJson = JSON.stringify(buildClientTables());
         } catch (e) {}
         document.documentElement.lang = lang;
         document.documentElement.setAttribute('data-lang', lang);
+
+        try {
+          var savedMotion = window.localStorage.getItem('pb-reduced-motion');
+          if (savedMotion === 'true') {
+            document.documentElement.setAttribute('data-reduced-motion', 'true');
+          }
+        } catch (e) {}
       })();
     </script>
 
@@ -86,11 +102,22 @@ const clientTablesJson = JSON.stringify(buildClientTables());
     {scopedThemeCss && <style is:inline set:html={scopedThemeCss} />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={tUk('brand.full')} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content="uk_UA" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="canonical" href={canonicalUrl} />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
   </head>
   <body
     data-title-key={titleKey}
@@ -118,6 +145,17 @@ const clientTablesJson = JSON.stringify(buildClientTables());
             <span class="footer-brand-name" data-i18n="brand.full">{tUk('brand.full')}</span>
           </a>
           <p class="footer-about" data-i18n="footer.about">{tUk('footer.about')}</p>
+          <button
+            type="button"
+            id="motion-toggle"
+            class="motion-toggle-btn"
+            aria-pressed="false"
+            aria-label={tUk('footer.motionAriaOn')}
+          >
+            <span id="motion-toggle-label" data-i18n="footer.motionOn">
+              {tUk('footer.motionOn')}
+            </span>
+          </button>
         </div>
 
         <div>
@@ -163,5 +201,53 @@ const clientTablesJson = JSON.stringify(buildClientTables());
 
     <script id="pb-i18n-data" type="application/json" set:html={clientTablesJson} />
     <script is:inline src={`${base}/scripts/i18n.js`}></script>
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('motion-toggle');
+        var label = document.getElementById('motion-toggle-label');
+        if (!btn || !label) return;
+
+        function tr(key, fallback) {
+          return window.pbI18n ? window.pbI18n.t(key) : fallback;
+        }
+
+        function isReduced() {
+          return (
+            document.documentElement.getAttribute('data-reduced-motion') === 'true' ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          );
+        }
+
+        function sync() {
+          var reduced = isReduced();
+          btn.setAttribute('aria-pressed', reduced ? 'true' : 'false');
+          btn.setAttribute(
+            'aria-label',
+            reduced ? tr('footer.motionAriaOff', 'Enable animations') : tr('footer.motionAriaOn', 'Reduce motion'),
+          );
+          label.setAttribute('data-i18n', reduced ? 'footer.motionOff' : 'footer.motionOn');
+          label.textContent = reduced ? tr('footer.motionOff', 'Animations: Off') : tr('footer.motionOn', 'Animations: On');
+        }
+
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-reduced-motion') !== 'true';
+          if (next) {
+            document.documentElement.setAttribute('data-reduced-motion', 'true');
+          } else {
+            document.documentElement.removeAttribute('data-reduced-motion');
+          }
+          try {
+            window.localStorage.setItem('pb-reduced-motion', next ? 'true' : 'false');
+          } catch (e) {}
+          sync();
+          try {
+            window.dispatchEvent(new CustomEvent('pb:motionchange', { detail: { reduced: isReduced() } }));
+          } catch (e) {}
+        });
+
+        window.addEventListener('pb:langchange', sync);
+        sync();
+      })();
+    </script>
   </body>
 </html>
