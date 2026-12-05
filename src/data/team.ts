@@ -107,6 +107,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     bio: 'Локалізація ігрових текстур, інтерфейсної графіки, переклад та редактура.',
     about: ['оххх дідько охх дідько ісусе'],
     accentColor: '#454811',
+    avatar: '/images/team/adid69_.png',
     showInTeam: true,
     links: [
       { label: 'VGen', url: 'https://vgen.co/ffffffff02' },
@@ -171,8 +172,9 @@ export const TEAM_MEMBERS: TeamMember[] = [
     primaryRole: 'Перекладач',
     joinedAt: '12.09.2024',
     bio: 'Переклад сюжетних діалогів та ігрових текстів.',
-    about: ['Фанат Некопара, планую робити дюбляж цих шедевральних ігор'],
+    about: ['Фанат Некопара, планую робити дубляж цих шедевральних ігор'],
     accentColor: '#008000',
+    avatar: '/images/team/fireol.jpg',
     showInTeam: true,
     links: [],
   },
