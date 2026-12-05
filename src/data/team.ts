@@ -48,6 +48,8 @@ export interface TeamMember {
   name: string;
   gender: Gender;
   primaryRole: string;
+  /** Дата приєднання до спілки у форматі DD.MM.YYYY */
+  joinedAt?: string;
   bio?: string;
   /** Розгорнутий опис для картки та окремої сторінки профілю /team/<id>/ */
   about?: string[];
@@ -66,6 +68,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'Temonchik',
     gender: 'm',
     primaryRole: 'Керівник',
+    joinedAt: '12.09.2024',
     bio: 'Координація проєктів спілки, технічна частина, переклад і візуальні матеріали.',
     about: [
       'Якимось дивом програмісту та технарю закортіло поперекладать ігруліни. Життя бентежне...',
@@ -84,6 +87,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'Inter360',
     gender: 'm',
     primaryRole: 'Віце-керівник',
+    joinedAt: '12.09.2024',
     bio: 'Допомога з координацією, технічними задачами, перекладом і тестуванням.',
     about: ['Мене викрав білий грузовик, і сказали перекладати персону'],
     accentColor: '#7F00FF',
@@ -96,27 +100,42 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'marta',
-    name: 'Марта',
+    name: 'adid69_',
     gender: 'f',
     primaryRole: 'Художниця',
+    joinedAt: '04.07.2025',
     bio: 'Локалізація ігрових текстур, інтерфейсної графіки, переклад та редактура.',
+    about: ['оххх дідько охх дідько ісусе'],
+    accentColor: '#454811',
     showInTeam: true,
-    links: [],
+    links: [
+      { label: 'VGen', url: 'https://vgen.co/ffffffff02' },
+      { label: 'Carrd', url: 'https://ffffffff02.carrd.co/' },
+      { label: 'X', url: 'https://x.com/adid67_' },
+    ],
   },
   {
     id: 'kartinx',
     name: 'KartinX',
     gender: 'm',
     primaryRole: 'Програміст',
+    joinedAt: '30.05.2026',
     bio: 'Розробка інструментів для локалізації, робота з ресурсами ігор та шрифтами.',
+    accentColor: '#7F00FF',
+    avatar: '/images/team/kartinx.png',
     showInTeam: true,
-    links: [],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/Kartin8' },
+      { label: 'Telegram', url: 'https://t.me/SaladPlain' },
+      { label: 'X', url: 'https://x.com/Xinerus_KartinX' },
+    ],
   },
   {
     id: 'krapka',
     name: 'Krapka',
     gender: 'f',
     primaryRole: 'Редакторка',
+    joinedAt: '04.04.2026',
     bio: 'Вичитка, стилістичне узгодження та переклад текстів.',
     about: [
       'Редакторка, яка іноді бʼє за незначні помилки, а іноді сама забуває елементарне правило. Амбасадорка Персони, особливо третьої. О, а ще вітуберша.',
@@ -135,6 +154,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'багет',
     gender: 'f',
     primaryRole: 'Редакторка',
+    joinedAt: '22.09.2026',
     bio: 'Редактура та контроль мовної якості локалізацій.',
     about: [
       'Іноді здається, що життя тримається на чиїйсь спробі у вайбкодингу. У вільний від потужного здобування філологічної освіти час намагаюсь побільше читати, душнити над текстами, грати в сюжетні ігри, дивитися аніме та монтувати відео, клацаючи рандомні кнопки в афтер ефектс. Стараюся зашарити за все одразу, тому завжди можу вставити свої 5 копійок. Із 2020 періодично займаюсь оформленням текстів для просування українського в медіа. Слухайте No More What Ifs!',
@@ -149,7 +169,10 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'Fireol',
     gender: 'm',
     primaryRole: 'Перекладач',
+    joinedAt: '12.09.2024',
     bio: 'Переклад сюжетних діалогів та ігрових текстів.',
+    about: ['Фанат Некопара, планую робити дюбляж цих шедевральних ігор'],
+    accentColor: '#008000',
     showInTeam: true,
     links: [],
   },
@@ -158,6 +181,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'Dimocracy',
     gender: 'm',
     primaryRole: 'Перекладач',
+    joinedAt: '30.01.2025',
     bio: 'Переклад діалогів та інтерфейсних матеріалів.',
     about: [
       'Перекладаю соціальні звʼязки час від часу. (я не знаю що тут сказати........ це кінець)',
@@ -171,6 +195,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'HerrDolnik',
     gender: 'm',
     primaryRole: 'Перекладач',
+    joinedAt: '12.09.2024',
     bio: 'Переклад ігрових текстів і діалогів.',
     about: ['i want kyoko kirigiri to hug me tightly'],
     accentColor: '#A974AD',

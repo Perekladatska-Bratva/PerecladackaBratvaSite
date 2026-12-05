@@ -228,6 +228,7 @@ export const UI_DICT: Record<string, BiText> = {
     en: 'Enthusiasts translating video games into Ukrainian in their free time. Click any member to view their profile, projects and links.',
   },
   'team.projectsCount': { uk: 'Проєктів', en: 'Projects' },
+  'team.joinedPrefix': { uk: 'У спілці з', en: 'Joined' },
   'team.profileLink': { uk: 'Профіль', en: 'Profile' },
   'team.joinTitle': { uk: 'Хочеш перекладати ігри разом із нами?', en: 'Want to localize games with us?' },
   'team.joinDesc': {
@@ -491,9 +492,10 @@ const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string;
     about: ['I got kidnapped by a white van and told to translate Persona.'],
   },
   marta: {
-    name: 'Marta',
+    name: 'adid69_',
     primaryRole: 'Artist',
     bio: 'In-game texture localization, UI graphics, translation and editing.',
+    about: ['ohhh damn ohhh damn jesus'],
   },
   kartinx: {
     primaryRole: 'Programmer',
@@ -518,6 +520,7 @@ const TEAM_EN: Record<string, { name?: string; primaryRole: string; bio: string;
   fireol: {
     primaryRole: 'Translator',
     bio: 'Story dialogue and in-game text translation.',
+    about: ['Nekopara fan, planning to make a Ukrainian dub for these masterpiece games'],
   },
   dimocracy: {
     primaryRole: 'Translator',

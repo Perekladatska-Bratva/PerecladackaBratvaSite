@@ -88,6 +88,15 @@ const skills = member.skills ?? [];
                 {tUk('team.allRolesPrefix')}: {aggregatedRolesUk.join(', ')}
               </p>
             )}
+            {member.joinedAt && (
+              <p
+                class="profile-joined"
+                data-i18n="team.joinedPrefix"
+                data-i18n-suffix={` ${member.joinedAt}`}
+              >
+                {tUk('team.joinedPrefix')} {member.joinedAt}
+              </p>
+            )}
           </div>
         </div>
 
@@ -251,6 +260,13 @@ const skills = member.skills ?? [];
   .profile-all-roles {
     font-size: 0.9375rem;
     color: var(--text-secondary);
+  }
+
+  .profile-joined {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 6px;
   }
 
   .profile-about,
